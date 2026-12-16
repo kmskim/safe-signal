@@ -9,9 +9,10 @@ public class MainController {
     @GetMapping("/")
     public String home(){
     	
-    	//eqweoipqe
+    	
         return "main";
     }
+
     
     // 1.main //완성본
     // 2. de -- 개발용 1차 합치고
