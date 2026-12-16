@@ -1,12 +1,6 @@
 package com.safesignal.mapper;
 
-import org.apache.ibatis.annotations.Mapper;
-
-@Mapper
 public class MemberMapper {
-
-
-    // 멤버조회
-    //어떤테이블 어떤데이터 어떤조건
-
+    //1.어떤기능인지
+    //2.어느테이블 조건문 등
 }
