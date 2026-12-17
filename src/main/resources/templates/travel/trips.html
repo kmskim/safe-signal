@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" data-shelter-url="/shelter" data-images-url="/images/" th:attr="data-shelter-url=@{/shelter},data-images-url=@{/images/}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f7">
+  <title>J-Safe — 여행지 관리</title>
+  <meta name="claude:search" content="재난 알림 웹사이트의 여행지 관리 페이지 시안입니다. 여행지를 등록·수정·삭제하고, 선택한 여행지의 지진·호우·태풍·화재 위험도와 최근 재난정보를 보여 줍니다.">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+  
+  
+  <link rel="stylesheet" href="/css/common/base.css" th:href="@{/css/common/base.css}">
+  <link rel="stylesheet" href="/css/common/sub.css" th:href="@{/css/common/sub.css}">
+  <link rel="stylesheet" href="/css/travel.css" th:href="@{/css/travel.css}">
+  <link rel="stylesheet" href="/css/common/sub-overrides.css" th:href="@{/css/common/sub-overrides.css}">
+  <link rel="stylesheet" href="/css/common/shared-tools.css" th:href="@{/css/common/shared-tools.css}">
+  <link rel="stylesheet" href="/css/common/header.css" th:href="@{/css/common/header.css}">
+  <link rel="stylesheet" href="/css/common/footer.css" th:href="@{/css/common/footer.css}">
+</head>
+<body class="sub">
+<th:block th:replace="~{common/header :: header('travel')}"></th:block>
+<main class="site">
+  <section class="page-hero"><div class="content-width">
+    <div class="crumb"><a href="/" th:href="@{/}">홈</a> / <b>04</b> 여행지 관리</div>
+    <div class="ph-row"><div><h1>여행지를 등록하세요<span>.</span></h1><p>머무는 지역과 기간을 등록하면 그 지역의 재난 위험과 최근 재난정보를 따로 모아서 보여 드려요.</p></div><div class="demo-chip">시연 데이터</div></div>
+  </div></section>
+  <section class="page-body"><div class="content-width">
+    <div class="emg-strip" data-emg hidden><svg class="i"><use href="#alert"/></svg><b>긴급 모드 시연 · 지진 알림 예시</b><span>실제 재난 정보가 아닙니다.</span><a href="/shelter" th:href="@{/shelter}">대피소 보기 →</a></div>
+    <div class="tr-layout">
+      <div>
+        <div class="panel">
+          <div class="p-title"><div><small>MY TRIPS</small><b>내 여행지</b></div></div>
+          <div class="trip-cards" id="tcards"></div>
+        </div>
+        <div class="panel" style="margin-top:18px">
+          <div class="p-title"><div><small>ADD</small><b id="f-title">새 여행지 등록</b></div><button class="btn-line" id="f-cancel" hidden>취소</button></div>
+          <form class="trip-form" id="tform">
+            <label class="field">지역<select id="f-reg"><option>신주쿠구</option><option>시부야구</option><option>미나토구</option><option>다이토구 (아사쿠사)</option></select></label>
+            <div class="f-grid"><label class="field">시작일<input type="date" id="f-s" required value="2026-12-21"></label><label class="field">종료일<input type="date" id="f-e" required value="2026-12-23"></label></div>
+            <label class="field">메모 (숙소 등)<input id="f-memo" placeholder="예: 시부야 스트림 호텔"></label>
+            <button class="cta" id="f-btn">등록하기 <svg><use href="#arrow"/></svg></button>
+          </form>
+        </div>
+      </div>
+      <div class="tr-right">
+        <div class="panel risk">
+          <div class="risk-head"><div><small id="tr-date"></small><b id="tr-name"></b></div><span class="lvl-badge" id="tr-lvl"></span></div>
+          <ul class="risk-list" id="risk-list"></ul><p class="catalog-note">재난 분류는 API 확정 후 변경될 수 있어요. 표시된 위험도는 시연 데이터이며, 미연동 항목은 정보 없음으로 표시됩니다.</p>
+        </div>
+        <div class="panel d-news"><div class="d-head"><div><small>ALERTS</small><b>이 지역 최근 재난정보</b></div></div><ol class="timeline" id="timeline"></ol></div>
+      </div>
+    </div>
+  </div></section>
+<div class="toast" id="toast" role="status"></div>
+<footer th:replace="~{common/footer :: footer('travel')}"></footer>
+</main>
+<th:block th:replace="~{common/auth :: auth}"></th:block>
+<script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
+<script src="/js/common.js" th:src="@{/js/common.js}"></script>
+<script src="/js/travel/trips.js" th:src="@{/js/travel/trips.js}"></script>
+<script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
+</body>
+</html>

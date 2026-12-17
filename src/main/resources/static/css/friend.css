@@ -1,0 +1,33 @@
+/* 03 친구 안전관리 */
+.fr-layout{display:grid;grid-template-columns:420px 1fr;gap:18px;align-items:start}
+
+.fr-side{display:flex;flex-direction:column;gap:18px}
+
+.qr-box{display:flex;gap:18px;align-items:center}
+
+.qr{width:132px;height:132px;padding:8px;border-radius:14px;background:#fff;border:1px solid #e5e7eb;flex:none}
+
+.qr svg{width:100%;height:100%;display:block}
+
+.qr-info small{font-size:12px;color:#6b7280}
+.qr-info b{display:block;font-size:24px;letter-spacing:.08em;margin:2px 0 10px;color:#1f2a37}
+
+.qr-info .btn-line{margin-right:6px;margin-bottom:6px}
+
+.add-code{display:flex;gap:8px;margin-top:16px}
+
+.add-code input{flex:1;height:46px;border-radius:12px;border:1px solid #e5e7eb;background:#fafbfc;padding:0 14px;font-size:15px;outline:0;text-transform:uppercase}
+
+.add-code input:focus{border-color:#1f2a37}
+
+.fr-main{display:flex;flex-direction:column;gap:18px}
+
+.fr-main .constel-wrap{position:relative!important;right:auto!important;top:auto!important;transform:none!important;width:min(560px,100%)!important;margin:0 auto}
+
+.fr-main .safe{position:relative!important;right:auto!important;bottom:auto!important;margin:0}
+
+.fr-radar{display:flex;flex-direction:column;align-items:stretch}
+
+.share-note{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:#f4f5f7;font-size:13px;color:#4b5563}
+
+.share-note svg{width:18px;height:18px;flex:none}

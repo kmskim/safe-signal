@@ -1,0 +1,94 @@
+@media(max-width:1000px){.sh-layout,.fr-layout,.tr-layout,.my-layout{grid-template-columns:1fr}
+.sh-layout .mapcard,.tr-right,.profile{position:static}
+.pc-grid{grid-template-columns:1fr 1fr}
+.pcard.big{grid-column:span 2}
+.phase{grid-template-columns:1fr}
+}
+
+@media(max-width:600px){.pc-grid{grid-template-columns:1fr}
+.pcard.big{grid-column:auto}
+.f-grid{grid-template-columns:1fr}
+.qr-box{flex-direction:column;align-items:flex-start}
+.page-hero{padding-top:110px}
+}
+
+
+/* ===== 흰색 테마 보정 (예전 베이지 테마 덮어쓰기) ===== */
+.qr svg{width:100%!important;height:100%!important}
+
+.sub .site .chip,.sub .site .search,.sub .site .gc,.sub .site .fav{border-color:#e5e7eb!important;background:#fff!important}
+
+.sub .site .chip[aria-pressed=true],.sub .site .gc[aria-pressed=true]{background:#1f2a37!important;border-color:#1f2a37!important;color:#fff!important}
+
+.sub .site .srow{border-color:#eef0f3!important}
+
+.sub .site .srow:hover,.sub .site .srow[aria-current=true]{background:#f1f3f5!important}
+
+.sub .site .steps div{background:#fafbfc!important;border-color:#e5e7eb!important}
+.sub .site .steps b{color:#c08a5b!important}
+
+.sub .site .gc svg{color:#c08a5b!important}
+.sub .site .gc[aria-pressed=true] svg{color:#fff!important}
+
+.sub .site .guide{background:#fff!important}
+
+.sub .site .fam .av{background:#f1f3f5!important;color:#1f2a37!important}
+
+.sub .site .fam li.row-danger .av{background:#c62f45!important;color:#fff!important}
+
+.sub .site .g-pane.night{background:transparent!important;padding:0!important}
+
+.sub .site .night .phone{background:linear-gradient(145deg,#f3f4f6,#cfd4db)!important}
+
+.sub .site .night .phone::before{background:linear-gradient(180deg,#ffffff,#f4f5f7)!important}
+
+.sub .site .phone .q i{background:#c08a5b!important}
+
+.sub .site .phone .a i{background:#f1f3f5!important;border-color:#e5e7eb!important;color:#c08a5b!important}
+
+.sub .site .phone .a p,.sub .site .phone .ask,.sub .site .phone .sugg .chip{border-color:#e5e7eb!important;background:#fff!important}
+
+.sub .site .phone .sugg .chip{color:#374151!important}
+
+.sub .site .ph-head{border-color:#e5e7eb!important}
+
+.map-top .btn-line{white-space:nowrap;flex:none}
+
+.sub .site .map-top{gap:12px}
+
+/* 친구 목록: 위험한 사람만 위치를 두 번째 줄에 */
+.fr-side .fam{margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+
+.fr-side .fam li{grid-template-columns:36px 1fr 62px 40px!important;row-gap:6px}
+
+.fr-side .fam .loc{grid-column:2/5;grid-row:2;justify-self:start;max-width:100%}
+
+.fr-side .fam .loc:empty{display:none}
+
+.sub .site .tcard .ti{background:#f1f3f5}
+
+.sub .site .map-top .btn-line{width:auto!important;height:40px!important;display:inline-flex!important;padding:0 14px!important;border-radius:12px!important;color:#1f2a37!important;background:#fff!important;border:1px solid #d1d5db!important}
+
+.qr svg{stroke:none!important}
+
+body:not(.logged) .my-layout{display:none}
+
+body.logged .need-login{display:none}
+
+.need-login{max-width:560px;margin:10px auto 0;text-align:center;padding:44px 36px!important}
+
+.nl-ic{width:72px;height:72px;margin:0 auto 16px;border-radius:50%;background:#f1f3f5;display:grid;place-items:center;color:#1f2a37}
+
+.nl-ic svg{width:32px;height:32px}
+
+.need-login b{display:block;font-size:24px;letter-spacing:-.05em;color:#1f2a37}
+
+.need-login p{margin:10px 0 24px!important;color:#6b7280;font-size:15px;line-height:1.6}
+
+.nl-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+.nl-btns .btn-line{height:52px;padding:0 20px;border-radius:30px}
+
+@media(max-width:700px){.auth-demo-box{flex-direction:column;align-items:stretch;text-align:left}
+.auth-demo-btn{width:100%;height:44px}
+}

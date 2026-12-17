@@ -1,0 +1,29 @@
+
+
+/* ===== 로그인 전: 그림 한 장 + 글자만 ===== */
+body:not(.logged){height:100%;overflow:hidden}
+
+body:not(.logged) .site{display:none}
+
+.journey{height:100vh;height:100svh}
+.stage{position:relative}
+
+.intro{top:30%}
+.coordinates{bottom:46px!important}
+
+.scene-dots{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
+
+.scene-dots i{width:26px;height:3px;border-radius:3px;background:#ffffff66;overflow:hidden;position:relative}
+
+.scene-dots i b{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(var(--f,0))}
+
+/* ===== 로그인 후: 상단바 + 내 위치 지도 ===== */
+body.logged .journey{display:none!important}
+
+body.logged .site{padding-top:0}
+
+@media(max-width:700px){.coordinates{display:none}
+.intro{top:24%}
+.scene-dots{bottom:30px}
+
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" data-shelter-url="/shelter" data-images-url="/images/" th:attr="data-shelter-url=@{/shelter},data-images-url=@{/images/}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f7">
+  <title>J-Safe — 친구 안전관리</title>
+  <meta name="claude:search" content="재난 알림 웹사이트의 친구 안전관리 페이지 시안입니다. QR 코드와 초대 코드로 친구를 추가하고, 친구 목록의 안전·위험·확인 중·오프라인 상태와 마지막 위치를 보여 줍니다.">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+  
+  
+
+  <link rel="stylesheet" href="/css/common/base.css" th:href="@{/css/common/base.css}">
+  <link rel="stylesheet" href="/css/common/sub.css" th:href="@{/css/common/sub.css}">
+  <link rel="stylesheet" href="/css/friend.css" th:href="@{/css/friend.css}">
+  <link rel="stylesheet" href="/css/common/sub-overrides.css" th:href="@{/css/common/sub-overrides.css}">
+  <link rel="stylesheet" href="/css/common/shared-tools.css" th:href="@{/css/common/shared-tools.css}">
+  <link rel="stylesheet" href="/css/friend-overrides.css" th:href="@{/css/friend-overrides.css}">
+  <link rel="stylesheet" href="/css/common/header.css" th:href="@{/css/common/header.css}">
+  <link rel="stylesheet" href="/css/common/footer.css" th:href="@{/css/common/footer.css}">
+</head>
+<body class="sub">
+<th:block th:replace="~{common/header :: header('friend')}"></th:block>
+<main class="site">
+  <section class="page-hero"><div class="content-width">
+    <div class="crumb"><a href="/" th:href="@{/}">홈</a> / <b>03</b> 친구 안전관리</div>
+    <div class="ph-row"><div><h1>친구의 안전을 확인하세요<span>.</span></h1><p>QR이나 코드로 친구를 추가하고, 재난이 났을 때 친구의 안전상태와 공유된 마지막 위치를 확인해요.</p></div><div class="demo-chip">시연 데이터</div></div>
+  </div></section>
+  <section class="page-body"><div class="content-width">
+    <div class="emg-strip" data-emg hidden><svg class="i"><use href="#alert"/></svg><b>긴급 모드 시연 · 지진 알림 예시</b><span>실제 재난 정보가 아닙니다.</span><a href="/shelter" th:href="@{/shelter}">대피소 보기 →</a></div>
+    <div class="fr-layout">
+      <div class="fr-side">
+        <div class="panel">
+          <div class="p-title"><div><small>ADD FRIEND</small><b>QR로 친구 추가</b></div></div>
+          <div class="qr-box"><div class="qr" id="myqr" aria-label="내 초대 QR 코드"></div>
+            <div class="qr-info"><small>내 초대 코드</small><b>J7K-2QX</b><button class="btn-line" id="friend-copy"><svg><use href="#copy"/></svg>복사</button><button class="btn-line" id="scan"><svg><use href="#camera"/></svg>QR 스캔</button></div></div>
+          <form class="add-code" id="add-form"><input id="code-in" placeholder="친구 코드 입력 (예: A9P-4TZ)" aria-label="친구 코드" maxlength="7"><button class="cta">추가 <svg><use href="#arrow"/></svg></button></form>
+        </div>
+        <div class="panel">
+          <div class="set-row"><div><b>내 위치 공유</b><small>위험할 때 친구에게 내 위치를 보여 줘요</small></div><label class="sw"><input type="checkbox" id="share" checked aria-label="내 위치 공유"><i></i></label></div>
+          <div class="share-note"><svg><use href="#shield"/></svg>위치는 안전 확인 목적에만 쓰이고, 마이페이지에서 언제든 끌 수 있어요.</div>
+        </div>
+      </div>
+      <div class="fr-main">
+        <div class="fl-alert" id="fl-alert" role="alert"></div>
+        <div class="panel fl-panel">
+          <div class="fl-head"><div class="p-title"><div><small>FRIENDS</small><b>친구 목록 · 안전상태</b></div></div><div class="fl-tabs" id="fl-tabs" role="tablist"></div></div>
+          <ul class="fl-list" id="fl-list"></ul>
+          <p class="demo-tip fl-tip">시연: 친구 이름을 누르면 안전 → 위험 → 확인 중 순서로 바뀌어요. 표시된 위치와 시간은 예시입니다.</p>
+        </div>
+      </div>
+    </div>
+  </div></section>
+<div class="toast" id="toast" role="status"></div>
+<footer th:replace="~{common/footer :: footer('friend')}"></footer>
+</main>
+<th:block th:replace="~{common/auth :: auth}"></th:block>
+<script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
+<script src="/js/common.js" th:src="@{/js/common.js}"></script>
+<script src="/js/friend/friends.js" th:src="@{/js/friend/friends.js}"></script>
+<script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
+</body>
+</html>

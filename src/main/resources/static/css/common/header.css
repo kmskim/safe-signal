@@ -1,0 +1,174 @@
+/* Common base styles */
+
+.header{position:fixed;top:15px;left:50%;transform:translateX(-50%);width:min(1370px,calc(100% - 42px));height:68px;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 27px;border-radius:16px;background:linear-gradient(112deg,#e7f0fbab,#b9d0e5a1 54%,#e4edf7b5);border:1px solid #f4f8ff99;backdrop-filter:blur(21px);box-shadow:0 5px 24px #1d385811,inset 0 1px 3px #f7fbff88;transition:background .7s,color .6s}
+.brand{display:flex;gap:8px;align-items:center;font-size:26px;font-weight:800;letter-spacing:-.07em;white-space:nowrap}
+.brand svg{width:27px;height:29px;stroke-width:2}
+.brand span{color:#6d91b0;margin-left:-7px}
+.header nav{display:flex;gap:35px;height:100%;align-items:center;white-space:nowrap}
+.header nav>a,.header nav>button{display:flex;align-items:center;height:100%;font-size:14px;font-weight:700;border:0;background:none;padding:0;position:relative;transition:color .2s}
+.header nav>a:hover,.header nav>button:hover{color:#50718b}
+.header nav .active:after{content:"";position:absolute;left:0;right:0;bottom:9px;height:2px;background:currentColor;opacity:.65}
+.header-right{display:flex;gap:10px;align-items:center}
+.mode{display:flex;gap:7px;align-items:center;padding:8px 12px;font-size:11px;font-weight:700;white-space:nowrap;border:1px solid #f5f8fc91;background:#e8f0f9a6;border-radius:30px;color:#263c56}
+.mode i{width:7px;height:7px;border-radius:50%;background:#2c9677}
+.mode[aria-pressed="true"] i{background:#d74755}
+.menu{display:none;background:none;border:0;padding:5px}
+.emergency .header{background:linear-gradient(115deg,#405d7bc9,#344c66c6,#617a95c4);color:#edf5fc;border-color:#b7cce26b}
+.emergency .header .brand span{color:#a8c3d7}
+
+@media(max-width:980px){.header{width:calc(100% - 28px);padding:0 19px;height:64px}
+.header nav{gap:22px}
+.header nav>a,.header nav>button{font-size:12px}
+.brand{font-size:22px}
+.brand svg{width:24px;height:25px}
+}
+
+@media(max-width:700px){.header{top:9px;width:calc(100% - 18px);height:55px;padding:0 14px;border-radius:13px}
+.brand{font-size:22px}
+.brand svg{width:22px;height:23px}
+.menu{display:block}
+.menu svg{width:20px;height:20px}
+.mode{font-size:10px;padding:6px 8px}
+.mode i{width:6px;height:6px}
+.header nav{display:none;position:absolute;top:62px;left:0;right:0;flex-direction:column;gap:0;height:auto;padding:7px 14px;background:#e3edf8f8;backdrop-filter:blur(20px);border-radius:12px;color:#263c56;align-items:stretch;box-shadow:0 12px 30px #102a3d22}
+.header nav.open{display:flex}
+.header nav>a,.header nav>button{height:auto;padding:12px 8px;border-bottom:1px solid #a7bdd34a;font-size:14px}
+.header nav .active:after{display:none}
+}
+
+.header{background:linear-gradient(116deg,#e9f1fbc7,#b2c9e3cc 54%,#e7eff8cd);border:1px solid #dce9f2c9;box-shadow:0 8px 27px #15385415,inset 0 1px 3px #f7fbfe98;color:#19324d}
+
+.header nav{gap:30px}
+
+@media(max-width:1100px){.header nav{gap:18px}
+.header nav>a,.header nav>button{font-size:13px}
+}
+
+
+/* 상단바 로그인 / 회원가입 */
+.auth{display:flex;align-items:center;gap:6px}
+
+.auth button{border:0;font-size:13px;font-weight:800;white-space:nowrap;border-radius:30px;padding:8px 14px}
+
+.auth-login{background:none;color:inherit}
+
+.auth-login:hover{background:#ffffff66}
+
+.auth-join{background:linear-gradient(135deg,#5aa9c2,#3a8aa5 55%,#2f7891);color:#fff;box-shadow:0 4px 12px #2f789133}
+
+.auth-user{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;padding-right:4px}
+
+.auth-user b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#2f7891;color:#fff;font-size:12px}
+
+.emergency .auth-join{box-shadow:none}
+
+@media(max-width:1100px){.auth button{padding:7px 10px;font-size:12px}
+}
+
+@media(max-width:700px){.auth-login{display:none}
+.auth-join{font-size:11px;padding:6px 10px}
+.auth-user{font-size:0}
+.auth-user b{font-size:12px}
+}
+
+
+/* ===== 테마 A: 샌드 & 차콜 ===== */
+
+.header{background:rgba(250,246,240,.86)!important;color:#1f2a37!important;border-color:#ffffff40!important}
+
+.header .brand span{color:#c08a5b!important}
+
+.header nav .active:after{background:#c08a5b!important;opacity:1}
+
+.mode{background:#ffffff22!important;color:#1f2a37!important;border-color:#ffffff55!important}
+
+.auth-join{background:linear-gradient(135deg,#2f3a48,#1b232e)!important}
+
+.auth-user b{background:#1f2a37!important}
+
+.header nav{gap:24px}
+.header nav>a{font-size:13.5px}
+
+.header{background:rgba(255,255,255,.86)!important}
+
+body.logged .header{background:rgba(255,255,255,.92)!important}
+
+
+body:not(.logged) .nav-my{display:none!important}
+
+
+/* ===== 모바일 보정 ===== */
+@media(max-width:700px){
+  .auth .auth-login{display:inline-flex!important;font-size:12px;padding:6px 8px}
+
+  .auth .auth-join{display:none}
+
+  .auth-user{font-size:0!important}
+
+  .header .mode span{display:none}
+
+  .header .mode{padding:8px}
+}
+
+/* Home intro and signed-in states */
+
+body:where(:not(.sub)):not(.logged) .header{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;top:10px!important}
+
+body:where(:not(.sub)):not(.logged) .header nav,body:where(:not(.sub)):not(.logged) .header .menu{display:none!important}
+
+body:where(:not(.sub)):not(.logged) .header .brand,body:where(:not(.sub)):not(.logged) .header .brand span{color:#fff!important;text-shadow:0 1px 10px #0b1a2b88}
+
+body:where(:not(.sub)):not(.logged) .header .brand svg{stroke:#fff!important;filter:drop-shadow(0 1px 6px #0b1a2b88)}
+
+body:where(:not(.sub)):not(.logged) .header .auth .auth-join{display:none!important}
+
+body:where(:not(.sub)):not(.logged) .header .auth .auth-login{display:inline-flex!important;align-items:center;background:#fff!important;color:#1f2a37!important;border:0!important;border-radius:999px!important;padding:10px 22px!important;font-size:14px!important;font-weight:800!important;box-shadow:0 6px 20px #0b1a2b40!important;transition:transform .2s,box-shadow .2s}
+
+body:where(:not(.sub)):not(.logged) .header .auth .auth-login:hover{transform:translateY(-1px);box-shadow:0 10px 26px #0b1a2b55!important}
+
+@media(max-width:700px){
+ body:where(:not(.sub)):not(.logged) .header .auth .auth-login{padding:8px 18px!important;font-size:13px!important}
+}
+
+/* Sub-page responsive and theme overrides */
+
+
+/* 로그인 전: 마이페이지 숨김 */
+body:where(.sub):not(.logged) .nav-my{display:none!important}
+
+/* Shared AI, alert and layout tools */
+
+
+/* Home: emergency bypasses the intro, without pretending the guest has logged in. */
+body:not(.sub) .header .mode{border-color:#f4c5cc;background:#fff1f3;color:#a71e36;font-weight:800;min-height:35px;box-shadow:0 3px 12px #17294314}
+
+body:not(.sub) .header .mode i{background:#c62f45}
+
+body:not(.sub):not(.logged):not(.emergency) .header .auth{position:fixed;right:4px;top:calc(50svh - 100px);display:flex!important;flex-direction:column;gap:8px;width:150px;padding:13px;border:1px solid #ffffff80;border-radius:17px;background:#e9f2fa38;backdrop-filter:blur(7px);box-shadow:0 6px 25px #17334a26}
+
+body:not(.sub):not(.logged):not(.emergency) .header .auth .auth-login,body:not(.sub):not(.logged):not(.emergency) .header .auth .auth-join{display:flex!important;justify-content:center;align-items:center;width:100%;border:1px solid #ffffffb0!important;border-radius:10px!important;padding:10px 8px!important;font-size:14px!important;font-weight:800!important;box-shadow:none!important;background:#f4f8faad!important;color:#172943!important}
+body:not(.sub).emergency .header{background:#fff!important;border:1px solid #ebd9dc!important;box-shadow:0 5px 20px #152b4320!important;color:#172943!important}
+body:not(.sub).emergency .header .brand,body:not(.sub).emergency .header .brand span{color:#172943!important;text-shadow:none!important}
+body:not(.sub).emergency .header .brand svg{stroke:currentColor!important;filter:none!important}
+
+@media(max-width:700px){body:not(.sub) .header .mode span{display:inline!important;font-size:10px!important}
+body:not(.sub) .header .mode{padding:7px 9px!important;min-height:30px}
+body:not(.sub):not(.logged):not(.emergency) .header .auth{right:0;top:calc(72svh - 80px);width:130px;padding:9px;gap:6px}
+body:not(.sub).emergency:not(.logged) .header .auth-login{padding:6px 8px!important;font-size:11px!important}
+body:not(.sub).logged .header .mode span{font-size:0!important}
+body:not(.sub).logged .header .mode span:before{content:'긴급';font-size:11px}
+}
+
+/* Home login and map overrides */
+
+/* 첫 화면(비로그인): 상단에 로그인 버튼만 */
+html body:where(:not(.sub)):not(.sub):not(.logged):not(.emergency):not(.jx) .header .auth{position:static!important;top:auto!important;right:auto!important;display:flex!important;flex-direction:row!important;width:auto!important;padding:0!important;border:0!important;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+
+html body:where(:not(.sub)):not(.sub):not(.logged):not(.emergency):not(.jx) .header .auth .auth-join{display:none!important}
+
+html body:where(:not(.sub)):not(.sub):not(.logged):not(.emergency):not(.jx) .header .auth .auth-login{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;background:#fff!important;color:#1f2a37!important;border:0!important;border-radius:999px!important;padding:10px 22px!important;font-size:14px!important;font-weight:800!important;box-shadow:0 6px 20px #0b1a2b40!important}
+
+html body:where(:not(.sub)):not(.sub):not(.logged):not(.emergency):not(.jx) .header .auth .auth-login:hover{transform:translateY(-1px)}
+
+@media(max-width:700px){html body:where(:not(.sub)):not(.sub):not(.logged):not(.emergency):not(.jx) .header .auth .auth-login{padding:8px 18px!important;font-size:13px!important}
+}

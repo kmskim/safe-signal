@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" data-shelter-url="/shelter" data-images-url="/images/" th:attr="data-shelter-url=@{/shelter},data-images-url=@{/images/}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f7">
+  <title>J-Safe — 마이페이지</title>
+  <meta name="claude:search" content="재난 알림 웹사이트의 마이페이지 시안입니다. 프로필 카드와 함께 내 정보 수정, 위치정보 사용과 친구 공유 설정, 재난 알림 종류와 진도 기준 설정, 회원탈퇴 영역이 있습니다.">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+  
+  
+  <link rel="stylesheet" href="/css/common/base.css" th:href="@{/css/common/base.css}">
+  <link rel="stylesheet" href="/css/common/sub.css" th:href="@{/css/common/sub.css}">
+  <link rel="stylesheet" href="/css/member.css" th:href="@{/css/member.css}">
+  <link rel="stylesheet" href="/css/common/sub-overrides.css" th:href="@{/css/common/sub-overrides.css}">
+  <link rel="stylesheet" href="/css/common/shared-tools.css" th:href="@{/css/common/shared-tools.css}">
+  <link rel="stylesheet" href="/css/common/header.css" th:href="@{/css/common/header.css}">
+  <link rel="stylesheet" href="/css/common/footer.css" th:href="@{/css/common/footer.css}">
+</head>
+<body class="sub">
+<th:block th:replace="~{common/header :: header('member')}"></th:block>
+<main class="site">
+  <section class="page-hero"><div class="content-width">
+    <div class="crumb"><a href="/" th:href="@{/}">홈</a> / <b>06</b> 마이페이지</div>
+    <div class="ph-row"><div><h1>내 정보와 설정<span>.</span></h1><p>내 정보, 위치정보 공유, 재난 알림 받을 조건을 관리해요.</p></div><div class="demo-chip">시연 데이터</div></div>
+  </div></section>
+  <section class="page-body"><div class="content-width">
+    <div class="emg-strip" data-emg hidden><svg class="i"><use href="#notification-settings"/></svg><b>긴급 모드 시연 · 지진 알림 예시</b><span>실제 재난 정보가 아닙니다.</span><a href="/shelter" th:href="@{/shelter}">대피소 보기 →</a></div>
+    <div class="need-login panel">
+      <div class="nl-ic"><svg><use href="#user"/></svg></div>
+      <b>로그인이 필요한 페이지예요</b>
+      <p>마이페이지는 로그인한 회원만 볼 수 있어요. 회원가입 없이 체험 계정으로도 들어올 수 있어요.</p>
+      <div class="nl-btns"><button class="cta" data-auth="login">로그인 <svg><use href="#arrow"/></svg></button><button class="btn-line" data-demo>체험 계정으로 보기</button></div>
+    </div>
+    <div class="my-layout">
+      <aside class="panel profile">
+        <div class="avatar" id="p-av">여</div><b id="p-name">여행자</b><small>traveler@example.com · 2026.12.10 가입</small>
+        <div class="pchips"><i>한국어</i><i>신주쿠구</i><i>친구 4명</i></div>
+        <ul class="my-nav">
+          <li><a href="#info"><svg><use href="#edit"/></svg>내 정보 수정</a></li>
+          <li><a href="#loc"><svg><use href="#pin"/></svg>위치정보 설정</a></li>
+          <li><a href="#notification-settings"><svg><use href="#bell"/></svg>알림 설정</a></li>
+          <li><a href="#leave" class="danger"><svg><use href="#logout"/></svg>회원탈퇴</a></li>
+        </ul>
+      </aside>
+      <div class="my-main">
+        <form class="panel" id="f-info"><span id="info"></span>
+          <div class="p-title"><div><small>PROFILE</small><b>내 정보 수정</b></div></div>
+          <div class="f-grid">
+            <label class="field">이름<input id="m-name" value="여행자"></label>
+            <label class="field">이메일<input value="traveler@example.com" readonly></label>
+            <label class="field">새 비밀번호<input type="password" placeholder="변경할 때만 입력" minlength="8"></label>
+            <label class="field">사용 언어<select><option>한국어</option><option>English</option><option>日本語</option><option>中文</option></select></label>
+            <label class="field">국적<select><option>대한민국</option><option>미국</option><option>중국</option><option>기타</option></select></label>
+            <label class="field">비상 연락처 (선택)<input placeholder="+82 10-0000-0000"></label>
+          </div>
+          <div class="form-actions"><button class="cta">저장하기 <svg><use href="#arrow"/></svg></button></div>
+        </form>
+        <div class="panel" id="f-loc"><span id="loc"></span>
+          <div class="p-title"><div><small>LOCATION</small><b>위치정보 설정</b></div></div>
+          <div class="set-row"><div><b>위치정보 사용</b><small>가까운 대피소 찾기와 길찾기에 써요</small></div><label class="sw"><input type="checkbox" checked aria-label="위치정보 사용"><i></i></label></div>
+          <div class="set-row"><div><b>친구에게 위치 공유</b><small>위험 상태일 때 친구 목록에 내 위치를 보여 줘요</small></div><label class="sw"><input type="checkbox" checked aria-label="친구에게 위치 공유"><i></i></label></div>
+          <div class="set-row"><div><b>위험할 때만 공유</b><small>평소에는 숨기고, 위험 상태로 바뀌면 자동 공유해요</small></div><label class="sw"><input type="checkbox" aria-label="위험할 때만 공유"><i></i></label></div>
+        </div>
+        <form class="panel" id="f-alert"><span id="notification-settings"></span>
+          <div class="p-title"><div><small>NOTIFICATION</small><b>알림 설정</b></div></div>
+          <div class="set-row"><div><b>재난 알림 받기</b><small>등록한 여행지에 재난이 생기면 알려 드려요</small></div><label class="sw"><input type="checkbox" checked aria-label="재난 알림 받기"><i></i></label></div>
+          <div class="set-row" style="display:block"><b style="margin-bottom:10px">알림 받을 재난</b><div class="checks" id="disaster-prefs"></div><p class="catalog-note">재난 종류는 API 확정 후 변경될 수 있어요.</p></div>
+          <div class="set-row"><div><b>지진 알림 기준</b><small>이 진도 이상일 때만 알려 드려요</small></div><label class="field" style="min-width:160px"><select aria-label="지진 알림 기준"><option>진도 3 이상</option><option selected>진도 4 이상</option><option>진도 5약 이상</option></select></label></div>
+          <div class="form-actions"><button class="cta">저장하기 <svg><use href="#arrow"/></svg></button></div>
+        </form>
+        <div class="panel danger-zone"><span id="leave"></span>
+          <div class="p-title"><div><small style="color:#c62f45">DANGER ZONE</small><b>회원탈퇴</b></div></div>
+          <ul><li>등록한 여행지, 찜한 대피소, 친구 목록이 모두 사라져요.</li><li>탈퇴 후 같은 이메일로 30일 동안 다시 가입할 수 없어요.</li></ul>
+          <label><input type="checkbox" id="bye-ok">위 내용을 확인했고 탈퇴에 동의해요</label>
+          <button class="btn-danger" id="bye" disabled>회원탈퇴</button>
+        </div>
+      </div>
+    </div>
+  </div></section>
+<div class="toast" id="toast" role="status"></div>
+<footer th:replace="~{common/footer :: footer('member')}"></footer>
+</main>
+<th:block th:replace="~{common/auth :: auth}"></th:block>
+<script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
+<script src="/js/common.js" th:src="@{/js/common.js}"></script>
+<script src="/js/member/mypage.js" th:src="@{/js/member/mypage.js}"></script>
+<script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
+</body>
+</html>

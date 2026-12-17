@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" data-shelter-url="/shelter" data-images-url="/images/" th:attr="data-shelter-url=@{/shelter},data-images-url=@{/images/}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#C2D9EE">
+  <title>J-Safe — 홈</title>
+  <meta name="claude:search" content="일본을 여행하는 외국인을 위한 재난 알림 웹사이트의 홈 화면 시안입니다. 기차 창밖 풍경이 스크롤에 따라 바뀌는 인트로 아래로 지금 도쿄의 재난 단계와 오늘의 지진 수치, 내 여행지 위험정보, 최근 주요 알림, 지도·대피소·친구 안전관리·여행지 관리·재난 가이드·마이페이지 바로가기가 이어집니다.">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  
+
+  <link rel="stylesheet" href="/css/common/base.css" th:href="@{/css/common/base.css}">
+  <link rel="stylesheet" href="/css/home.css" th:href="@{/css/home.css}">
+  <link rel="stylesheet" href="/css/common/shared-tools.css" th:href="@{/css/common/shared-tools.css}">
+  <link rel="stylesheet" href="/css/home-overrides.css" th:href="@{/css/home-overrides.css}">
+  <link rel="stylesheet" href="/css/common/header.css" th:href="@{/css/common/header.css}">
+  <link rel="stylesheet" href="/css/common/footer.css" th:href="@{/css/common/footer.css}">
+</head>
+<body>
+<th:block th:replace="~{common/header :: header('home')}"></th:block>
+<main>
+  <section id="home" class="journey" aria-label="해안 철도 여행">
+    <div class="stage">
+      <div class="film-world" aria-hidden="true">
+        <div class="film-coast"></div>
+        <div class="film-window">
+          <div class="window-landscape"></div>
+          <div class="passing-pole pole-a"></div><div class="passing-pole pole-b"></div>
+          <img class="window-interior" src="/images/interior.png" th:src="@{/images/interior.png}" alt="" fetchpriority="high">
+        </div>
+        <div class="film-aerial"></div>
+        <div class="film-wash"></div>
+      </div>
+      <div class="shade"></div><div class="haze"></div>
+      <canvas id="motion" aria-hidden="true"></canvas>
+      <div class="stage-grid" aria-hidden="true"></div>
+      <div class="intro content-width">
+        <div class="eyebrow"><i></i> TOKYO DISASTER ALERT <span>01 / 安</span></div>
+        <div class="status"><span></span> <span id="status-text">외국인 여행자를 위한 재난 알리미</span></div>
+        <h1>여행 중 재난이 나면,<br>가장 먼저 알려드려요<span>.</span></h1>
+        <p>지진 · 태풍 · 호우 경보를 내 언어로 받고,<br>가까운 대피소까지 안내받으세요.</p>
+      </div>
+      <div class="chapter content-width" aria-hidden="true"><div class="eyebrow"><i></i> SHELTER GUIDE <span>02 / 道</span></div><h2>어디에 있든,<br>대피소까지 이어지는 길<span>.</span></h2><p>도쿄 어디서든, 지금 내 위치에서 가장 가까운 곳으로.</p><div class="chapter-line"><i></i><span>J-SAFE · TOKYO</span></div></div>
+      <div class="scene-dots" aria-hidden="true"><i><b></b></i><i><b></b></i></div>
+      <div class="coordinates"><span id="scene-name">01 · THE WINDOW</span><span>COASTAL JOURNEY / JAPAN</span></div>
+    </div>
+  </section>
+<div class="site">
+<section id="mymap" class="mymap">
+<div class="content-width">
+  <div class="mm-head"><div><div class="eyebrow"><i></i> MY LOCATION · <span id="mm-time">09:20</span> 기준</div><h2 class="mm-h"><span id="mm-name">여행자</span>님, 지금 <em>신주쿠역 근처</em>예요<span>.</span></h2></div>
+    <div class="mm-lvl"><span class="lvl-badge lv-caution" id="mm-badge">주의</span><small id="mm-lvltxt">시연 위치 · 재난 상황 예시</small></div></div>
+  <div class="mm-grid">
+    <div class="mm-map" id="mm-map">
+      <img src="/images/citymap.svg" th:src="@{/images/citymap.svg}" alt="내 위치 주변 지도"><div id="mm-leaflet" aria-hidden="true"></div>
+      <span class="radar r1"></span><span class="radar r2"></span>
+      <svg class="sroute" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="mm-rbg"/><path id="mm-route"/></svg>
+      <div class="current-marker" style="--x:50%;--y:52%"><span></span><small>내 위치</small></div>
+      <div class="mm-pins" id="mm-pins"></div>
+      <div class="mm-loc"><span class="dotp"></span>현재 위치 · 신주쿠역 서쪽 출구 (예시)</div>
+      <button id="mode-toggle" class="mode mm-mode" aria-pressed="false"><i></i><span>긴급 모드 시연</span></button>
+      <button class="mm-refresh" id="mm-refresh"><svg><use href="#locate"/></svg>위치 새로고침</button>
+    </div>
+    <div class="mm-side"><section class="home-alert-box" data-emg hidden><div class="home-alert-tag">긴급 모드 · 시연</div><h3 data-active-title>지진 알림 예시</h3><p data-active-description>실제 재난 정보가 아닙니다.</p><button class="home-alert-open" data-show-alert>알림 다시 보기 →</button></section>
+      <div class="mm-sh-head"><b>내 주변 대피소</b><small>반경 2km · 가까운 순</small></div>
+      <ul class="mm-list" id="mm-list"></ul>
+      <div class="mm-route-card" id="mm-rc"></div>
+      <a class="cta" href="/shelter" th:href="@{/shelter}">지도 · 대피소에서 크게 보기 <svg><use href="#arrow"/></svg></a>
+    </div>
+  </div>
+  <p class="note">실제 서비스에서는 브라우저 위치 권한(HTTPS 필요)으로 내 위치를 가져와요. 지금은 신주쿠역 근처 예시 위치예요.</p>
+</div>
+</section>
+
+
+<div class="toast" id="toast" role="status"></div>
+<footer th:replace="~{common/footer :: footer('home')}"></footer>
+</div>
+
+</main>
+<th:block th:replace="~{common/auth :: auth}"></th:block>
+
+<script src="/js/home.js" th:src="@{/js/home.js}"></script>
+<script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
+<script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
+<script src="/js/disaster/home-mode.js" th:src="@{/js/disaster/home-mode.js}"></script>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+
+/* 긴급 모드 버튼: 로그인 후 지도 위에서만 */
+.mm-map .mm-mode{position:absolute!important;right:16px;top:16px;z-index:500;display:flex!important;align-items:center;gap:7px;height:42px;padding:0 15px!important;border-radius:14px!important;border:1px solid #f4c5cc!important;background:#fff1f3!important;color:#a71e36!important;font-size:13px!important;font-weight:800!important;box-shadow:0 6px 16px #0002!important}
+
+.mm-map .mm-mode i{width:8px;height:8px;border-radius:50%;background:#c62f45}
+
+.mm-map .mm-mode span{display:inline!important}
+
+.mm-map .mm-mode[aria-pressed="true"]{background:#c62f45!important;border-color:#c62f45!important;color:#fff!important}
+
+.mm-map .mm-mode[aria-pressed="true"] i{background:#fff}
+
+@media(max-width:700px){.mm-map .mm-mode{top:auto;bottom:10px;right:auto;left:10px;height:38px;font-size:12px!important;padding:0 12px!important}
+}

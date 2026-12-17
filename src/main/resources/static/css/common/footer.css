@@ -1,0 +1,30 @@
+/* Common base styles */
+.map-section footer{display:flex;align-items:center;justify-content:space-between;gap:13px;border-top:1px solid #cbdbe9;padding:25px 0;color:#8096aa;font-size:11px}
+.map-section footer .brand{font-size:19px;color:#2c4966}
+.map-section footer .brand svg{width:21px;height:21px}
+
+@media(max-width:700px){.map-section footer{flex-wrap:wrap;justify-content:flex-start;padding:19px 0;gap:8px}
+.map-section footer>span:last-child{width:100%;font-size:9px}
+}
+
+.site .sfoot{background:#f4f7fa;border-top:1px solid #cbdbe9}
+
+.site .sfoot .content-width{display:flex;align-items:center;justify-content:space-between;gap:13px;padding:25px 0;color:#8096aa;font-size:11px;flex-wrap:wrap}
+
+.site .sfoot .brand{font-size:19px;color:#2c4966}
+.site .sfoot .brand svg{width:21px;height:21px}
+
+
+/* 페이지 끝: 남색 푸터로 마무리 */
+.site .sfoot{background:#172943;border-top:0}
+
+.site .sfoot .content-width{color:#9fb1c8}
+
+.site .sfoot .brand{color:#fff}
+.site .sfoot .brand span{color:#a9c9eb}
+
+.site .sfoot{background:#1b232e!important}
+
+.site .sfoot .brand span{color:#e8d9c2!important}
+
+.site .sfoot{background:#1f2a37!important}

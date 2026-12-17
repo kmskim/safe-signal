@@ -1,0 +1,29 @@
+<dialog xmlns:th="http://www.thymeleaf.org" th:fragment="auth" id="authdlg" aria-labelledby="auth-title">
+  <button class="auth-x" id="auth-close" aria-label="닫기"><svg><use href="#close"/></svg></button>
+  <small>J-SAFE / ACCOUNT</small>
+  <h2 id="auth-title">로그인</h2>
+  <div class="auth-tabs" role="tablist"><button role="tab" data-tab="login" aria-selected="true">로그인</button><button role="tab" data-tab="join" aria-selected="false">회원가입</button></div>
+  <form id="f-login" class="auth-form">
+    <label>이메일<input type="email" required placeholder="test@jsafe.com" autocomplete="email"></label>
+    <label>비밀번호<input type="password" required placeholder="test1234" autocomplete="current-password"></label>
+    <button class="cta">로그인 <svg><use href="#arrow"/></svg></button>
+    <p class="auth-sw">아직 회원이 아니신가요? <a href="#" data-tab="join">회원가입</a></p>
+  </form>
+  <div class="auth-demo-box">
+    <div><b>회원가입 없이 둘러보기</b><small>테스트 계정 · test@jsafe.com / test1234</small></div>
+    <button type="button" class="auth-demo-btn" data-demo>체험 계정으로 로그인</button>
+  </div>
+  <form id="f-join" class="auth-form" hidden>
+    <label>이름<input id="j-name" required placeholder="이름 또는 닉네임" autocomplete="name"></label>
+    <label>이메일<input type="email" required placeholder="you@example.com" autocomplete="email"></label>
+    <label>비밀번호<input type="password" required minlength="8" placeholder="8자 이상" autocomplete="new-password"></label>
+    <div class="auth-row">
+      <label>사용 언어<select><option>한국어</option><option>English</option><option>日本語</option><option>中文</option></select></label>
+      <label>여행 지역<select><option>신주쿠구</option><option>시부야구</option><option>미나토구</option><option>다이토구(아사쿠사)</option><option>지요다구</option></select></label>
+    </div>
+    <label class="auth-check"><input type="checkbox" checked> 재난 알림 받기 (선택한 지역에 재난이 생기면 알려 드려요)</label>
+    <button class="cta">가입하기 <svg><use href="#arrow"/></svg></button>
+    <p class="auth-sw">이미 회원이신가요? <a href="#" data-tab="login">로그인</a></p>
+  </form>
+  <p class="auth-demo">시연용 화면이에요. 입력한 정보는 어디에도 저장되지 않아요.</p>
+</dialog>
