@@ -4,3 +4,9 @@ spring:
     url: ${ORACLE_DB_URL}
     username: ${ORACLE_DB_USERNAME}
     password: ${ORACLE_DB_PASSWORD}
+
+    mybatis:
+      mapper-locations: classpath:mapper/**/*.xml
+      type-aliases-package: com.safesignal
+      configuration:
+        map-underscore-to-camel-case: true
