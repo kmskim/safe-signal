@@ -25,6 +25,8 @@ dependencies {
 	annotationProcessor 'org.projectlombok:lombok'
 	// Oracle JDBC
 	runtimeOnly 'com.oracle.database.jdbc:ojdbc11:23.6.0.24.10'
+	// 비밀번호 암호화 (BCrypt)
+	implementation 'org.springframework.security:spring-security-crypto'
 
 	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
