@@ -23,8 +23,8 @@ dependencies {
 	// Lombok
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
-	// Oracle JDBC
-	runtimeOnly 'com.oracle.database.jdbc:ojdbc11:23.6.0.24.10'
+	// PostgreSQL JDBC Driver
+	runtimeOnly 'org.postgresql:postgresql'
 	// 비밀번호 암호화 (BCrypt)
 	implementation 'org.springframework.security:spring-security-crypto'
 
