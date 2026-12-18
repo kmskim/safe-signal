@@ -14,12 +14,10 @@
     // 1. 공통 함수 및 HTML 생성
     // ==================================================
 
-    // HTML 요소 찾기
     function q(selector, root = document) {
         return root.querySelector(selector);
     }
 
-    // SVG 아이콘 불러오기
     function icon(name) {
         return `
             <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -28,15 +26,15 @@
         `;
     }
 
-    // 사용자 입력을 HTML에 안전하게 출력
     function safe(text) {
+
         return String(text ?? '').replace(
             /[&<>"']/g,
             character => '&#' + character.charCodeAt(0) + ';'
         );
+
     }
 
-    // 공통 사이드 도구 영역 생성
     const root = document.createElement('div');
 
     root.id = 'jsafe-tools';
@@ -95,9 +93,10 @@
                      class="quick-content"
                      hidden>
 
-                <p class="quick-note">
-                    AI 답변 시연 · Gemini 및 실제 위치 미연동
+                <p class="quick-note" id="quick-ai-note">
+                    Gemini AI · 실시간 재난 및 위치 정보 미연동
                 </p>
+
 
                 <!-- 채팅 내용 -->
                 <div class="quick-log"
@@ -105,12 +104,50 @@
                      role="log"
                      aria-live="polite">
 
-                    <div class="quick-msg assistant">
-                        안녕하세요. 재난 상황에서 궁금한 내용을
-                        입력하거나 아래 예시 질문을 눌러보세요.
+                    <div class="quick-msg assistant quick-language-prompt">
+
+                        <p lang="ko">
+                            안녕하세요! J-Safe입니다.<br>
+                            어떤 언어로 도와드릴까요?
+                        </p>
+
+                        <p class="quick-language-caption" lang="en">
+                            Which language do you prefer?
+                        </p>
+
+                        <div class="quick-language-options"
+                             id="quick-language-options">
+
+                            <button type="button"
+                                    data-lang="ko"
+                                    aria-pressed="false">
+                                한국어
+                            </button>
+
+                            <button type="button"
+                                    data-lang="ja"
+                                    aria-pressed="false">
+                                日本語
+                            </button>
+
+                            <button type="button"
+                                    data-lang="en"
+                                    aria-pressed="false">
+                                English
+                            </button>
+
+                            <button type="button"
+                                    data-lang="zh"
+                                    aria-pressed="false">
+                                简体中文
+                            </button>
+
+                        </div>
+
                     </div>
 
                 </div>
+
 
                 <!-- 추천 질문 -->
                 <div class="quick-suggest">
@@ -129,7 +166,8 @@
 
                 </div>
 
-                <!-- 질문 입력 및 전송 -->
+
+                <!-- 질문 입력 -->
                 <form id="quick-ask">
 
                     <input id="quick-input"
@@ -156,16 +194,16 @@
                      hidden>
 
                 <p class="quick-note">
+
                     필요한 문장을 선택해 보여주거나
                     일본어 음성으로 들려주세요.
+
                 </p>
 
-                <!-- 분류 버튼 -->
                 <div class="quick-filters"
                      id="quick-card-filters">
                 </div>
 
-                <!-- 카드 목록 -->
                 <div class="quick-card-list"
                      id="quick-card-list">
                 </div>
@@ -196,6 +234,7 @@
 
             </div>
 
+
             <div class="alert-inner">
 
                 <span class="alert-kicker"
@@ -221,8 +260,11 @@
 
                 <div class="alert-actions">
 
-                    <a href="${document.documentElement.dataset.shelterUrl}">
-                        대피소 지도 보기 ${icon('arrow')}
+                    <a href="${document.documentElement.dataset.shelterUrl || '#'}">
+
+                        대피소 지도 보기
+                        ${icon('arrow')}
+
                     </a>
 
                     <button type="button"
@@ -240,7 +282,6 @@
 
     `;
 
-    // 생성한 HTML을 현재 페이지에 추가
     document.body.append(root);
 
 
@@ -262,39 +303,45 @@
             return;
         }
 
-        lastTrigger = trigger || q(`[data-open-tool="${type}"]`);
+        lastTrigger = trigger ||
+            q(`[data-open-tool="${type}"]`);
 
-        // AI 도우미 선택
+
         if (type === 'ai') {
 
-            q('#quick-title').textContent = 'AI 재난 도우미';
+            q('#quick-title').textContent = getAiText().title;
 
             q('#quick-ai').hidden = false;
             q('#quick-cards').hidden = true;
 
-        // 의사소통 카드 선택
         } else {
 
             q('#quick-title').textContent = '일본어 의사소통 카드';
 
             q('#quick-ai').hidden = true;
             q('#quick-cards').hidden = false;
+
         }
 
-        // 팝업이 닫혀 있다면 열기
+
         if (!dialog.open) {
+
             dialog.showModal();
+
         }
+
     }
 
 
-    // 우측 사이드 버튼 클릭
+    // 사이드 버튼 클릭
     rail.addEventListener('click', function(event) {
 
         const button = event.target.closest('[data-open-tool]');
 
         if (button) {
+
             openTool(button.dataset.openTool, button);
+
         }
 
     });
@@ -308,17 +355,19 @@
     };
 
 
-    // 팝업 바깥 영역 클릭 시 닫기
+    // 팝업 외부 클릭
     dialog.addEventListener('click', function(event) {
 
         if (event.target === dialog) {
+
             dialog.close();
+
         }
 
     });
 
 
-    // 팝업 종료 시 음성 재생 중단
+    // 팝업 종료
     dialog.addEventListener('close', function() {
 
         try {
@@ -330,150 +379,552 @@
             });
 
         } catch (error) {
-            // 음성 또는 포커스 기능 미지원
+
+            // 음성 및 포커스 기능 미지원
+
         }
 
     });
 
 
-	// ==================================================
-	// 3. AI 재난 도우미
-	// ==================================================
+    // ==================================================
+    // 3. AI 재난 도우미
+    // ==================================================
 
-	const log = q('#quick-log');
+    const log = q('#quick-log');
+    const aiInput = q('#quick-input');
 
+    const languageOptions = q('#quick-language-options');
 
-	// 질문에 대한 답변 생성
-	async function say(question) {
-
-	    // 사용자 질문 출력
-	    log.insertAdjacentHTML('beforeend', `
-	        <div class="quick-msg mine">
-	            ${safe(question)}
-	        </div>
-	    `);
-
-	    log.scrollTop = log.scrollHeight;
-
-	    try {
-
-	        // 서버에 질문 전송
-	        const response = await fetch('/api/ai/chat', {
-
-	            method: 'POST',
-
-	            headers: {
-	                'Content-Type': 'application/json'
-	            },
-
-	            body: JSON.stringify({
-	                message: question
-	            })
-
-	        });
-
-	        // 서버 응답 확인
-	        if (!response.ok) {
-
-	            throw new Error('HTTP 오류: ' + response.status);
-
-	        }
-
-	        // 서버 답변 받기
-	        const data = await response.json();
-
-	        // 대피소 관련 질문일 경우 지도 링크 추가
-	        let shelterLink = '';
-
-	        if (question.includes('대피소')) {
-
-	            shelterLink = `
-	                <a href="${safe(document.documentElement.dataset.shelterUrl)}">
-	                    지도 열기 →
-	                </a>
-	            `;
-
-	        }
-
-	        // 서버 답변 출력
-	        log.insertAdjacentHTML('beforeend', `
-	            <div class="quick-msg assistant">
-	                ${safe(data.answer)}
-	                ${shelterLink}
-	            </div>
-	        `);
-
-	    } catch (error) {
-
-	        console.error('AI 응답 오류:', error);
-
-	        log.insertAdjacentHTML('beforeend', `
-	            <div class="quick-msg assistant">
-	                서버 연결에 실패했습니다.
-	                잠시 후 다시 시도해 주세요.
-	            </div>
-	        `);
-
-	    }
-
-	    // 최신 답변이 보이도록 스크롤 이동
-	    log.scrollTop = log.scrollHeight;
-
-	}
+    let aiLanguage = 'ko';
+    let aiLoading = false;
 
 
-	// 추천 질문 버튼 클릭
-	q('.quick-suggest').onclick = function(event) {
+    // 언어별 안내 문구
+    const aiTexts = {
 
-	    const button = event.target.closest('button');
+        ko: {
 
-	    if (button) {
+            title: 'AI 재난 도우미',
 
-	        say(button.textContent.trim());
+            greeting:
+                '한국어로 안내해 드릴게요. 무엇을 도와드릴까요?',
 
-	    }
+            note:
+                'Gemini AI · 실시간 재난 및 위치 정보 미연동 · 개인정보 입력 금지',
 
-	};
+            placeholder:
+                '궁금한 내용을 입력하세요',
+
+            send: '질문 보내기',
+
+            suggestions: [
+                '대피소 찾기',
+                '도움 요청 일본어',
+                '재난 정보 확인'
+            ],
+
+            loading:
+                '답변을 생성하고 있습니다...',
+
+            error:
+                'AI 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요.',
+
+            timeout:
+                '응답 시간이 초과되었습니다.',
+
+            map:
+                '대피소 지도 보기 →'
+
+        },
 
 
-	// 질문 입력 후 전송
-	q('#quick-ask').onsubmit = function(event) {
+        ja: {
 
-	    // 페이지 새로고침 방지
-	    event.preventDefault();
+            title: 'AI 防災アシスタント',
 
-	    const input = q('#quick-input');
+            greeting:
+                '日本語でご案内します。どのようなご相談ですか？',
 
-	    const question = input.value.trim();
+            note:
+                'Gemini AI · リアルタイム災害・位置情報は未連携 · 個人情報の入力禁止',
 
-	    // 입력된 질문이 있다면
-	    if (question) {
+            placeholder:
+                '質問を入力してください',
 
-	        say(question);
+            send: '質問を送信',
 
-	        // 입력창 초기화
-	        input.value = '';
+            suggestions: [
+                '避難所を探す',
+                '助けを求める日本語',
+                '災害情報を確認する'
+            ],
 
-	        // 입력창으로 포커스 이동
-	        input.focus();
+            loading:
+                '回答を生成しています...',
 
-	    }
+            error:
+                '回答を取得できませんでした。しばらくしてからお試しください。',
 
-	};
+            timeout:
+                '応答がタイムアウトしました。',
+
+            map:
+                '避難所マップを見る →'
+
+        },
+
+
+        en: {
+
+            title: 'AI Disaster Assistant',
+
+            greeting:
+                'I will assist you in English. How can I help?',
+
+            note:
+                'Gemini AI · No live disaster or location data · Do not enter personal information',
+
+            placeholder:
+                'Type your question',
+
+            send: 'Send question',
+
+            suggestions: [
+                'Find a shelter',
+                'Ask for help in Japanese',
+                'Check disaster information'
+            ],
+
+            loading:
+                'Generating an answer...',
+
+            error:
+                'The AI could not respond. Please try again later.',
+
+            timeout:
+                'The request timed out.',
+
+            map:
+                'Open shelter map →'
+
+        },
+
+
+        zh: {
+
+            title: 'AI 防灾助手',
+
+            greeting:
+                '我将使用中文为您提供帮助。请问您需要什么帮助？',
+
+            note:
+                'Gemini AI · 未接入实时灾害及位置信息 · 请勿输入个人信息',
+
+            placeholder:
+                '请输入您的问题',
+
+            send: '发送问题',
+
+            suggestions: [
+                '寻找避难所',
+                '用日语求助',
+                '查看灾害信息'
+            ],
+
+            loading:
+                '正在生成回答...',
+
+            error:
+                '未能获得 AI 回复，请稍后重试。',
+
+            timeout:
+                '请求超时，请稍后重试。',
+
+            map:
+                '查看避难所地图 →'
+
+        }
+
+    };
+
+
+    // 현재 선택 언어 가져오기
+    function getAiText() {
+
+        return aiTexts[aiLanguage] || aiTexts.ko;
+
+    }
+
+
+    // 채팅 말풍선 추가
+    function appendMessage(type, message) {
+
+        const element = document.createElement('div');
+
+        element.className = 'quick-msg ' + type;
+
+        element.textContent = message;
+
+        log.appendChild(element);
+
+        log.scrollTop = log.scrollHeight;
+
+        return element;
+
+    }
+
+
+    // 언어 설정 변경
+    function setAiLanguage(language, showGreeting = false) {
+
+        if (!['ko', 'ja', 'en', 'zh'].includes(language)) {
+
+            language = 'ko';
+
+        }
+
+        aiLanguage = language;
+
+        const labels = getAiText();
+
+
+        // 안내 문구 변경
+        q('#quick-ai-note').textContent = labels.note;
+
+        aiInput.placeholder = labels.placeholder;
+
+        aiInput.setAttribute(
+            'aria-label',
+            labels.placeholder
+        );
+
+        q('#quick-ask button').setAttribute(
+            'aria-label',
+            labels.send
+        );
+
+
+        // 추천 질문 변경
+        q('.quick-suggest')
+            .querySelectorAll('button')
+            .forEach(function(button, index) {
+
+                button.textContent =
+                    labels.suggestions[index];
+
+            });
+
+
+        // 선택 언어 버튼 표시
+        languageOptions
+            .querySelectorAll('button')
+            .forEach(function(button) {
+
+                button.setAttribute(
+                    'aria-pressed',
+                    String(button.dataset.lang === language)
+                );
+
+            });
+
+
+        // AI 팝업 제목 변경
+        if (!q('#quick-ai').hidden) {
+
+            q('#quick-title').textContent = labels.title;
+
+        }
+
+
+        // 언어 선택 후 첫인사
+        if (showGreeting) {
+
+            appendMessage(
+                'assistant',
+                labels.greeting
+            );
+
+            try {
+
+                localStorage.setItem(
+                    'jsafe-language',
+                    aiLanguage
+                );
+
+            } catch (error) {
+
+                // 브라우저 저장소 사용 불가
+
+            }
+
+            aiInput.focus();
+
+        }
+
+    }
+
+
+    // 이전에 선택한 언어 불러오기
+    try {
+
+        const savedLanguage =
+            localStorage.getItem('jsafe-language');
+
+        if (savedLanguage) {
+
+            setAiLanguage(savedLanguage);
+
+        } else {
+
+            setAiLanguage('ko');
+
+        }
+
+    } catch (error) {
+
+        setAiLanguage('ko');
+
+    }
+
+
+    // 언어 선택 버튼 클릭
+    languageOptions.addEventListener('click', function(event) {
+
+        const button = event.target.closest('[data-lang]');
+
+        if (!button || aiLoading) {
+
+            return;
+
+        }
+
+        setAiLanguage(
+            button.dataset.lang,
+            true
+        );
+
+    });
+
+
+    // AI 질문 및 답변 처리
+    async function say(question) {
+
+        question = String(question ?? '').trim();
+
+        if (!question || aiLoading) {
+
+            return;
+
+        }
+
+        aiLoading = true;
+
+        const labels = getAiText();
+
+        const language = aiLanguage;
+
+
+        // 중복 전송 방지
+        const controls = document.querySelectorAll(
+            '#quick-ask input, ' +
+            '#quick-ask button, ' +
+            '.quick-suggest button, ' +
+            '#quick-language-options button'
+        );
+
+        controls.forEach(function(control) {
+
+            control.disabled = true;
+
+        });
+
+
+        // 사용자 질문 출력
+        appendMessage(
+            'mine',
+            question
+        );
+
+
+        // AI 로딩 메시지
+        const loading = appendMessage(
+            'assistant',
+            labels.loading
+        );
+
+        loading.classList.add('quick-msg-loading');
+
+
+        // 무한 로딩 방지
+        const abortController = new AbortController();
+
+        const timeout = setTimeout(function() {
+
+            abortController.abort();
+
+        }, 35000);
+
+
+        try {
+
+            // Spring Boot 서버에 질문 전송
+            const response = await fetch('/api/ai/chat', {
+
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify({
+                    message: question,
+                    language: language
+                }),
+
+                signal: abortController.signal
+
+            });
+
+
+            // 서버 응답 확인
+            if (!response.ok) {
+
+                throw new Error(
+                    'HTTP 오류: ' + response.status
+                );
+
+            }
+
+
+            // 서버의 JSON 답변 받기
+            const data = await response.json();
+
+
+            // 빈 답변 확인
+            if (typeof data?.answer !== 'string'
+                    || !data.answer.trim()) {
+
+                throw new Error(
+                    '서버 응답에 answer 데이터가 없습니다.'
+                );
+
+            }
+
+
+            // AI 답변 출력
+            loading.textContent = data.answer;
+
+
+            // 대피소 관련 질문에는 지도 링크 추가
+            const shelterUrl =
+                document.documentElement.dataset.shelterUrl;
+
+            const shelterQuestion =
+                /대피소|避難所|避难所|shelter/i.test(question);
+
+            if (shelterQuestion && shelterUrl) {
+
+                const link = document.createElement('a');
+
+                link.href = shelterUrl;
+
+                link.textContent = labels.map;
+
+                loading.appendChild(
+                    document.createElement('br')
+                );
+
+                loading.appendChild(link);
+
+            }
+
+        } catch (error) {
+
+            console.error(
+                'AI 응답 오류:',
+                error
+            );
+
+            if (error.name === 'AbortError') {
+
+                loading.textContent = labels.timeout;
+
+            } else {
+
+                loading.textContent = labels.error;
+
+            }
+
+        } finally {
+
+            clearTimeout(timeout);
+
+            loading.classList.remove(
+                'quick-msg-loading'
+            );
+
+            aiLoading = false;
+
+
+            // 입력 및 버튼 잠금 해제
+            controls.forEach(function(control) {
+
+                control.disabled = false;
+
+            });
+
+            log.scrollTop = log.scrollHeight;
+
+
+            if (dialog.open && !q('#quick-ai').hidden) {
+
+                aiInput.focus({
+                    preventScroll: true
+                });
+
+            }
+
+        }
+
+    }
+
+
+    // 추천 질문 버튼 클릭
+    q('.quick-suggest').onclick = function(event) {
+
+        const button = event.target.closest('button');
+
+        if (button && !aiLoading) {
+
+            say(button.textContent.trim());
+
+        }
+
+    };
+
+
+    // 질문 입력 후 전송
+    q('#quick-ask').onsubmit = function(event) {
+
+        event.preventDefault();
+
+        const question = aiInput.value.trim();
+
+        if (question && !aiLoading) {
+
+            aiInput.value = '';
+
+            say(question);
+
+        }
+
+    };
 
 
     // ==================================================
     // 4. 일본어 의사소통 카드
     // ==================================================
-
-    /*
-     * 카드 데이터 구조
-     *
-     * [0] 분류
-     * [1] 한국어
-     * [2] 일본어
-     * [3] 로마자 발음
-     */
 
     const cards = [
 
@@ -529,45 +980,42 @@
     ];
 
 
-    // 현재 선택된 분류
+    // 현재 선택한 분류
     let filter = '전체';
 
 
     // 의사소통 카드 화면 출력
     function drawCards() {
 
-        // 1. 분류 목록 생성
-        const categories = ['전체'];
+        const categories = [
+            '전체',
+            ...new Set(cards.map(card => card[0]))
+        ];
 
-        for (const card of cards) {
-
-            categories.push(card[0]);
-
-        }
-
-
-        // 2. 분류 버튼 생성
         let filterHtml = '';
 
+
+        // 분류 버튼 생성
         for (const category of categories) {
 
             filterHtml += `
 
                 <button type="button"
-                        data-card-filter="${category}"
+                        data-card-filter="${safe(category)}"
                         aria-pressed="${category === filter}">
 
-                    ${category}
+                    ${safe(category)}
 
                 </button>
 
             `;
+
         }
 
         q('#quick-card-filters').innerHTML = filterHtml;
 
 
-        // 3. 의사소통 카드 생성
+        // 카드 화면 생성
         let cardHtml = '';
 
         for (let i = 0; i < cards.length; i++) {
@@ -580,9 +1028,10 @@
             const pronunciation = card[3];
 
 
-            // 선택한 분류가 아니라면 건너뛰기
             if (filter !== '전체' && category !== filter) {
+
                 continue;
+
             }
 
 
@@ -590,15 +1039,21 @@
 
                 <article class="quick-phrase">
 
-                    <small>${category}</small>
+                    <small>
+                        ${safe(category)}
+                    </small>
 
-                    <p>${korean}</p>
+                    <p>
+                        ${safe(korean)}
+                    </p>
 
                     <strong lang="ja">
-                        ${japanese}
+                        ${safe(japanese)}
                     </strong>
 
-                    <span>${pronunciation}</span>
+                    <span>
+                        ${safe(pronunciation)}
+                    </span>
 
                     <button type="button"
                             data-speak="${i}"
@@ -611,9 +1066,9 @@
                 </article>
 
             `;
+
         }
 
-        // 카드 목록 출력
         q('#quick-card-list').innerHTML = cardHtml;
 
     }
@@ -622,13 +1077,15 @@
     // 분류 버튼 클릭
     q('#quick-card-filters').onclick = function(event) {
 
-        const button = event.target.closest('[data-card-filter]');
+        const button =
+            event.target.closest('[data-card-filter]');
 
         if (button) {
 
             filter = button.dataset.cardFilter;
 
             drawCards();
+
         }
 
     };
@@ -640,37 +1097,34 @@
         const button = event.target.closest('[data-speak]');
 
         if (!button) {
+
             return;
+
         }
+
 
         try {
 
-            // 기존 음성 중단
             speechSynthesis.cancel();
 
-            // 선택한 카드 번호
             const index = Number(button.dataset.speak);
 
-            // 일본어 문장 가져오기
             const japanese = cards[index][2];
 
-            // 음성 객체 생성
-            const utterance = new SpeechSynthesisUtterance(japanese);
+            const utterance =
+                new SpeechSynthesisUtterance(japanese);
 
-            // 일본어 설정
             utterance.lang = 'ja-JP';
 
-            // 음성 재생 속도
             utterance.rate = 0.9;
 
-            // 음성 출력
             speechSynthesis.speak(utterance);
 
         } catch (error) {
 
             button.setAttribute(
                 'title',
-                '이 브라우저에서는 음성 지원이 없어요'
+                '이 브라우저에서는 음성 지원이 없어요.'
             );
 
         }
@@ -678,7 +1132,7 @@
     };
 
 
-    // 최초 의사소통 카드 화면 출력
+    // 최초 의사소통 카드 출력
     drawCards();
 
 
@@ -686,11 +1140,23 @@
     // 5. 재난 알림 및 긴급 모드
     // ==================================================
 
-    // 실제 재난 API 연동 시 검증된 데이터를 전달할 부분
-    // 백그라운드 푸시, 위치 권한 등은 별도 서버 구현 필요
-
     const mode = q('#mode-toggle');
-    const demo = window.JSafeDisasters.demoAlert;
+
+
+    // 재난 시연 데이터
+    const demo = window.JSafeDisasters?.demoAlert || {
+
+        title: '긴급 알림 · 시연',
+
+        area: '시연 데이터',
+
+        description:
+            '실제 재난 정보가 아닌 화면 시연입니다.',
+
+        demo: true
+
+    };
+
 
     let active = null;
 
@@ -698,11 +1164,12 @@
     // 긴급 모드 활성화 및 해제
     function setMode(on, data) {
 
-        // 현재 재난 정보 설정
         active = on ? (data || demo) : null;
 
-        // body의 emergency 클래스 추가 및 제거
-        document.body.classList.toggle('emergency', on);
+        document.body.classList.toggle(
+            'emergency',
+            on
+        );
 
 
         // 긴급 모드 버튼 변경
@@ -712,11 +1179,24 @@
                 ? '긴급 모드 해제'
                 : '긴급 모드 시연';
 
-            mode.setAttribute('aria-pressed', String(on));
+            mode.setAttribute(
+                'aria-pressed',
+                String(on)
+            );
 
-            q('span', mode).textContent = label;
+            const modeLabel = q('span', mode);
 
-            mode.setAttribute('aria-label', label);
+            if (modeLabel) {
+
+                modeLabel.textContent = label;
+
+            }
+
+            mode.setAttribute(
+                'aria-label',
+                label
+            );
+
         }
 
 
@@ -749,13 +1229,28 @@
             document.querySelectorAll('.emg-strip')
                 .forEach(function(element) {
 
-                    q('b', element).textContent = active.title;
+                    const title = q('b', element);
 
-                    q('span', element).textContent = active.demo
-                        ? '실제 재난 정보가 아닙니다.'
-                        : active.area;
+                    const description = q('span', element);
+
+                    if (title) {
+
+                        title.textContent = active.title;
+
+                    }
+
+                    if (description) {
+
+                        description.textContent = active.demo
+
+                            ? '실제 재난 정보가 아닙니다.'
+
+                            : active.area;
+
+                    }
 
                 });
+
         }
 
 
@@ -771,16 +1266,20 @@
 
             } else {
 
-                sessionStorage.removeItem('jsafe-active-alert');
+                sessionStorage.removeItem(
+                    'jsafe-active-alert'
+                );
 
             }
 
         } catch (error) {
+
             // 브라우저 저장소 사용 불가
+
         }
 
 
-        // 다른 JavaScript에 긴급 모드 변경 정보 전달
+        // 다른 JavaScript에 재난 상태 전달
         document.dispatchEvent(
 
             new CustomEvent('jsafe:mode', {
@@ -800,7 +1299,6 @@
     // 재난 알림 팝업 표시
     function showDisasterAlert(data = demo) {
 
-        // 재난 데이터 형식 정리
         const normalized = {
 
             title: String(
@@ -820,32 +1318,41 @@
         };
 
 
-        // 긴급 모드 활성화
         setMode(true, normalized);
 
 
-        // 재난 상세정보 출력
-        q('#jsafe-alert-title').textContent = normalized.title;
+        // 재난 상세 정보
+        q('#jsafe-alert-title').textContent =
+            normalized.title;
 
-        q('#jsafe-alert-area').textContent = normalized.area;
+        q('#jsafe-alert-area').textContent =
+            normalized.area;
 
-        q('#jsafe-alert-body').textContent = normalized.description;
+        q('#jsafe-alert-body').textContent =
+            normalized.description;
 
-        q('#jsafe-alert-kicker').textContent = normalized.demo
-            ? '긴급 알림 · 시연'
-            : '긴급 재난 알림';
+        q('#jsafe-alert-kicker').textContent =
+            normalized.demo
+                ? '긴급 알림 · 시연'
+                : '긴급 재난 알림';
 
-        q('#jsafe-alert-note').hidden = !normalized.demo;
+        q('#jsafe-alert-note').hidden =
+            !normalized.demo;
 
 
-        // 기존 사이드 팝업 닫기
+        // 기존 팝업 닫기
         if (dialog.open) {
+
             dialog.close();
+
         }
 
-        // 재난 알림 팝업 열기
+
+        // 재난 팝업 열기
         if (!alertDialog.open) {
+
             alertDialog.showModal();
+
         }
 
     }
@@ -857,7 +1364,9 @@
         if (active) {
 
             if (alertDialog.open) {
+
                 alertDialog.close();
+
             }
 
             setMode(false);
@@ -883,11 +1392,13 @@
     q('.alert-confirm').onclick = closeAlert;
 
 
-    // 재난 알림 외부 클릭
+    // 알림 외부 영역 클릭
     alertDialog.addEventListener('click', function(event) {
 
         if (event.target === alertDialog) {
+
             alertDialog.close();
+
         }
 
     });
@@ -905,12 +1416,13 @@
     });
 
 
-    // 다른 JavaScript에서도 사용할 수 있도록 함수 공개
+    // 다른 JavaScript에서도 함수 사용
     window.JSafe = {
 
         ...(window.JSafe || {}),
 
         showDisasterAlert,
+
         openTool
 
     };
@@ -924,12 +1436,14 @@
     });
 
 
-    // 페이지 이동 시 기존 긴급 모드 복원
+    // 페이지 이동 시 긴급 모드 복원
     try {
 
         const savedAlert = JSON.parse(
 
-            sessionStorage.getItem('jsafe-active-alert') || 'null'
+            sessionStorage.getItem(
+                'jsafe-active-alert'
+            ) || 'null'
 
         );
 
@@ -940,11 +1454,13 @@
         }
 
     } catch (error) {
+
         // 저장된 정보가 없거나 읽을 수 없는 경우
+
     }
 
 
-    // URL 끝에 #ai 또는 #cards가 있는 경우 해당 팝업 열기
+    // URL에 #ai 또는 #cards가 있는 경우
     if (location.hash === '#ai'
             || location.hash === '#cards') {
 

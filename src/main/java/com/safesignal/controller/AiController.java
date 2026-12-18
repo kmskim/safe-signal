@@ -41,7 +41,9 @@ public class AiController {
         String message = request.getMessage();
 
         // Service에 답변 요청
-        String answer = aiService.getAnswer(message);
+        String language = request.getLanguage();
+
+        String answer = aiService.getAnswer(message, language);
 
         // 응답 DTO 생성
         AiResponseDTO response = new AiResponseDTO();

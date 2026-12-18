@@ -9,4 +9,6 @@ public class AiRequestDTO {
 
     private String message;
 
+    private String language;
+
 }
