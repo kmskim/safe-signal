@@ -336,129 +336,130 @@
     });
 
 
-    // ==================================================
-    // 3. AI 재난 도우미
-    // ==================================================
+	// ==================================================
+	// 3. AI 재난 도우미
+	// ==================================================
 
-    const log = q('#quick-log');
-
-
-    // 질문에 대한 답변 생성
-    // TODO : 이후 Spring Boot Controller와 연결
-    function say(question) {
-		
-		fetch('/api/ai/test')
-
-		.then(function(response) {
-		    return response.text();
-		})
-
-		.then(function(data) {
-		    console.log(data);
-		})
-
-		.catch(function(error) {
-		    console.error('서버 연결 실패:', error);
-		});
-
-        let answer = '';
-
-        // 일본어 관련 질문
-        if (question.includes('일본어')) {
-
-            answer = '도와주세요: たすけてください. '
-                   + '의사소통 도구에서 일본어 문장을 더 확인할 수 있어요.';
-
-        // 대피소 관련 질문
-        } else if (question.includes('대피소')) {
-
-            answer = '지도 · 대피소에서 주변 시설 검색과 선택 기능을 확인할 수 있어요. '
-                   + '현재 시설과 경로는 시연 데이터예요.';
-
-        // 재난 관련 질문
-        } else if (question.includes('재난')
-                || question.includes('지진')) {
-
-            answer = '재난 가이드에서 유형별 행동요령을 확인할 수 있어요. '
-                   + '현재 AI와 실시간 알림 API는 연결되지 않았으므로 '
-                   + '실제 재난 정보는 공식 안내를 확인하세요.';
-
-        // 그 외 질문
-        } else {
-
-            answer = '현재는 시연용 응답입니다. '
-                   + '실제 AI API 연동 후 질문에 맞는 답변을 받을 수 있어요.';
-        }
+	const log = q('#quick-log');
 
 
-        // 대피소 관련 질문이라면 지도 링크 추가
-        let shelterLink = '';
+	// 질문에 대한 답변 생성
+	async function say(question) {
 
-        if (question.includes('대피소')) {
+	    // 사용자 질문 출력
+	    log.insertAdjacentHTML('beforeend', `
+	        <div class="quick-msg mine">
+	            ${safe(question)}
+	        </div>
+	    `);
 
-            shelterLink = `
-                <a href="${document.documentElement.dataset.shelterUrl}">
-                    지도 열기 →
-                </a>
-            `;
-        }
+	    log.scrollTop = log.scrollHeight;
+
+	    try {
+
+	        // 서버에 질문 전송
+	        const response = await fetch('/api/ai/chat', {
+
+	            method: 'POST',
+
+	            headers: {
+	                'Content-Type': 'application/json'
+	            },
+
+	            body: JSON.stringify({
+	                message: question
+	            })
+
+	        });
+
+	        // 서버 응답 확인
+	        if (!response.ok) {
+
+	            throw new Error('HTTP 오류: ' + response.status);
+
+	        }
+
+	        // 서버 답변 받기
+	        const data = await response.json();
+
+	        // 대피소 관련 질문일 경우 지도 링크 추가
+	        let shelterLink = '';
+
+	        if (question.includes('대피소')) {
+
+	            shelterLink = `
+	                <a href="${safe(document.documentElement.dataset.shelterUrl)}">
+	                    지도 열기 →
+	                </a>
+	            `;
+
+	        }
+
+	        // 서버 답변 출력
+	        log.insertAdjacentHTML('beforeend', `
+	            <div class="quick-msg assistant">
+	                ${safe(data.answer)}
+	                ${shelterLink}
+	            </div>
+	        `);
+
+	    } catch (error) {
+
+	        console.error('AI 응답 오류:', error);
+
+	        log.insertAdjacentHTML('beforeend', `
+	            <div class="quick-msg assistant">
+	                서버 연결에 실패했습니다.
+	                잠시 후 다시 시도해 주세요.
+	            </div>
+	        `);
+
+	    }
+
+	    // 최신 답변이 보이도록 스크롤 이동
+	    log.scrollTop = log.scrollHeight;
+
+	}
 
 
-        // 사용자 질문과 도우미 답변 화면 출력
-        log.insertAdjacentHTML('beforeend', `
+	// 추천 질문 버튼 클릭
+	q('.quick-suggest').onclick = function(event) {
 
-            <div class="quick-msg mine">
-                ${safe(question)}
-            </div>
+	    const button = event.target.closest('button');
 
-            <div class="quick-msg assistant">
-                ${safe(answer)}
-                ${shelterLink}
-            </div>
+	    if (button) {
 
-        `);
+	        say(button.textContent.trim());
 
+	    }
 
-        // 최신 답변이 보이도록 스크롤 이동
-        log.scrollTop = log.scrollHeight;
-
-    }
+	};
 
 
-    // 추천 질문 버튼 클릭
-    q('.quick-suggest').onclick = function(event) {
+	// 질문 입력 후 전송
+	q('#quick-ask').onsubmit = function(event) {
 
-        const button = event.target.closest('button');
+	    // 페이지 새로고침 방지
+	    event.preventDefault();
 
-        if (button) {
-            say(button.textContent.trim());
-        }
+	    const input = q('#quick-input');
 
-    };
+	    const question = input.value.trim();
 
+	    // 입력된 질문이 있다면
+	    if (question) {
 
-    // 질문 입력 후 전송
-    q('#quick-ask').onsubmit = function(event) {
+	        say(question);
 
-        // 페이지 새로고침 방지
-        event.preventDefault();
+	        // 입력창 초기화
+	        input.value = '';
 
-        const input = q('#quick-input');
-        const question = input.value.trim();
+	        // 입력창으로 포커스 이동
+	        input.focus();
 
-        // 입력된 질문이 있다면
-        if (question) {
+	    }
 
-            say(question);
-
-            // 입력창 초기화
-            input.value = '';
-
-            // 입력창으로 포커스 이동
-            input.focus();
-        }
-
-    };
+	};
 
 
     // ==================================================
