@@ -346,6 +346,20 @@
     // 질문에 대한 답변 생성
     // TODO : 이후 Spring Boot Controller와 연결
     function say(question) {
+		
+		fetch('/api/ai/test')
+
+		.then(function(response) {
+		    return response.text();
+		})
+
+		.then(function(data) {
+		    console.log(data);
+		})
+
+		.catch(function(error) {
+		    console.error('서버 연결 실패:', error);
+		});
 
         let answer = '';
 
