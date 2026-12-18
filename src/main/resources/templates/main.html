@@ -1,10 +1,112 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>main.html</title>
-</head>
+<head th:replace="~{top :: head}"></head>
 <body>
-    씨발
+<th:block th:replace="~{top :: top}"></th:block>
+<main>
+  <section id="home" class="journey" aria-label="해안 철도 여행">
+    <div class="stage">
+      <div class="film-world" aria-hidden="true">
+        <div class="film-coast"></div>
+        <div class="film-window">
+          <div class="window-landscape"></div>
+          <div class="passing-pole pole-a"></div><div class="passing-pole pole-b"></div>
+          <img class="window-interior" src="assets/interior.png" th:src="@{/assets/interior.png}" alt="" fetchpriority="high">
+        </div>
+        <div class="film-aerial"></div>
+        <div class="film-wash"></div>
+      </div>
+      <div class="shade"></div><div class="haze"></div>
+      <canvas id="motion" aria-hidden="true"></canvas>
+      <div class="stage-grid" aria-hidden="true"></div>
+      <div class="emergency-banner" id="emergency-banner" hidden role="alert"><svg><use href="#alert"/></svg><div><b>긴급 지진 알림</b><strong>도쿄도 · 진도 5강</strong></div><span>시연 데이터</span><button data-disaster>재난 정보 확인 <svg><use href="#arrow"/></svg></button></div>
+      <a class="hero-live" href="#status">
+        <div class="hl-top"><span class="live"><i></i>LIVE</span><small>도쿄 · 09:20 기준</small></div>
+        <div class="hl-main"><span>지금 도쿄는</span><b class="lvl-badge" id="hl-badge">주의</b></div>
+        <ul><li><svg><use href="#pulse"/></svg><span id="hl-quake">09:12 신주쿠구 진도 4</span></li><li><svg><use href="#pin"/></svg><span>내 여행지 신주쿠 · 대피소 1.2km</span></li></ul>
+        <span class="hl-go">오늘의 브리핑 보기 <svg><use href="#arrow"/></svg></span>
+      </a>
+      <div class="intro content-width">
+        <div class="eyebrow"><i></i> A JOURNEY WITH PEACE OF MIND <span>01 / 旅</span></div>
+        <div class="status"><span></span> <span id="status-text">평상시 · 시연 데이터</span></div>
+        <h1>낯선 여행길에도,<br>안심이라는 풍경<span>.</span></h1>
+        <p>일본에서도, 안전한 하루를 위해.</p>
+        <a class="cta matte" href="#status">지금 도쿄 상황 보기 <svg><use href="#arrow"/></svg></a>
+      </div>
+      <div class="chapter content-width" aria-hidden="true"><div class="eyebrow"><i></i> YOUR WAY TO SAFETY <span>02 / 道</span></div><h2>어디에 있든,<br>안전으로 이어지는 길<span>.</span></h2><p>가장 가까운 대피소를 찾아보세요.</p><div class="chapter-line"><i></i><span>SAFE ROUTE · 01 — 03</span></div></div>
+      <div class="coordinates"><span id="scene-name">01 · THE WINDOW</span><span>COASTAL JOURNEY / JAPAN</span></div>
+      <div class="dock matte">
+        <a href="#status"><svg><use href="#pulse"/></svg><small>01</small><span>실시간 재난 현황</span><svg class="arrow"><use href="#arrow"/></svg></a>
+        <a href="shelter.html" th:href="@{/shelter}"><svg><use href="#pin"/></svg><small>02</small><span>가까운 대피소 찾기</span><svg class="arrow"><use href="#arrow"/></svg></a>
+        <a href="friends.html" th:href="@{/friends}"><svg><use href="#people"/></svg><small>03</small><span>친구 안전 확인</span><svg class="arrow"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="scroll-indicator"><span class="scroll-dot"></span><span>SCROLL TO EXPLORE</span><span class="scroll-track"><i id="scroll-progress"></i></span></div>
+    </div>
+  </section>
+<div class="site">
+
+<section id="status" class="band calm">
+<div class="content-width narrow">
+  <div class="emg-strip" data-emg hidden><svg class="i"><use href="#alert"/></svg><b>긴급 지진 알림 · 도쿄도 진도 5강</b><span>시연 데이터 · 흔들림이 멈추면 가까운 대피소로 이동하세요</span><a href="shelter.html" th:href="@{/shelter}">대피소 보기 →</a></div>
+  <div class="eyebrow"><i></i> NOW IN TOKYO · 09:20 기준</div>
+  <h2 class="calm-h">지금 도쿄는 <em id="lvl-word">주의</em> 단계예요<span>.</span></h2>
+  <p class="calm-p" id="lvl-desc">오늘 09:12 신주쿠구에서 진도 4의 지진이 있었어요. 여진에 대비해 머무는 곳 주변 대피소를 미리 확인해 두세요.</p>
+  <div class="st3">
+    <div class="stc">
+      <div class="stv sv-level">
+        <small>도쿄도 전체 · 일본 기상청 기준</small>
+        <b class="big-word" id="lvl-big">주의</b>
+        <div class="gauge" id="gauge" style="--pos:1">
+          <div class="g-bar"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></div>
+          <span class="g-pin"></span>
+          <div class="g-lab"><span>안전</span><span>주의</span><span>경계</span><span>위험</span></div>
+        </div>
+      </div>
+      <div class="stt"><small>현재 재난 단계</small><b id="lvl-step">4단계 중 2단계</b><p id="lvl-tip">외출은 괜찮아요. 머무는 곳 주변 대피소만 미리 확인해 두세요.</p></div>
+    </div>
+    <div class="stc">
+      <div class="stv sv-quake"><img src="img/lightmap.svg" th:src="@{/img/lightmap.svg}" alt="진원 위치 지도"><span class="ring" style="width:200px;height:200px"></span><span class="ring" style="width:124px;height:124px"></span><span class="ring" style="width:60px;height:60px;background:rgba(185,47,69,.28)"></span><span class="ring c"></span><span class="ward">신주쿠구</span></div>
+      <div class="stt"><small>최근 지진</small><b id="f1">진도 4</b><p id="f1s">09:12 · 신주쿠구 · 규모 M5.1 · 쓰나미 없음</p></div>
+    </div>
+    <div class="stc">
+      <div class="stv sv-alert">
+        <div class="al-item"><i class="al-dot"></i><div><b id="al1">지진 주의보</b><small id="al1s">신주쿠구 · 09:14 발령</small></div></div>
+        <div class="al-item muted"><i class="al-dot amber"></i><div><b>호우 예보</b><small>다이토구 · 12.19 오후</small></div></div>
+        <div class="al-shel"><svg><use href="#house"/></svg>열린 대피소 <b>128곳</b></div>
+      </div>
+      <div class="stt"><small>발령 중 경보</small><b id="f2">1건</b><p>경보가 풀리면 바로 알려 드려요.</p></div>
+    </div>
+  </div>
+  <div class="calm-cta center"><a class="ghost" href="trips.html" th:href="@{/trips}">내 여행지 위험정보 보기 →</a></div>
+</div>
+</section>
+
+<section id="menus" class="band plain">
+<div class="content-width narrow">
+  <div class="eyebrow"><i></i> SERVICES</div>
+  <h2 class="calm-h">무엇을 도와드릴까요<span>.</span></h2>
+  <div class="big2">
+    <a class="bigc" href="shelter.html" th:href="@{/shelter}">
+      <div class="bigv bv-map"><img src="img/lightmap.svg" th:src="@{/img/lightmap.svg}" alt=""><span class="radar"></span><span class="pin p1"><svg><use href="#house"/></svg></span><span class="pin p2"><svg><use href="#house"/></svg></span><span class="pin p3 amber"><svg><use href="#alert"/></svg></span><span class="me"></span><svg class="rt" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M48 52 L58 58 L70 66"/></svg><span class="tagc">가장 가까운 대피소 · 도보 15분</span></div>
+      <div class="bigt"><small>02</small><b>지도 · 대피소</b><p>지금 있는 곳에서 가장 가까운 대피소와 걸어가는 길을 바로 찾아요.</p><span class="bigl">대피소 찾기 <i>→</i></span></div>
+    </a>
+    <a class="bigc dark" href="guide.html" th:href="@{/guide}">
+      <div class="bigv bv-guide">
+        <div class="gq"><span>지진</span><span>태풍</span><span>호우</span><span>화재</span></div>
+        <div class="gphrase"><small>도와주세요</small><b>たすけてください</b><i><svg><use href="#sound"/></svg></i></div>
+        <div class="gai"><span class="mini-orb"><i></i></span>“지금 나가도 돼?” AI에게 물어보세요</div>
+      </div>
+      <div class="bigt"><small>05</small><b>재난 가이드</b><p>재난별 행동요령, 일본어 의사소통 카드, AI 도우미를 한곳에서 봐요.</p><span class="bigl">가이드 보기 <i>→</i></span></div>
+    </a>
+  </div>
+  <p class="more-hint">친구 안전관리, 여행지 관리, 마이페이지는 위쪽 메뉴에서 바로 들어갈 수 있어요.</p>
+</div>
+</section>
+
+<th:block th:replace="~{footer :: footer}"></th:block>
+</div>
+
+</main>
+<th:block th:replace="~{footer :: dialogs}"></th:block>
 </body>
 </html>
