@@ -5,9 +5,8 @@
   <meta name="theme-color" content="#f4f5f7">
   <title>J-Safe — 지도 · 대피소</title>
   <meta name="claude:search" content="재난 알림 웹사이트의 지도·대피소 페이지 시안입니다. 대피소 목록과 검색, 실내·실외 필터, 찜하기, 지도 위 핀과 도보 경로, 선택한 대피소의 주소·수용 인원·시설 정보를 보여 줍니다.">
+
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
-  
-  
   <link rel="stylesheet" href="/css/common/base.css" th:href="@{/css/common/base.css}">
   <link rel="stylesheet" href="/css/common/sub.css" th:href="@{/css/common/sub.css}">
   <link rel="stylesheet" href="/css/shelter.css" th:href="@{/css/shelter.css}">
@@ -16,6 +15,7 @@
   <link rel="stylesheet" href="/css/common/header.css" th:href="@{/css/common/header.css}">
   <link rel="stylesheet" href="/css/common/footer.css" th:href="@{/css/common/footer.css}">
 </head>
+
 <body class="sub">
 <th:block th:replace="~{common/header :: header('shelter')}"></th:block>
 <main class="site">
@@ -36,6 +36,7 @@
         </div>
       </div>
       <div class="panel mapcard">
+        <!--          지도-->
         <div class="map-top"><div><small>SHINJUKU · TOKYO</small><strong>신주쿠 주변 (예시)</strong></div><button class="btn-line" id="shelter-locate"><svg><use href="#locate"/></svg>현재 위치</button></div>
         <div class="smap" id="smap">
           <img src="/images/citymap.svg" th:src="@{/images/citymap.svg}" alt="">
@@ -43,6 +44,7 @@
           <span class="radar r1"></span><span class="radar r2"></span>
           <svg class="sroute" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="sroute-bg"/><path id="sroute"/></svg>
           <div class="current-marker" style="--x:50%;--y:52%"><span></span><small>내 위치 (예시)</small></div>
+          <!--   대피소 검색       -->
           <button class="map-pin spin" data-i="0" style="--x:70%;--y:72%" aria-label="중앙초등학교"><svg><use href="#house"/></svg></button>
           <button class="map-pin spin" data-i="1" style="--x:24%;--y:30%" aria-label="행복체육관"><svg><use href="#house"/></svg></button>
           <button class="map-pin spin amber" data-i="2" style="--x:82%;--y:26%" aria-label="시민회관"><svg><use href="#alert"/></svg></button>
@@ -57,9 +59,9 @@
 <footer th:replace="~{common/footer :: footer('shelter')}"></footer>
 </main>
 <th:block th:replace="~{common/auth :: auth}"></th:block>
-<script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
-<script src="/js/common.js" th:src="@{/js/common.js}"></script>
-<script src="/js/shelter/shelter.js" th:src="@{/js/shelter/shelter.js}"></script>
-<script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
+  <script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
+  <script src="/js/common.js" th:src="@{/js/common.js}"></script>
+  <script src="/js/shelter/shelter.js" th:src="@{/js/shelter/shelter.js}"></script>
+  <script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
 </body>
 </html>

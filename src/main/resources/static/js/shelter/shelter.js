@@ -1,6 +1,6 @@
 
 {
-// 대피소
+//  선택한 대피소
 const SH=[{n:'중앙초등학교',d:1.2,m:15,t:'실내',img:0},{n:'행복체육관',d:1.8,m:22,t:'실내',img:1},{n:'시민회관',d:2.1,m:25,t:'임시대피소',img:2},{n:'신주쿠중앙공원',d:0.9,m:11,t:'실외',img:1}];
 let sf='전체', sel=0, favs=[];
 try{favs=JSON.parse(localStorage.getItem('tsa-favs')||'[]')}catch(e){}
