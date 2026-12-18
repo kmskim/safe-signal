@@ -173,3 +173,95 @@ body.sub .page-body,body.logged .mymap,body.emergency .mymap{padding-bottom:95px
 .roster-head h2{font-size:22px!important}
 body:not(.sub):not(.logged):not(.emergency) .intro{top:22%!important}
 }
+/* ==================================================
+   AI 도우미 언어 선택
+   ================================================== */
+
+#quick-ai .quick-language-prompt {
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 16px;
+    white-space: normal;
+}
+
+.quick-language-prompt p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.quick-language-prompt .quick-language-caption {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #718092;
+}
+
+
+/* 언어 선택 버튼 영역 */
+
+.quick-language-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+}
+
+
+/* 언어 선택 버튼 */
+
+#quick-ai .quick-language-options button {
+    min-height: 42px;
+    padding: 10px 14px;
+    border: 1px solid #dce5ed;
+    border-radius: 12px;
+    background: #f2f6f9;
+    color: #203c55;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#quick-ai .quick-language-options button:hover {
+    border-color: #203c55;
+    background: #203c55;
+    color: #ffffff;
+}
+
+#quick-ai .quick-language-options button[aria-pressed="true"] {
+    border-color: #203c55;
+    background: #203c55;
+    color: #ffffff;
+}
+
+#quick-ai .quick-language-options button:focus-visible {
+    outline: 2px solid #7597b5;
+    outline-offset: 2px;
+}
+
+
+/* AI 답변 생성 중 */
+
+.quick-msg-loading {
+    color: #718092;
+}
+
+#quick-ask button:disabled,
+.quick-suggest button:disabled,
+.quick-language-options button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+
+/* AI 답변 줄바꿈 */
+
+#quick-log .quick-msg {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#quick-log .quick-language-prompt {
+    white-space: normal;
+}
