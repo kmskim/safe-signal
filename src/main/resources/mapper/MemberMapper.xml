@@ -4,5 +4,38 @@
     "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.safesignal.mapper.MemberMapper">
-	
+
+    <!-- 아이디 중복 확인 -->
+    <select id="countByMemberId" parameterType="string" resultType="int">
+        SELECT COUNT(*) FROM member WHERE member_id = #{memberId}
+    </select>
+
+    <!-- 이메일 중복 확인 -->
+    <select id="countByEmail" parameterType="string" resultType="int">
+        SELECT COUNT(*) FROM member WHERE email = #{email}
+    </select>
+
+    <!-- 친구코드 중복 확인 -->
+    <select id="countByFriendCode" parameterType="string" resultType="int">
+        SELECT COUNT(*) FROM member WHERE friend_code = #{friendCode}
+    </select>
+
+    <!-- 회원가입 (role, location_share_yn, created_at 등은 DB 기본값 사용) -->
+    <insert id="insertMember" parameterType="com.safesignal.domain.MemberDTO">
+        INSERT INTO member (member_id, password_hash, nickname, email,
+                            friend_code, lang, region_code, alert_yn)
+        VALUES (#{memberId}, #{passwordHash}, #{nickname}, #{email},
+                #{friendCode}, #{lang}, #{regionCode}, #{alertYn})
+    </insert>
+
+    <!-- 로그인: 아이디로 회원 조회 -->
+    <select id="findByMemberId" parameterType="string" resultType="com.safesignal.domain.MemberDTO">
+        SELECT member_num, member_id, password_hash, nickname, email,
+               friend_code, role, lang, region_code, alert_yn,
+               location_share_yn, location_agreed_at,
+               safety_status, safety_updated_at, created_at, updated_at
+        FROM member
+        WHERE member_id = #{memberId}
+    </select>
+
 </mapper>
