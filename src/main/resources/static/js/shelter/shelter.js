@@ -1,45 +1,116 @@
+import { getState, setState, subscribe, selected, findShelter } from './state.js';
+import { fetchInBounds, searchShelters, fetchDetail, fetchRoute } from './api.js';
+import { haversine } from './geo.js';
+import { MIN_ZOOM_FETCH } from './constants.js';
+import { loadFavs, toggleFav } from './favorites.js';
+import { debounce } from './util.js';
+import { renderList } from './list-view.js';
+import { renderDetail } from './detail-view.js';
+import { initMap, renderMap, getBounds, getZoom, showPlace, flyToMe } from './map-view.js';
+import { initPlaceSearch } from './place-search.js';
 
-{
-//  선택한 대피소
-const SH=[{n:'중앙초등학교',d:1.2,m:15,t:'실내',img:0},{n:'행복체육관',d:1.8,m:22,t:'실내',img:1},{n:'시민회관',d:2.1,m:25,t:'임시대피소',img:2},{n:'신주쿠중앙공원',d:0.9,m:11,t:'실외',img:1}];
-let sf='전체', sel=0, favs=[];
-try{favs=JSON.parse(localStorage.getItem('tsa-favs')||'[]')}catch(e){}
-const saveF=()=>{try{localStorage.setItem('tsa-favs',JSON.stringify(favs))}catch(e){}};
-let tt; const toast=m=>{const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)};
-const heart=on=>`<svg class="i"><use href="#${on?'heartf':'heart'}"/></svg>`;
-function toggleFav(i){
-  const on=!favs.includes(i); favs=on?[...favs,i]:favs.filter(x=>x!=i); saveF();
-  toast(on?`${heart(1)} 찜 목록에 추가했어요 · ${SH[i].n}`:`찜을 해제했어요 · ${SH[i].n}`); drawS();
-}
-function drawS(){
-  const q=$('#sq').value.trim(), list=SH.map((s,i)=>({...s,i})).filter(s=>(sf=='전체'||s.t==sf||(sf=='찜한 곳'&&favs.includes(s.i)))&&s.n.includes(q)).sort((a,b)=>a.d-b.d);
-  $('#schips').innerHTML=['전체','실내','실외','임시대피소','찜한 곳'].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c==sf}">${c=='찜한 곳'?heart(1).replace('class="i"','class="i" style="width:15px;height:15px;color:#FF6B81;vertical-align:-2px"')+' ':''}${c}${c=='찜한 곳'&&favs.length?`<span class="favcount">${favs.length}</span>`:''}</button>`).join('');
-  $('#slist').innerHTML=list.map(s=>{const f=favs.includes(s.i);return `<div class="srow" role="button" tabindex="0" data-i="${s.i}" aria-current="${s.i==sel}"><img src="${document.documentElement.dataset.imagesUrl}t${s.img}.jpg" alt=""><span style="flex:1"><b>${s.n}</b><small>${s.d}km · 도보 ${s.m}분 · ${s.t}</small></span><button class="fav" data-f="${s.i}" aria-pressed="${f}" aria-label="${s.n} 찜하기">${heart(f)}</button></div>`}).join('')||`<p style="color:var(--mute)">${sf=='찜한 곳'?'아직 찜한 대피소가 없어요. 하트를 눌러 저장해 보세요.':'조건에 맞는 대피소가 없어요.'}</p>`;
-  const s=SH[sel], f=favs.includes(sel); $('#rtxt').innerHTML=`<b>${s.n}</b> · 도보 ${s.m}분 (${s.d}km)`;
-  const rf=$('#rfav'); rf.innerHTML=heart(f); rf.setAttribute('aria-pressed',f);
-  document.querySelectorAll('.spin').forEach(p=>{p.classList.toggle('active',+p.dataset.i==sel);p.setAttribute('aria-pressed',+p.dataset.i==sel)});
-  const pin=document.querySelector('.spin[data-i="'+sel+'"]'), x=parseFloat(pin.style.getPropertyValue('--x')), y=parseFloat(pin.style.getPropertyValue('--y'));
-  const d='M50 52 L'+((50+x)/2)+' '+(52+(y-52)*.25)+' L'+x+' '+y; $('#sroute').setAttribute('d',d); $('#sroute-bg').setAttribute('d',d);
-}
-$('#schips').onclick=e=>{const c=e.target.closest('.chip');if(c){sf=c.dataset.c;drawS()}};
-$('#slist').onclick=e=>{const fb=e.target.closest('.fav');if(fb){toggleFav(+fb.dataset.f);return}const r=e.target.closest('.srow');if(r){sel=+r.dataset.i;drawS()}};
-$('#slist').onkeydown=e=>{const r=e.target.closest('.srow');if(r&&e.target==r&&(e.key=='Enter'||e.key==' ')){e.preventDefault();sel=+r.dataset.i;drawS()}};
-$('#rfav').onclick=()=>toggleFav(sel);
-document.querySelectorAll('.spin').forEach(p=>p.onclick=()=>{sel=+p.dataset.i;drawS()});
-$('#sq').oninput=drawS; drawS();
+let tt;
+const toast = m => {
+  const t = $('#toast'); t.innerHTML = m; t.classList.add('on');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1600);
+};
 
-const INFO=[
- {addr:'신주쿠구 니시신주쿠 4-35',cap:'480명',pct:38,fac:['물·담요','화장실','영어 안내','휠체어'],type:'지정 피난소 (실내)'},
- {addr:'신주쿠구 오쿠보 3-5',cap:'1,200명',pct:61,fac:['물·담요','샤워','충전'],type:'지정 피난소 (실내)'},
- {addr:'신주쿠구 니시신주쿠 1-8',cap:'300명',pct:84,fac:['물','충전'],type:'임시 체류 시설'},
- {addr:'신주쿠구 니시신주쿠 2-11',cap:'20,000명',pct:12,fac:['넓은 광장','화장실'],type:'광역 피난장소 (실외)'}];
-function drawDetail(){const s=SH[sel],d=INFO[sel];
- $('#detail').innerHTML=`<div class="p-title"><div><small>SELECTED</small><b>선택한 대피소</b></div><span class="open-badge">개방 중</span></div>
- <div class="d-name"><b>${s.n}</b></div>
- <dl><dt>종류</dt><dd>${d.type}</dd><dt>주소</dt><dd>${d.addr}</dd><dt>거리</dt><dd>${s.d}km · 도보 ${s.m}분</dd><dt>수용 인원</dt><dd>${d.cap} · 현재 ${d.pct}% 사용<div class="cap"><i style="width:${d.pct}%;background:${d.pct>80?'#c62f45':d.pct>55?'#d08a2c':'#298b73'}"></i></div></dd><dt>시설</dt><dd><span class="facil">${d.fac.map(f=>`<i>${f}</i>`).join('')}</span></dd></dl>`;}
-const _ds=drawS; drawS=function(){_ds();drawDetail()}; drawDetail();
-$('#shelter-locate').onclick=()=>{sel=SH.reduce((b,s,i)=>s.d<SH[b].d?i:b,0);drawS();toast('현재 위치에서 가장 가까운 대피소를 선택했어요')};
-$('#zin').onclick=$('#zout').onclick=()=>toast('실제 구현에서는 Leaflet 지도로 확대·축소돼요');
-$$('.go').forEach(b=>b.onclick=()=>toast(`${SH[sel].n}까지 도보 길찾기를 시작해요 (시연)`));
+// 같은 종류의 요청이 겹치면 이전 요청을 취소 (응답 순서 꼬임 방지)
+const ctl = {};
+const signal = key => { ctl[key]?.abort(); ctl[key] = new AbortController(); return ctl[key].signal; };
+const isAbort = e => e?.name === 'AbortError';
 
+const nearest = list => {
+  const { me } = getState();
+  return list.reduce((b, x) => haversine(me, x) < haversine(me, b) ? x : b);
+};
+
+/* 마커: 지도 범위 → PostgreSQL */
+const loadBounds = debounce(async () => {
+  if (getState().results) return;                       // 이름 검색 중엔 범위 조회 안 함
+  if (getZoom() < MIN_ZOOM_FETCH) { setState({ shelters: [] }); return; }
+  try {
+    const list = await fetchInBounds(getBounds(), signal('bounds'));
+    setState({ shelters: list });
+    if (getState().selId == null && list.length) selectShelter(nearest(list).id);
+  } catch (e) { if (!isAbort(e)) toast('대피소를 불러오지 못했어요'); }
+}, 400);
+
+/* 선택 → 상세(PostgreSQL) + 경로(Routing API) */
+function selectShelter(id) {
+  setState({ selId: id, route: null });
+  loadDetail(id); loadRoute();
 }
+async function loadDetail(id) {
+  if (getState().details[id]) return;                   // 캐시
+  try {
+    const d = await fetchDetail(id, signal('detail'));
+    setState({ details: { ...getState().details, [id]: d } });
+  } catch (e) { if (!isAbort(e)) toast('상세 정보를 불러오지 못했어요'); }
+}
+async function loadRoute() {
+  const s = getState(), sel = selected(s);
+  if (!sel) return;
+  try {
+    const r = await fetchRoute(s.me, sel, signal('route'));
+    setState({ route: { id: sel.id, ...r } });
+  } catch (e) { /* 실패하면 직선 거리 기반 추정값이 그대로 표시됨 */ }
+}
+
+function favToast(id) {
+  if (id == null) return;
+  const name = findShelter(getState(), id)?.name ?? '';
+  toast(toggleFav(id) ? `찜 목록에 추가했어요 · ${name}` : `찜을 해제했어요 · ${name}`);
+}
+
+function init() {
+  initMap({ onMoveEnd: loadBounds, onPick: selectShelter });
+  subscribe(renderList); subscribe(renderDetail); subscribe(renderMap);
+  setState({ favs: loadFavs(), me: { ...getState().me } });   // 첫 렌더 + 내 위치 마커
+
+  initPlaceSearch({ getMe: () => getState().me, onPick: showPlace, toast });
+
+  $('#schips').onclick = e => { const c = e.target.closest('.chip'); if (c) setState({ filter: c.dataset.c }); };
+  $('#slist').onclick = e => {
+    const fb = e.target.closest('[data-fav]');
+    if (fb) return favToast(+fb.dataset.fav);
+    const r = e.target.closest('.srow');
+    if (r) selectShelter(+r.dataset.id);
+  };
+  $('#slist').onkeydown = e => {
+    const r = e.target.closest('.srow');
+    if (r && e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectShelter(+r.dataset.id); }
+  };
+  $('#rfav').onclick = () => favToast(getState().selId);
+
+  /* 대피소 이름 검색 → PostgreSQL LIKE */
+  $('#sq').oninput = debounce(async e => {
+    const q = e.target.value.trim();
+    if (!q) { setState({ query: '', results: null }); loadBounds(); return; }
+    try {
+      setState({ query: q, results: await searchShelters(q, signal('search')) });
+    } catch (err) { if (!isAbort(err)) toast('검색에 실패했어요'); }
+  }, 300);
+
+  /* 현재 위치 → Geolocation (저장은 선택) */
+  $('#shelter-locate').onclick = () => {
+    if (!navigator.geolocation) return toast('이 브라우저는 위치 기능을 지원하지 않아요');
+    navigator.geolocation.getCurrentPosition(p => {
+      const me = { lat: p.coords.latitude, lng: p.coords.longitude };
+      setState({ me, meKnown: true, selId: null, route: null });   // 이동 후 loadBounds가 가장 가까운 곳을 자동 선택
+      flyToMe(me);
+      // 선택적 저장: 사용자가 동의한 경우에만 POST /api/me/location
+    }, () => toast('위치 권한을 확인해 주세요'), { enableHighAccuracy: true, timeout: 8000 });
+  };
+
+  /* 길찾기: 외부 지도 앱으로 연결 (앱 내 경로선은 이미 표시됨) */
+  $$('.go').forEach(b => b.onclick = () => {
+    const { me } = getState(), sel = selected(getState());
+    if (!sel) return;
+    window.open(`https://www.google.com/maps/dir/?api=1&origin=${me.lat},${me.lng}` +
+      `&destination=${sel.lat},${sel.lng}&travelmode=walking`, '_blank', 'noopener');
+  });
+
+  loadBounds();
+}
+init();

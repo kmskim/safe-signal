@@ -11,11 +11,6 @@ public class MainController {
         return "home/index";
     }
 
-    @GetMapping("/shelter")
-    public String shelter() {
-        return "shelter/shelter";
-    }
-
     @GetMapping("/friend")
     public String friends() {
         return "friend/friends";
