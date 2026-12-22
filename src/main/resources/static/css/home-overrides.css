@@ -12,3 +12,14 @@
 
 @media(max-width:700px){.mm-map .mm-mode{top:auto;bottom:10px;right:auto;left:10px;height:38px;font-size:12px!important;padding:0 12px!important}
 }
+
+/* 메인 페이지 토스트 알림 */
+.toast{
+  position:fixed; left:50%; bottom:32px; z-index:9999;
+  transform:translate(-50%,20px); opacity:0; pointer-events:none;
+  background:#1f2a37; color:#fff; padding:12px 22px;
+  border-radius:999px; font-size:14px; font-weight:500;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  transition:opacity .25s, transform .25s;
+}
+.toast.on{ opacity:1; transform:translate(-50%,0); }
