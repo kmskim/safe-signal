@@ -5,6 +5,8 @@
 
 <mapper namespace="com.safesignal.mapper.MemberMapper">
 
+    <!-- ===== 회원가입 ===== -->
+
     <!-- 아이디 중복 확인 -->
     <select id="countByMemberId" parameterType="string" resultType="int">
         SELECT COUNT(*) FROM member WHERE member_id = #{memberId}
@@ -25,10 +27,12 @@
         INSERT INTO member (member_id, password_hash, nickname, email,
                             friend_code, lang, region_code, alert_yn)
         VALUES (#{memberId}, #{passwordHash}, #{nickname}, #{email},
-                #{friendCode}, #{lang}, #{regionCode}, #{alertYn})
+                #{friendCode}, #{lang}, #{regionCode,jdbcType=CHAR}, #{alertYn})
     </insert>
 
-    <!-- 로그인: 아이디로 회원 조회 -->
+    <!-- ===== 로그인 / 조회 ===== -->
+
+    <!-- 아이디로 회원 조회 -->
     <select id="findByMemberId" parameterType="string" resultType="com.safesignal.domain.MemberDTO">
         SELECT member_num, member_id, password_hash, nickname, email,
                friend_code, role, lang, region_code, alert_yn,
@@ -38,4 +42,53 @@
         WHERE member_id = #{memberId}
     </select>
 
+    <!-- ===== 내 정보 수정 ===== -->
+
+    <!-- 나를 뺀 다른 회원이 같은 이메일을 쓰는지 -->
+    <select id="countByEmailExcept" resultType="int">
+        SELECT COUNT(*) FROM member
+        WHERE email = #{email}
+          AND member_num &lt;&gt; #{memberNum}
+    </select>
+
+    <!-- 이름, 이메일, 언어, 지역 수정 -->
+    <update id="updateProfile" parameterType="com.safesignal.domain.MemberDTO">
+        UPDATE member
+        SET nickname    = #{nickname},
+            email       = #{email},
+            lang        = #{lang},
+            region_code = #{regionCode,jdbcType=CHAR},
+            updated_at  = CURRENT_TIMESTAMP
+        WHERE member_num = #{memberNum}
+    </update>
+
+    <!-- 비밀번호 수정 -->
+    <update id="updatePassword" parameterType="com.safesignal.domain.MemberDTO">
+        UPDATE member
+        SET password_hash = #{passwordHash},
+            updated_at    = CURRENT_TIMESTAMP
+        WHERE member_num = #{memberNum}
+    </update>
+    
+    
+    <!-- ==== 위치정보 / 알림 설정 -->
+	
+	<!-- 친구에게 위치 공유 : Y로 켤 때만 동의 시각을 지금으로 기록 -->
+	<update id = "updateLocationShare" parameterType="com.safesignal.domain.MemberDTO">
+		UPDATE member
+		SET location_share_yn  = #{locationShareYn},
+			location_agreed_at = CASE WHEN #{locationShareYn} = 'Y'
+									THEN CURRENT_TIMESTAMP
+									ELSE location_agreed_at END,
+			updated_at					= CURRENT_TIMESTAMP
+		WHERE member_num = #{memberNum}
+	</update>
+	
+	<!-- 재난 알림 수신-->
+	<update id = "updateAlert" parameterType="com.safesignal.domain.MemberDTO">
+		UPDATE member
+		SET alert_yn   = #{alertYn},
+			updated_at = CURRENT_TIMESTAMP
+		WHERE member_num = #{memberNum}
+	</update>	
 </mapper>

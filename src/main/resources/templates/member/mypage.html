@@ -6,8 +6,8 @@
   <title>J-Safe — 마이페이지</title>
   <meta name="claude:search" content="재난 알림 웹사이트의 마이페이지 시안입니다. 프로필 카드와 함께 내 정보 수정, 위치정보 사용과 친구 공유 설정, 재난 알림 종류와 진도 기준 설정, 회원탈퇴 영역이 있습니다.">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
-  
-  
+
+
   <link rel="stylesheet" href="/css/common/base.css" th:href="@{/css/common/base.css}">
   <link rel="stylesheet" href="/css/common/sub.css" th:href="@{/css/common/sub.css}">
   <link rel="stylesheet" href="/css/member.css" th:href="@{/css/member.css}">
@@ -15,6 +15,31 @@
   <link rel="stylesheet" href="/css/common/shared-tools.css" th:href="@{/css/common/shared-tools.css}">
   <link rel="stylesheet" href="/css/common/header.css" th:href="@{/css/common/header.css}">
   <link rel="stylesheet" href="/css/common/footer.css" th:href="@{/css/common/footer.css}">
+  <style>
+    /* 마이페이지 친구코드 박스 */
+    .fcode-box{
+      margin:14px 0 4px; padding:14px 16px; width:100%; box-sizing:border-box;
+      background:#f4f5f7; border:1px dashed #c9ced6; border-radius:14px; text-align:left;
+    }
+    .fcode-box small{display:block; font-size:12px; font-weight:700; color:#7a8594; letter-spacing:.02em}
+    .fcode-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px}
+    .fcode-val{
+      font-size:24px; font-weight:800; color:#1f2a37; letter-spacing:.12em;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; white-space:nowrap;
+    }
+    .fcode-copy{
+      flex:none; border:0; border-radius:999px; padding:7px 14px; cursor:pointer;
+      background:#1f2a37; color:#fff; font-size:13px; font-weight:700;
+    }
+    .fcode-copy:hover{background:#344255}
+    .fcode-box p{margin:6px 0 0; font-size:12px; color:#7a8594}
+    /* 비밀번호 변경 안내 */
+    .pw-note{grid-column:1/-1; margin:2px 0 0; font-size:12px; color:#7a8594}
+    /* 위치 공유 동의 시각, 기기 저장 안내 */
+    .agreed{display:block; margin-top:4px; font-size:12px; font-weight:700; color:#c98d5a}
+    .local-tag{display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px;
+      background:#eef0f3; color:#7a8594; font-size:11px; font-weight:700; vertical-align:middle}
+  </style>
 </head>
 <body class="sub">
 <th:block th:replace="~{common/header :: header('member')}"></th:block>
@@ -33,8 +58,16 @@
     </div>
     <div class="my-layout">
       <aside class="panel profile">
-        <div class="avatar" id="p-av">여</div><b id="p-name">여행자</b><small>traveler@example.com · 2026.12.10 가입</small>
-        <div class="pchips"><i>한국어</i><i>신주쿠구</i><i>친구 4명</i></div>
+        <div class="avatar" id="p-av">여</div><b id="p-name">여행자</b><small id="p-meta">traveler@example.com<br>2026.12.10 가입</small>
+        <div class="pchips"><i id="p-lang">한국어</i><i id="p-region">도쿄도</i></div>
+        <div class="fcode-box">
+          <small>내 친구코드</small>
+          <div class="fcode-row">
+            <span class="fcode-val" id="p-fcode">ABCD EFGH</span>
+            <button type="button" class="fcode-copy" id="p-fcode-copy">복사</button>
+          </div>
+          <p>친구에게 이 코드를 알려 주면 서로 안전을 확인할 수 있어요</p>
+        </div>
         <ul class="my-nav">
           <li><a href="#info"><svg><use href="#edit"/></svg>내 정보 수정</a></li>
           <li><a href="#loc"><svg><use href="#pin"/></svg>위치정보 설정</a></li>
@@ -46,26 +79,29 @@
         <form class="panel" id="f-info"><span id="info"></span>
           <div class="p-title"><div><small>PROFILE</small><b>내 정보 수정</b></div></div>
           <div class="f-grid">
-            <label class="field">이름<input id="m-name" value="여행자"></label>
-            <label class="field">이메일<input value="traveler@example.com" readonly></label>
-            <label class="field">새 비밀번호<input type="password" placeholder="변경할 때만 입력" minlength="8"></label>
-            <label class="field">사용 언어<select><option>한국어</option><option>English</option><option>日本語</option><option>中文</option></select></label>
-            <label class="field">국적<select><option>대한민국</option><option>미국</option><option>중국</option><option>기타</option></select></label>
-            <label class="field">비상 연락처 (선택)<input placeholder="+82 10-0000-0000"></label>
+            <label class="field">아이디<input id="m-id" value="traveler" readonly></label>
+            <label class="field">이름<input id="m-name" name="nickname" value="여행자" required maxlength="50"></label>
+            <label class="field">이메일 (선택)<input id="m-email" name="email" type="email" value="traveler@example.com"></label>
+            <label class="field">사용 언어<select id="m-lang" name="lang"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select></label>
+            <label class="field">여행 지역<select id="m-region" name="regionCode"><option value="">선택 안 함</option><option value="13">도쿄도</option></select></label>
+            <label class="field">현재 비밀번호<input type="password" id="m-curpw" name="currentPassword" placeholder="비밀번호 변경할 때만" autocomplete="current-password"></label>
+            <label class="field">새 비밀번호<input type="password" id="m-newpw" name="password" placeholder="8자 이상" minlength="8" autocomplete="new-password"></label>
+            <label class="field">새 비밀번호 확인<input type="password" id="m-newpw2" name="passwordConfirm" placeholder="한 번 더 입력" minlength="8" autocomplete="new-password"></label>
+            <p class="pw-note">비밀번호는 바꿀 때만 입력하세요. 비워 두면 이름·이메일·언어·지역만 저장돼요.</p>
           </div>
           <div class="form-actions"><button class="cta">저장하기 <svg><use href="#arrow"/></svg></button></div>
         </form>
         <div class="panel" id="f-loc"><span id="loc"></span>
           <div class="p-title"><div><small>LOCATION</small><b>위치정보 설정</b></div></div>
-          <div class="set-row"><div><b>위치정보 사용</b><small>가까운 대피소 찾기와 길찾기에 써요</small></div><label class="sw"><input type="checkbox" checked aria-label="위치정보 사용"><i></i></label></div>
-          <div class="set-row"><div><b>친구에게 위치 공유</b><small>위험 상태일 때 친구 목록에 내 위치를 보여 줘요</small></div><label class="sw"><input type="checkbox" checked aria-label="친구에게 위치 공유"><i></i></label></div>
-          <div class="set-row"><div><b>위험할 때만 공유</b><small>평소에는 숨기고, 위험 상태로 바뀌면 자동 공유해요</small></div><label class="sw"><input type="checkbox" aria-label="위험할 때만 공유"><i></i></label></div>
+          <div class="set-row"><div><b>위치정보 사용<span class="local-tag">이 기기에만 저장</span></b><small>가까운 대피소 찾기와 길찾기에 써요</small></div><label class="sw"><input type="checkbox" id="m-locuse" checked aria-label="위치정보 사용"><i></i></label></div>
+          <div class="set-row"><div><b>친구에게 위치 공유</b><small>위험 상태일 때 친구 목록에 내 위치를 보여 줘요</small><span class="agreed" id="m-loc-agreed"></span></div><label class="sw"><input type="checkbox" id="m-locshare" aria-label="친구에게 위치 공유"><i></i></label></div>
+          <div class="set-row"><div><b>위험할 때만 공유<span class="local-tag">이 기기에만 저장</span></b><small>평소에는 숨기고, 위험 상태로 바뀌면 자동 공유해요</small></div><label class="sw"><input type="checkbox" id="m-locdanger" aria-label="위험할 때만 공유"><i></i></label></div>
         </div>
         <form class="panel" id="f-alert"><span id="notification-settings"></span>
           <div class="p-title"><div><small>NOTIFICATION</small><b>알림 설정</b></div></div>
-          <div class="set-row"><div><b>재난 알림 받기</b><small>등록한 여행지에 재난이 생기면 알려 드려요</small></div><label class="sw"><input type="checkbox" checked aria-label="재난 알림 받기"><i></i></label></div>
-          <div class="set-row" style="display:block"><b style="margin-bottom:10px">알림 받을 재난</b><div class="checks" id="disaster-prefs"></div><p class="catalog-note">재난 종류는 API 확정 후 변경될 수 있어요.</p></div>
-          <div class="set-row"><div><b>지진 알림 기준</b><small>이 진도 이상일 때만 알려 드려요</small></div><label class="field" style="min-width:160px"><select aria-label="지진 알림 기준"><option>진도 3 이상</option><option selected>진도 4 이상</option><option>진도 5약 이상</option></select></label></div>
+          <div class="set-row"><div><b>재난 알림 받기</b><small>등록한 여행지에 재난이 생기면 알려 드려요</small></div><label class="sw"><input type="checkbox" id="m-alert" checked aria-label="재난 알림 받기"><i></i></label></div>
+          <div class="set-row" style="display:block"><b style="margin-bottom:10px">알림 받을 재난<span class="local-tag">이 기기에만 저장</span></b><div class="checks" id="disaster-prefs"></div><p class="catalog-note">재난 종류는 API 확정 후 변경될 수 있어요.</p></div>
+          <div class="set-row"><div><b>지진 알림 기준<span class="local-tag">이 기기에만 저장</span></b><small>이 진도 이상일 때만 알려 드려요</small></div><label class="field" style="min-width:160px"><select id="m-quake" aria-label="지진 알림 기준"><option value="3">진도 3 이상</option><option value="4" selected>진도 4 이상</option><option value="5">진도 5약 이상</option></select></label></div>
           <div class="form-actions"><button class="cta">저장하기 <svg><use href="#arrow"/></svg></button></div>
         </form>
         <div class="panel danger-zone"><span id="leave"></span>
