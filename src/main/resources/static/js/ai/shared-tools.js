@@ -707,17 +707,98 @@
 
 
     // AI 질문 및 답변 처리
-    async function say(question) {
+	// PDF 요청 여부 확인
+	function isPdfRequest(question) {
 
-        question = String(question ?? '').trim();
+	    return /pdf|피디에프/i.test(question)
 
-        if (!question || aiLoading) {
+	        && /보내|받|만들|생성|저장|다운로드|줘|download|send|create|ください|作成|保存|下载|生成|发送/i.test(question);
 
-            return;
+	}
 
-        }
 
-        aiLoading = true;
+	// 테스트 PDF 다운로드 안내
+	function showDemoPdf(question) {
+
+	    // 사용자 질문 출력
+	    appendMessage('mine', question);
+
+	    // 언어별 PDF 안내 문구
+	    const messages = {
+
+	        ko: [
+	            '테스트용 안전 가이드 PDF입니다.',
+	            'PDF 다운로드'
+	        ],
+
+	        ja: [
+	            'テスト用の防災ガイドPDFです。',
+	            'PDFをダウンロード'
+	        ],
+
+	        en: [
+	            'Here is your demo safety guide.',
+	            'Download PDF'
+	        ],
+
+	        zh: [
+	            '这是测试版安全指南PDF。',
+	            '下载PDF'
+	        ]
+
+	    };
+
+	    const labels = messages[aiLanguage] || messages.ko;
+
+
+	    // AI 안내 말풍선 생성
+	    const message = appendMessage(
+	        'assistant',
+	        labels[0]
+	    );
+
+
+	    // PDF 다운로드 버튼 생성
+	    const download = document.createElement('a');
+
+	    download.className = 'quick-pdf-download';
+
+		download.href =
+		'/api/pdf/demo?language='
+		+ encodeURIComponent(aiLanguage);
+
+	    download.download = 'J-Safe-Guide.pdf';
+
+	    download.textContent = labels[1] + ' ↓';
+
+
+	    // 말풍선에 버튼 추가
+	    message.appendChild(download);
+
+	    log.scrollTop = log.scrollHeight;
+
+	}
+	
+		async function say(question) {
+	
+		question = String(question ?? '').trim();
+	
+		if (!question || aiLoading) {
+	
+		    return;
+	
+		}
+	
+		// PDF 요청이면 다운로드 기능 실행
+		if (isPdfRequest(question)) {
+	
+		    showDemoPdf(question);
+	
+		    return;
+	
+		}
+	
+		aiLoading = true;
 
         const labels = getAiText();
 
