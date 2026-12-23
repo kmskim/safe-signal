@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org" data-shelter-url="/shelter" data-images-url="/images/" th:attr="data-shelter-url=@{/shelter},data-images-url=@{/images/}">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" data-shelter-url="/shelter" data-images-url="/images/" th:attr="data-shelter-url=@{/shelter},data-images-url=@{/images/},data-api-url=@{/api}">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f5f7">
@@ -14,9 +14,14 @@
   <link rel="stylesheet" href="/css/common/shared-tools.css" th:href="@{/css/common/shared-tools.css}">
   <link rel="stylesheet" href="/css/common/header.css" th:href="@{/css/common/header.css}">
   <link rel="stylesheet" href="/css/common/footer.css" th:href="@{/css/common/footer.css}">
+  <!-- Leaflet은 head 또는 모듈 스크립트 앞에 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+
+
 </head>
 
-<body class="sub">
+<body class="sub" th:attr="data-maptiler-key=${maptilerKey}">
+
 <th:block th:replace="~{common/header :: header('shelter')}"></th:block>
 <main class="site">
   <section class="page-hero"><div class="content-width">
@@ -39,29 +44,28 @@
         <!--          지도-->
         <div class="map-top"><div><small>SHINJUKU · TOKYO</small><strong>신주쿠 주변 (예시)</strong></div><button class="btn-line" id="shelter-locate"><svg><use href="#locate"/></svg>현재 위치</button></div>
         <div class="smap" id="smap">
-          <img src="/images/citymap.svg" th:src="@{/images/citymap.svg}" alt="">
-          <div class="map-search"><svg><use href="#search"/></svg>장소, 역 이름으로 지도 검색</div>
-          <span class="radar r1"></span><span class="radar r2"></span>
-          <svg class="sroute" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="sroute-bg"/><path id="sroute"/></svg>
-          <div class="current-marker" style="--x:50%;--y:52%"><span></span><small>내 위치 (예시)</small></div>
-          <!--   대피소 검색       -->
-          <button class="map-pin spin" data-i="0" style="--x:70%;--y:72%" aria-label="중앙초등학교"><svg><use href="#house"/></svg></button>
-          <button class="map-pin spin" data-i="1" style="--x:24%;--y:30%" aria-label="행복체육관"><svg><use href="#house"/></svg></button>
-          <button class="map-pin spin amber" data-i="2" style="--x:82%;--y:26%" aria-label="시민회관"><svg><use href="#alert"/></svg></button>
-          <button class="map-pin spin" data-i="3" style="--x:33%;--y:74%" aria-label="신주쿠중앙공원"><svg><use href="#house"/></svg></button>
+          <div id="map"></div>
+          <div class="map-search">
+            <svg><use href="#search"/></svg>
+            <input id="map-q" placeholder="장소, 역 이름으로 지도 검색" aria-label="장소 검색" autocomplete="off">
+            <ul id="geo-list" class="geo-list" role="listbox" hidden></ul>
+          </div>
           <div class="map-tools"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button></div>
         </div>
+
         <div class="route"><svg class="i"><use href="#walk"/></svg><span id="rtxt"></span><button class="fav" id="rfav" aria-label="찜하기"></button><button class="cta go">길찾기 <svg><use href="#arrow"/></svg></button></div>
       </div>
     </div>
   </div></section>
-<div class="toast" id="toast" role="status"></div>
-<footer th:replace="~{common/footer :: footer('shelter')}"></footer>
+  <div class="toast" id="toast" role="status"></div>
+  <footer th:replace="~{common/footer :: footer('shelter')}"></footer>
 </main>
 <th:block th:replace="~{common/auth :: auth}"></th:block>
-  <script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
-  <script src="/js/common.js" th:src="@{/js/common.js}"></script>
-  <script src="/js/shelter/shelter.js" th:src="@{/js/shelter/shelter.js}"></script>
-  <script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
+<script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
+<script src="/js/common.js" th:src="@{/js/common.js}"></script>
+<script type="module" src="/js/shelter/shelter.js" th:src="@{/js/shelter/shelter.js}"></script>
+<!--  <script src="/js/shelter/shelter.js" th:src="@{/js/shelter/shelter.js}"></script>-->
+<script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 </body>
 </html>

@@ -32,3 +32,25 @@
 
 .cap{height:8px;border-radius:6px;background:#eceef1;overflow:hidden;margin-top:6px}
 .cap i{display:block;height:100%;border-radius:6px;background:#298b73}
+.sh-layout .smap{position:relative;min-height:600px;overflow:hidden}
+/* Leaflet 지도 */
+.smap #map{position:absolute;inset:0;z-index:0}   /* z-index:0 → 검색창·버튼(z-index:3)이 지도 위에 유지됨 */
+.leaflet-container{font-family:inherit}
+
+/* 지도 검색창 입력칸 */
+.map-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:inherit;color:#1f2a37}
+.map-search input::placeholder{color:#6b7280}
+
+/* 장소 검색 자동완성 목록 */
+.geo-list{position:absolute;top:100%;left:0;right:0;margin:6px 0 0;padding:4px;list-style:none;
+  background:#fff;border-radius:12px;box-shadow:0 8px 24px #00000026;max-height:260px;overflow:auto}
+.geo-list li{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px;color:#1f2a37}
+.geo-list li:hover{background:#f1f3f5}
+.geo-list li.empty{color:#6b7280;cursor:default}
+
+/* 확대 버튼이 Leaflet 저작권 표기(우하단)와 겹치지 않게 */
+.sh-layout .map-tools{bottom:34px}
+
+/* 기존 퍼센트 좌표(--x/--y) 핀 스타일을 Leaflet 마커 안에서 무력화 */
+.leaflet-marker-icon .map-pin{position:static;transform:none;margin:0}
+.me-icon .current-marker{position:relative;left:auto;top:auto;transform:none}

@@ -12,3 +12,6 @@ mybatis:
       type-aliases-package: com.safesignal
       configuration:
         map-underscore-to-camel-case: true
+
+maptiler.key: ${MAPTILER_KEY}
+ors.key: ${ORS_KEY}
