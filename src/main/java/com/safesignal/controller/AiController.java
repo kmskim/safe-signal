@@ -13,25 +13,18 @@ import com.safesignal.service.AiService;
 public class AiController {
 
     private final AiService aiService;
-
-
     // 생성자 주입
     public AiController(AiService aiService) {
 
         this.aiService = aiService;
 
     }
-
-
     // 서버 연결 테스트
     @GetMapping("/api/ai/test")
     public String test() {
 
         return "AI 서버 연결 성공!";
-
     }
-
-
     // AI 채팅 요청 처리
     @PostMapping("/api/ai/chat")
     public AiResponseDTO chat(

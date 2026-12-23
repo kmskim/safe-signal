@@ -5,8 +5,6 @@ spring:
       username: ${POSTGRES_DB_USERNAME}
       password: ${POSTGRES_DB_PASSWORD}
 
-
-
 mybatis:
       mapper-locations: classpath:mapper/**/*.xml
       type-aliases-package: com.safesignal

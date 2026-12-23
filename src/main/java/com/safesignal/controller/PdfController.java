@@ -21,7 +21,6 @@ public class PdfController {
 
     }
 
-
     @GetMapping("/api/pdf/demo")
     public ResponseEntity<byte[]> downloadDemo()
             throws IOException {
