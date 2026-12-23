@@ -265,3 +265,23 @@ body:not(.sub):not(.logged):not(.emergency) .intro{top:22%!important}
 #quick-log .quick-language-prompt {
     white-space: normal;
 }
+/* AI 안전 가이드 PDF 다운로드 */
+
+#quick-log .quick-pdf-download {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    padding: 13px 20px;
+    border-radius: 12px;
+    background: #203c55;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+#quick-log .quick-pdf-download:hover {
+    background: #345875;
+}
