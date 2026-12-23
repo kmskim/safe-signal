@@ -29,10 +29,9 @@
         <option value="ko">한국어</option><option value="en">English</option>
         <option value="ja">日本語</option><option value="zh">中文</option>
       </select></label>
-      <label>여행 지역<select name="regionCode">
-        <option value="shinjuku">신주쿠구</option><option value="shibuya">시부야구</option>
-        <option value="minato">미나토구</option><option value="taito">다이토구(아사쿠사)</option>
-        <option value="chiyoda">지요다구</option>
+      <label>여행 지역<select name="regionCode" id="j-region">
+        <option value="">선택 안 함</option>
+        <option value="13" selected>도쿄도</option>
       </select></label>
     </div>
     <label class="auth-check"><input type="checkbox" name="alertYn" value="Y" checked> 재난 알림 받기 (선택한 지역에 재난이 생기면 알려 드려요)</label>
@@ -41,4 +40,56 @@
   </form>
 
   <p class="auth-demo">비밀번호는 암호화되어 안전하게 저장돼요.</p>
+
+  <style>
+    /* ===== 알림 메시지(토스트): 화면 위쪽 가운데에 크게, 모든 페이지 공통 ===== */
+    html body #toast.toast{
+      display:flex !important; align-items:center; gap:10px;
+      position:fixed !important; left:50% !important; top:96px !important; bottom:auto !important; right:auto !important;
+      z-index:10000 !important;
+      transform:translate(-50%,-16px) !important; opacity:0 !important; visibility:hidden;
+      pointer-events:none;
+      max-width:min(92vw,520px); box-sizing:border-box;
+      padding:16px 26px !important; border-radius:16px !important;
+      background:#1f2a37 !important; color:#fff !important;
+      font-size:16px !important; font-weight:700 !important; line-height:1.45 !important;
+      box-shadow:0 14px 40px rgba(15,23,42,.28) !important;
+      transition:opacity .25s, transform .25s, visibility .25s;
+    }
+    html body #toast.toast::before{
+      content:"✓"; flex:none; display:grid; place-items:center;
+      width:26px; height:26px; border-radius:50%;
+      background:#c98d5a; color:#fff; font-size:15px; font-weight:800;
+    }
+    html body #toast.toast.on{
+      opacity:1 !important; visibility:visible; transform:translate(-50%,0) !important;
+    }
+    @media (max-width:600px){
+      html body #toast.toast{ top:76px !important; font-size:15px !important; padding:14px 20px !important; }
+    }
+  </style>
+
+  <script>
+    // 1) 알림 메시지(#toast)를 body 바로 아래로 옮기기
+    //    → 메인처럼 로그인 전에 숨겨지는 영역 안에 있어도 항상 보이게
+    (() => {
+      const t = document.getElementById('toast');
+      if (t && t.parentElement !== document.body) document.body.appendChild(t);
+    })();
+
+    // 2) 회원가입 '여행 지역' 목록을 region 테이블에서 불러오기 (못 불러오면 도쿄도만 표시)
+    (async () => {
+      const sel = document.getElementById('j-region');
+      if (!sel) return;
+      try {
+        const res = await fetch('/region/list');
+        const list = await res.json();
+        if (!Array.isArray(list) || !list.length) return;
+        const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+        sel.innerHTML = '<option value="">선택 안 함</option>' +
+          list.map(r => '<option value="' + esc(r.regionCode) + '">' + esc(r.nameKo) + '</option>').join('');
+        sel.value = '13';   // 기본값: 도쿄도
+      } catch (e) {}
+    })();
+  </script>
 </dialog>

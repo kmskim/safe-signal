@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const ic=n=>`<svg class="i"><use href="#${n}"/></svg>`;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let _tt; function toast(m){const t=$('#toast');if(!t)return;t.innerHTML=m;t.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('on'),1800)}
+let _tt; function toast(m){const t=$('#toast');if(!t)return;t.innerHTML=m;t.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('on'),2500)}
 // 긴급 모드와 공통 도구는 shared-tools.js에서 관리
 // 모바일 메뉴
 {const menu=$('#menu-toggle'),nav=$('#nav');menu.onclick=()=>{const o=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(o));};}
@@ -15,10 +15,14 @@ const dlg=document.getElementById('authdlg'), area=document.getElementById('auth
 const tab=t=>{dlg.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==t));document.getElementById('f-login').hidden=t!='login';document.getElementById('f-join').hidden=t!='join';document.getElementById('auth-title').textContent=t=='login'?'로그인':'회원가입';};
 const open=t=>{tab(t);if(!dlg.open)dlg.showModal();};
 
-// 알림: 팝업이 열려 있으면 alert(토스트가 팝업 뒤에 가려지므로), 닫혀 있으면 토스트
+// 알림: 팝업이 열려 있으면 alert(토스트가 팝업 뒤에 가려지므로), 닫혀 있으면 토스트 (3초)
 const notify = m => {
-  if (dlg.open || !document.getElementById('toast')) { alert(m); return; }
-  toast(esc(m));
+  if (dlg.open) { alert(m); return; }
+  const t = document.getElementById('toast');
+  if (!t) { alert(m); return; }
+  t.textContent = m; t.classList.add('on');
+  clearTimeout(_tt);
+  _tt = setTimeout(() => t.classList.remove('on'), 3000);
 };
 
 // 로그아웃 상태 화면
@@ -46,7 +50,7 @@ document.addEventListener('click', async e => {
   lo.disabled = true;
   try { await fetch('/member/logout', { method: 'POST' }); } catch (err) {}   // 서버 세션 삭제
   loggedOut();
-  try { sessionStorage.setItem('jsafe-msg', '로그아웃했어요.'); } catch (err) {}
+  try { sessionStorage.setItem('jsafe-msg', '로그아웃 되었습니다.'); } catch (err) {}  // 메인에서 보여 줄 문구
   location.href = '/';   // 로그아웃하면 메인으로 이동
 });
 

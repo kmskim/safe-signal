@@ -1,21 +1,30 @@
 package com.safesignal.service;
 
 import java.security.SecureRandom;
+import java.util.Set;
+
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.safesignal.domain.MemberDTO;
+import com.safesignal.domain.RegionDTO;
 import com.safesignal.mapper.MemberMapper;
+import com.safesignal.mapper.RegionMapper;
 
 @Service
 public class MemberService {
 
     private final MemberMapper memberMapper;
+    private final RegionMapper regionMapper;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
     private final SecureRandom random = new SecureRandom();
     private static final String CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final Set<String> LANGS = Set.of("ko", "en", "ja", "zh");
 
-    public MemberService(MemberMapper memberMapper) {
+    public MemberService(MemberMapper memberMapper, RegionMapper regionMapper) {
         this.memberMapper = memberMapper;
+        this.regionMapper = regionMapper;
     }
 
     /** 회원가입: 성공하면 null, 실패하면 이유 문장 */
@@ -43,18 +52,21 @@ public class MemberService {
             if (memberMapper.countByEmail(m.getEmail()) > 0) return "이미 사용 중인 이메일이에요.";
         }
 
-        // 5) 암호화 → passwordHash, 원문은 버림
+        // 5) 지역 (선택): region 테이블에 있는 코드만
+        String regionError = checkRegion(m);
+        if (regionError != null) return regionError;
+
+        // 6) 암호화 → passwordHash, 원문은 버림
         m.setPasswordHash(encoder.encode(m.getPassword()));
         m.setPassword(null);
         m.setPasswordConfirm(null);
 
-        // 6) 나머지 값
+        // 7) 나머지 값
         m.setFriendCode(newFriendCode());
-        if (isBlank(m.getLang())) m.setLang("ko");
-        if (isBlank(m.getRegionCode())) m.setRegionCode(null);
+        if (isBlank(m.getLang()) || !LANGS.contains(m.getLang())) m.setLang("ko");
         m.setAlertYn("Y".equals(m.getAlertYn()) ? "Y" : "N");
 
-        // 7) 저장
+        // 8) 저장
         memberMapper.insertMember(m);
         return null;
     }
@@ -64,11 +76,116 @@ public class MemberService {
         if (isBlank(memberId) || isBlank(password)) return null;
 
         MemberDTO m = memberMapper.findByMemberId(memberId.trim());
-        if (m == null) return null;                                   // 없는 아이디
+        if (m == null) return null;                                       // 없는 아이디
         if (!encoder.matches(password, m.getPasswordHash())) return null; // 비밀번호 틀림
 
         m.setPasswordHash(null);   // 세션에 비밀번호 해시는 넣지 않음
         return m;
+    }
+
+    /** 마이페이지: 아이디로 최신 회원 정보 조회 (비밀번호 해시는 빼고) */
+    public MemberDTO getMember(String memberId) {
+        if (isBlank(memberId)) return null;
+        MemberDTO m = memberMapper.findByMemberId(memberId);
+        if (m != null) m.setPasswordHash(null);
+        return m;
+    }
+
+    /** 지역 코드 → 회원 언어에 맞는 지역 이름 (없으면 null) */
+    public String getRegionName(String regionCode, String lang) {
+        if (isBlank(regionCode)) return null;
+        RegionDTO r = regionMapper.findByCode(regionCode.trim());
+        return r == null ? null : r.nameFor(lang);
+    }
+
+    /**
+     * 내 정보 수정: 성공하면 null, 실패하면 이유 문장
+     * - 이름, 이메일, 언어, 지역은 항상 저장
+     * - 새 비밀번호를 입력했을 때만 현재 비밀번호 확인 후 비밀번호 변경
+     */
+    @Transactional
+    public String updateProfile(String memberId, MemberDTO f, String currentPassword) {
+        MemberDTO me = memberMapper.findByMemberId(memberId);
+        if (me == null) return "회원 정보를 찾을 수 없어요. 다시 로그인해 주세요.";
+
+        // 1) 이름
+        if (isBlank(f.getNickname())) return "이름을 입력해 주세요.";
+        f.setNickname(f.getNickname().trim());
+        if (f.getNickname().length() > 50) return "이름은 50자 이내로 입력해 주세요.";
+
+        // 2) 이메일 (선택): 나를 뺀 다른 회원이 쓰고 있으면 안 됨
+        if (isBlank(f.getEmail())) {
+            f.setEmail(null);
+        } else {
+            f.setEmail(f.getEmail().trim().toLowerCase());
+            if (!f.getEmail().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) return "이메일 형식이 올바르지 않아요.";
+            if (memberMapper.countByEmailExcept(f.getEmail(), me.getMemberNum()) > 0) return "이미 사용 중인 이메일이에요.";
+        }
+
+        // 3) 언어
+        if (isBlank(f.getLang()) || !LANGS.contains(f.getLang())) f.setLang("ko");
+
+        // 4) 지역 (선택)
+        String regionError = checkRegion(f);
+        if (regionError != null) return regionError;
+
+        // 5) 비밀번호 (새 비밀번호를 입력했을 때만)
+        boolean changePw = !isBlank(f.getPassword());
+        if (changePw) {
+            if (isBlank(currentPassword) || !encoder.matches(currentPassword, me.getPasswordHash())) {
+                return "현재 비밀번호가 맞지 않아요.";
+            }
+            if (f.getPassword().length() < 8) return "새 비밀번호는 8자 이상이어야 해요.";
+            if (!f.getPassword().equals(f.getPasswordConfirm())) return "새 비밀번호가 일치하지 않아요.";
+        }
+
+        // 6) 저장
+        f.setMemberNum(me.getMemberNum());
+        memberMapper.updateProfile(f);
+
+        if (changePw) {
+            f.setPasswordHash(encoder.encode(f.getPassword()));
+            memberMapper.updatePassword(f);
+        }
+        f.setPassword(null);
+        f.setPasswordConfirm(null);
+        return null;
+    }
+    
+    /** 친구에게 위치 공유 Y/N 저장 : 성공하면 null, 실패하면 이유 문장*/
+    @Transactional
+    public String updateLocationShare(String memberId, String yn) {
+    	if(!"Y".equals(yn) && !"N".equals(yn)) return "잘못된 요청이에요.";
+    	MemberDTO me = memberMapper.findByMemberId(memberId);
+    	if(me == null) return "회원 정보를 찾을 수 없어요. 다시 로그인해 주세요.";
+    	
+    	me.setLocationShareYn(yn);
+    	memberMapper.updateLocationShare(me);
+    	return null;
+    }
+    
+    @Transactional
+    public String updateAlert(String memberId, String yn) {
+    	if(!"Y".equals(yn) && !"N".equals(yn)) return "잘못된 요청이에요.";
+    	MemberDTO me = memberMapper.findByMemberId(memberId);
+    	if(me == null) return "회원 정보를 찾을 수 없어요. 다시 로그인해 주세요.";
+    	
+    	me.setAlertYn(yn);
+    	memberMapper.updateAlert(me);
+    	return null;
+    	
+    	
+    }
+    
+    /** 지역 코드 확인: 비어 있으면 null로, 없는 코드면 오류 문장 */
+    private String checkRegion(MemberDTO m) {
+        if (isBlank(m.getRegionCode())) {
+            m.setRegionCode(null);
+            return null;
+        }
+        m.setRegionCode(m.getRegionCode().trim());
+        if (regionMapper.countByCode(m.getRegionCode()) == 0) return "여행 지역을 다시 선택해 주세요.";
+        return null;
     }
 
     /** 겹치지 않는 8자리 친구코드 */
