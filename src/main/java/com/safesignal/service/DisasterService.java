@@ -13,6 +13,9 @@ import com.safesignal.domain.DisasterRegion;
 import com.safesignal.dto.QuakeDto;
 import com.safesignal.mapper.DisasterMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
+import com.safesignal.event.NewDisasterEvent;
+
 
 @Service
 @RequiredArgsConstructor
@@ -23,7 +26,9 @@ public class DisasterService {
 
     private final DisasterMapper disasterMapper;
     private final ObjectMapper objectMapper;
-
+    private final ApplicationEventPublisher eventPublisher;
+    
+    
     /** 신규로 저장된 건수를 돌려줌 */
     @Transactional
     public int saveAll(List<QuakeDto> quakes) {
@@ -75,6 +80,7 @@ public class DisasterService {
             r.setSeverity(toSeverity(e.getValue()));
             disasterMapper.insertDisasterRegion(r);
         }
+        eventPublisher.publishEvent(new NewDisasterEvent(d.getDisasterId()));
         return true;
     }
 
