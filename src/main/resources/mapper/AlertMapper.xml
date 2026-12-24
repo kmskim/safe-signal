@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.safesignal.mapper.AlertMapper">
+
+  <!-- 알림 수신 ON + 거주지역이 영향 지역에 포함된 회원에게 한 번에 알림 생성 -->
+  <insert id="insertAlertsForDisaster">
+    INSERT INTO alert (member_id, disaster_id)
+    SELECT m.member_num, #{disasterId}
+    FROM member m
+    WHERE m.alert_yn = 'Y'
+      AND m.region_code IN (
+        SELECT dr.region_code::text
+        FROM disaster_region dr
+        WHERE dr.disaster_id = #{disasterId}
+          AND dr.severity >= #{minSeverity}
+      )
+    ON CONFLICT (member_id, disaster_id) DO NOTHING
+  </insert>
+
+</mapper>
