@@ -15,3 +15,9 @@ mybatis:
         jdbc-type-for-null: 'null'           # null 값 넣을 때 에러 방지
 maptiler.key: ${MAPTILER_KEY}
 ors.key: ${ORS_KEY}
+
+
+
+safesignal:
+alert:
+  min-severity: 1   # 이 위험도 이상만 알림 (1=진도1부터 전부, 실서비스는 2 정도 권장)
