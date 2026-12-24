@@ -15,6 +15,8 @@ const dlg=document.getElementById('authdlg'), area=document.getElementById('auth
 const tab=t=>{dlg.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==t));document.getElementById('f-login').hidden=t!='login';document.getElementById('f-join').hidden=t!='join';document.getElementById('auth-title').textContent=t=='login'?'로그인':'회원가입';};
 const open=t=>{tab(t);if(!dlg.open)dlg.showModal();};
 
+let serverLoggedIn = false;   // 서버 세션으로 로그인된 상태인지 (체험 계정은 false)
+
 // 알림: 팝업이 열려 있으면 alert(토스트가 팝업 뒤에 가려지므로), 닫혀 있으면 토스트 (3초)
 const notify = m => {
   if (dlg.open) { alert(m); return; }
@@ -42,6 +44,19 @@ const loggedIn=name=>{
   document.dispatchEvent(new CustomEvent('auth',{detail:n}));
 };
 
+// ===== 홈으로 보내기 (로그아웃·세션 만료 공통) =====
+let kicking = false;
+const kickHome = msg => {
+  if (kicking) return;
+  kicking = true;
+  serverLoggedIn = false;
+  try {
+    sessionStorage.removeItem('jsafe-user');
+    sessionStorage.setItem('jsafe-msg', msg);   // 홈에서 보여 줄 문구
+  } catch (e) {}
+  location.href = '/';
+};
+
 // 로그아웃: 버튼을 다시 그려도 동작하도록 문서 전체에서 클릭 감지
 document.addEventListener('click', async e => {
   const lo = e.target.closest('#logout');
@@ -49,9 +64,28 @@ document.addEventListener('click', async e => {
   e.preventDefault();
   lo.disabled = true;
   try { await fetch('/member/logout', { method: 'POST' }); } catch (err) {}   // 서버 세션 삭제
+  try { localStorage.setItem('jsafe-logout', String(Date.now())); } catch (err) {}  // 다른 탭에도 알리기
   loggedOut();
-  try { sessionStorage.setItem('jsafe-msg', '로그아웃 되었습니다.'); } catch (err) {}  // 메인에서 보여 줄 문구
-  location.href = '/';   // 로그아웃하면 메인으로 이동
+  kickHome('로그아웃 되었습니다.');
+});
+
+// ===== 로그인 지킴이: 서버 세션이 끊기면 홈으로 =====
+// (서버 재시작, 30분 동안 아무것도 안 함, 다른 탭에서 로그아웃한 경우)
+async function checkSession() {
+  if (!serverLoggedIn || kicking) return;          // 로그인 안 했거나 체험 계정이면 확인 안 함
+  try {
+    const res = await fetch('/member/me', { cache: 'no-store' });
+    const data = await res.json();
+    if (!data.loggedIn) kickHome('로그인 시간이 끝나 로그아웃되었어요. 다시 로그인해 주세요.');
+  } catch (e) {}                                    // 서버 연결이 잠깐 안 되면 다음에 다시 확인
+}
+setInterval(checkSession, 60 * 1000);               // 1분마다 확인
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkSession(); });
+window.addEventListener('focus', checkSession);     // 다른 창을 보다가 돌아왔을 때
+
+// 다른 탭에서 로그아웃하면 이 탭도 바로 홈으로
+window.addEventListener('storage', e => {
+  if (e.key === 'jsafe-logout' && serverLoggedIn) kickHome('로그아웃 되었습니다.');
 });
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(b){e.preventDefault();open(b.dataset.auth)}const d=e.target.closest('[data-demo]');if(d){e.preventDefault();if(dlg.open)dlg.close();loggedIn('체험회원')}});
@@ -70,6 +104,9 @@ document.getElementById('f-login').onsubmit = async e => {
     if (data.ok) {
       dlg.close();
       form.reset();
+      const notice = document.getElementById('pw-changed-notice');   // 비밀번호 변경 안내 지우기
+      if (notice) notice.remove();
+      serverLoggedIn = true;
       loggedIn(data.nickname);
       setTimeout(() => notify(`${data.nickname}님, 환영해요!`), 300);
     } else {
@@ -112,9 +149,9 @@ document.getElementById('f-join').onsubmit = async e => {
     if(msg){sessionStorage.removeItem('jsafe-msg');setTimeout(()=>notify(msg),400);}
   }catch(e){}
   try{
-    const res=await fetch('/member/me');
+    const res=await fetch('/member/me', { cache: 'no-store' });
     const data=await res.json();
-    if(data.loggedIn){loggedIn(data.nickname);return;}
+    if(data.loggedIn){serverLoggedIn=true;loggedIn(data.nickname);return;}
   }catch(e){}
   try{
     if(sessionStorage.getItem('jsafe-user')==='체험회원')loggedIn('체험회원');

@@ -23,7 +23,7 @@ public class MemberController {
     public static final String LOGIN_MEMBER = "loginMember";  // 세션에 저장할 이름
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy.MM.dd");
     private static final DateTimeFormatter DATETIME = DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm");
-    
+
     private final MemberService memberService;
 
     public MemberController(MemberService memberService) {
@@ -100,11 +100,24 @@ public class MemberController {
         result.put("regionName", memberService.getRegionName(m.getRegionCode(), m.getLang()));
         result.put("alertYn", m.getAlertYn());
         result.put("locationShareYn", m.getLocationShareYn());
+        result.put("locationAgreedAt", m.getLocationAgreedAt() != null ? m.getLocationAgreedAt().format(DATETIME) : "");
         result.put("createdAt", m.getCreatedAt() != null ? m.getCreatedAt().format(DATE) : "");
         return result;
     }
 
-    // 마이페이지: 내 정보 수정
+    // 마이페이지: 현재 비밀번호가 맞는지 실시간 확인 (로그인한 본인 것만)
+    @PostMapping("/check-password")
+    public Map<String, Object> checkPassword(@RequestParam(name = "currentPassword", required = false) String currentPassword,
+                                             HttpSession session) {
+        MemberDTO login = (MemberDTO) session.getAttribute(LOGIN_MEMBER);
+        if (login == null) {
+            return Map.of("ok", false, "message", "로그인이 필요해요. 다시 로그인해 주세요.");
+        }
+        boolean match = memberService.checkPassword(login.getMemberId(), currentPassword);
+        return Map.of("ok", true, "match", match);
+    }
+
+    // 마이페이지: 내 정보 수정 (비밀번호를 바꿨으면 저장 후 로그아웃)
     @PostMapping("/update")
     public Map<String, Object> update(@ModelAttribute MemberDTO form,
                                       @RequestParam(name = "currentPassword", required = false) String currentPassword,
@@ -114,37 +127,48 @@ public class MemberController {
             return Map.of("ok", false, "message", "로그인이 필요해요. 다시 로그인해 주세요.");
         }
 
+        // 서비스가 저장 후 비밀번호 원문을 지우기 때문에, 바꾸려는지 미리 확인해 둠
+        boolean changePw = form.getPassword() != null && !form.getPassword().isBlank();
+
         String error = memberService.updateProfile(login.getMemberId(), form, currentPassword);
         if (error != null) {
             return Map.of("ok", false, "message", error);
         }
 
-        // 세션 정보도 최신으로 바꿔서 헤더 이름 등이 맞게 보이도록
+        // 비밀번호를 바꿨으면 → 세션 삭제 (새 비밀번호로 다시 로그인하게)
+        if (changePw) {
+            session.invalidate();
+            return Map.of("ok", true, "passwordChanged", true);
+        }
+
+        // 비밀번호는 그대로면 → 세션 정보만 최신으로 바꿔서 로그인 유지
         MemberDTO fresh = memberService.getMember(login.getMemberId());
         session.setAttribute(LOGIN_MEMBER, fresh);
-        return Map.of("ok", true, "nickname", fresh.getNickname());
+        return Map.of("ok", true, "passwordChanged", false, "nickname", fresh.getNickname());
     }
-    
-    // 마이페이지 : 친구에게 위치 공유(스위치 누르는 즉시 저장)
+
+    // 마이페이지: 친구에게 위치 공유 (스위치 누르는 즉시 저장)
     @PostMapping("/location")
-    public Map<String, Object> location(@RequestParam(name = "locationShareYn", required = false) String yn, HttpSession session){
-    	MemberDTO login = (MemberDTO)session.getAttribute(LOGIN_MEMBER);
-    	if(login == null) {
-    		return Map.of("ok",false,"message","로그인이 필요해요. 다시 로그인해 주세요");
-    	}
-    	
-    	String error = memberService.updateLocationShare(login.getMemberId(),yn);
-    	if(error != null) {
-    		return Map.of("ok",false,"message", error);
-    	}
-    	
-    	MemberDTO fresh = memberService.getMember(login.getMemberId());
-    	session.setAttribute(LOGIN_MEMBER, fresh);
-    	return Map.of("ok", true, "locationShareYn", fresh.getLocationShareYn(),
-    					"locationAgreedAt", fresh.getLocationAgreedAt() != null ? fresh.getLocationAgreedAt().format(DATETIME) : "");
+    public Map<String, Object> location(@RequestParam(name = "locationShareYn", required = false) String yn,
+                                        HttpSession session) {
+        MemberDTO login = (MemberDTO) session.getAttribute(LOGIN_MEMBER);
+        if (login == null) {
+            return Map.of("ok", false, "message", "로그인이 필요해요. 다시 로그인해 주세요.");
+        }
+
+        String error = memberService.updateLocationShare(login.getMemberId(), yn);
+        if (error != null) {
+            return Map.of("ok", false, "message", error);
+        }
+
+        MemberDTO fresh = memberService.getMember(login.getMemberId());
+        session.setAttribute(LOGIN_MEMBER, fresh);
+        return Map.of("ok", true,
+                      "locationShareYn", fresh.getLocationShareYn(),
+                      "locationAgreedAt", fresh.getLocationAgreedAt() != null ? fresh.getLocationAgreedAt().format(DATETIME) : "");
     }
-    
- // 마이페이지: 재난 알림 수신 (알림 설정 '저장하기' 버튼)
+
+    // 마이페이지: 재난 알림 수신 (알림 설정 '저장하기' 버튼)
     @PostMapping("/alert")
     public Map<String, Object> alert(@RequestParam(name = "alertYn", required = false) String yn,
                                      HttpSession session) {

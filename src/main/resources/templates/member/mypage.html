@@ -32,9 +32,59 @@
       background:#1f2a37; color:#fff; font-size:13px; font-weight:700;
     }
     .fcode-copy:hover{background:#344255}
-    .fcode-box p{margin:6px 0 0; font-size:12px; color:#7a8594}
-    /* 비밀번호 변경 안내 */
-    .pw-note{grid-column:1/-1; margin:2px 0 0; font-size:12px; color:#7a8594}
+
+    /* 친구코드 QR */
+    .qr-wrap{margin-top:12px; text-align:center}
+    .qr-img{display:inline-grid; place-items:center; width:164px; height:164px; padding:8px; box-sizing:border-box;
+      background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(31,42,55,.08)}
+    .qr-img img, .qr-img canvas{display:block; width:148px !important; height:148px !important}
+    .qr-img:empty::after{content:"로그인하면 QR이 보여요"; font-size:12px; color:#7a8594}
+    .qr-hint{margin:8px 0 0; font-size:12px; color:#7a8594; line-height:1.5}
+    .qr-hint b{color:#c98d5a}
+
+    /* 친구코드로 추가 */
+    .addcode{display:flex; gap:6px; margin-top:12px; padding-top:12px; border-top:1px solid #e3e6ea}
+    .addcode input{flex:1; min-width:0; padding:8px 12px; border:1px solid #d6dae0; border-radius:999px;
+      font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; background:#fff}
+    .addcode input::placeholder{letter-spacing:0; font-weight:500; text-transform:none}
+
+    /* 비밀번호 변경 박스 (접었다 펼치기) */
+    .pw-box{
+      margin:18px 0 4px; border:1px solid #e6dccf; border-left:5px solid #c98d5a;
+      border-radius:14px; background:#fbf8f4; overflow:hidden;
+    }
+    .pw-box > summary{
+      list-style:none; cursor:pointer; user-select:none;
+      display:flex; align-items:center; gap:10px; padding:16px 18px;
+      font-size:16px; font-weight:800; color:#1f2a37;
+    }
+    .pw-box > summary::-webkit-details-marker{display:none}
+    .pw-box > summary .pw-ic{
+      flex:none; display:grid; place-items:center; width:30px; height:30px; border-radius:50%;
+      background:#c98d5a; color:#fff;
+    }
+    .pw-box > summary .pw-ic svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+    .pw-box > summary small{font-size:12px; font-weight:600; color:#7a8594; margin-left:2px}
+    .pw-box > summary .pw-arrow{margin-left:auto; font-size:13px; color:#7a8594; transition:transform .2s}
+    .pw-box[open] > summary .pw-arrow{transform:rotate(180deg)}
+    .pw-box[open] > summary{border-bottom:1px solid #ece3d7}
+    .pw-body{padding:16px 18px 18px}
+    .pw-body .f-grid{margin:0}
+    .pw-body .pw-full{grid-column:1/-1}
+    .pw-step{
+      display:inline-grid; place-items:center; width:18px; height:18px; margin-right:6px; border-radius:50%;
+      background:#1f2a37; color:#fff; font-size:11px; font-weight:800; vertical-align:1px;
+    }
+    .pw-note{margin:12px 0 0; font-size:12px; color:#7a8594}
+
+    /* 비밀번호 실시간 확인 메시지 */
+    .pw-msg{display:block; min-height:18px; margin-top:6px; font-size:12.5px; font-weight:700; line-height:1.4}
+    .pw-msg.ok{color:#1d8a5a}
+    .pw-msg.err{color:#c62f45}
+    .pw-msg.wait{color:#7a8594; font-weight:600}
+    .pw-body input.is-ok{border-color:#1d8a5a !important; box-shadow:0 0 0 3px rgba(29,138,90,.12)}
+    .pw-body input.is-err{border-color:#c62f45 !important; box-shadow:0 0 0 3px rgba(198,47,69,.12)}
+
     /* 위치 공유 동의 시각, 기기 저장 안내 */
     .agreed{display:block; margin-top:4px; font-size:12px; font-weight:700; color:#c98d5a}
     .local-tag{display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px;
@@ -66,7 +116,14 @@
             <span class="fcode-val" id="p-fcode">ABCD EFGH</span>
             <button type="button" class="fcode-copy" id="p-fcode-copy">복사</button>
           </div>
-          <p>친구에게 이 코드를 알려 주면 서로 안전을 확인할 수 있어요</p>
+          <div class="qr-wrap">
+            <div class="qr-img" id="p-qr"></div>
+            <p class="qr-hint" id="p-qr-hint">친구가 휴대폰 카메라로 찍으면<br>바로 친구 추가 화면이 열려요</p>
+          </div>
+          <form class="addcode" id="f-addcode">
+            <input id="m-addcode" maxlength="9" placeholder="친구코드로 추가" autocomplete="off" aria-label="친구코드">
+            <button class="fcode-copy">추가</button>
+          </form>
         </div>
         <ul class="my-nav">
           <li><a href="#info"><svg><use href="#edit"/></svg>내 정보 수정</a></li>
@@ -78,17 +135,42 @@
       <div class="my-main">
         <form class="panel" id="f-info"><span id="info"></span>
           <div class="p-title"><div><small>PROFILE</small><b>내 정보 수정</b></div></div>
+
+          <!-- 기본 정보 -->
           <div class="f-grid">
             <label class="field">아이디<input id="m-id" value="traveler" readonly></label>
             <label class="field">이름<input id="m-name" name="nickname" value="여행자" required maxlength="50"></label>
             <label class="field">이메일 (선택)<input id="m-email" name="email" type="email" value="traveler@example.com"></label>
             <label class="field">사용 언어<select id="m-lang" name="lang"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select></label>
             <label class="field">여행 지역<select id="m-region" name="regionCode"><option value="">선택 안 함</option><option value="13">도쿄도</option></select></label>
-            <label class="field">현재 비밀번호<input type="password" id="m-curpw" name="currentPassword" placeholder="비밀번호 변경할 때만" autocomplete="current-password"></label>
-            <label class="field">새 비밀번호<input type="password" id="m-newpw" name="password" placeholder="8자 이상" minlength="8" autocomplete="new-password"></label>
-            <label class="field">새 비밀번호 확인<input type="password" id="m-newpw2" name="passwordConfirm" placeholder="한 번 더 입력" minlength="8" autocomplete="new-password"></label>
-            <p class="pw-note">비밀번호는 바꿀 때만 입력하세요. 비워 두면 이름·이메일·언어·지역만 저장돼요.</p>
           </div>
+
+          <!-- 비밀번호 변경 (눌러서 펼치기) -->
+          <details class="pw-box" id="pw-box">
+            <summary>
+              <span class="pw-ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+              비밀번호 변경 <small>바꿀 때만 눌러서 입력하세요</small>
+              <span class="pw-arrow">▼</span>
+            </summary>
+            <div class="pw-body">
+              <div class="f-grid">
+                <label class="field pw-full"><span><i class="pw-step">1</i>현재 비밀번호 (본인 확인)</span>
+                  <input type="password" id="m-curpw" name="currentPassword" placeholder="지금 쓰고 있는 비밀번호" autocomplete="current-password" aria-describedby="m-curpw-msg">
+                  <small class="pw-msg" id="m-curpw-msg" aria-live="polite"></small>
+                </label>
+                <label class="field"><span><i class="pw-step">2</i>새 비밀번호</span>
+                  <input type="password" id="m-newpw" name="password" placeholder="8자 이상" minlength="8" autocomplete="new-password" aria-describedby="m-newpw-msg">
+                  <small class="pw-msg" id="m-newpw-msg" aria-live="polite"></small>
+                </label>
+                <label class="field"><span><i class="pw-step">3</i>새 비밀번호 확인</span>
+                  <input type="password" id="m-newpw2" name="passwordConfirm" placeholder="새 비밀번호를 한 번 더" minlength="8" autocomplete="new-password" aria-describedby="m-newpw2-msg">
+                  <small class="pw-msg" id="m-newpw2-msg" aria-live="polite"></small>
+                </label>
+              </div>
+              <p class="pw-note">비밀번호를 바꾸지 않으려면 세 칸을 비워 두세요. 비워 두면 이름·이메일·언어·지역만 저장돼요.</p>
+            </div>
+          </details>
+
           <div class="form-actions"><button class="cta">저장하기 <svg><use href="#arrow"/></svg></button></div>
         </form>
         <div class="panel" id="f-loc"><span id="loc"></span>
@@ -117,6 +199,7 @@
 <footer th:replace="~{common/footer :: footer('member')}"></footer>
 </main>
 <th:block th:replace="~{common/auth :: auth}"></th:block>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
 <script src="/js/common.js" th:src="@{/js/common.js}"></script>
 <script src="/js/member/mypage.js" th:src="@{/js/member/mypage.js}"></script>

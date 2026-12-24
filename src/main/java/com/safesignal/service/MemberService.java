@@ -91,6 +91,13 @@ public class MemberService {
         return m;
     }
 
+    /** 마이페이지: 입력한 비밀번호가 현재 비밀번호와 맞는지 (실시간 확인용) */
+    public boolean checkPassword(String memberId, String password) {
+        if (isBlank(memberId) || isBlank(password)) return false;
+        MemberDTO me = memberMapper.findByMemberId(memberId);
+        return me != null && encoder.matches(password, me.getPasswordHash());
+    }
+
     /** 지역 코드 → 회원 언어에 맞는 지역 이름 (없으면 null) */
     public String getRegionName(String regionCode, String lang) {
         if (isBlank(regionCode)) return null;
@@ -136,6 +143,7 @@ public class MemberService {
                 return "현재 비밀번호가 맞지 않아요.";
             }
             if (f.getPassword().length() < 8) return "새 비밀번호는 8자 이상이어야 해요.";
+            if (f.getPassword().equals(currentPassword)) return "새 비밀번호가 현재 비밀번호와 같아요. 다른 비밀번호를 입력해 주세요.";
             if (!f.getPassword().equals(f.getPasswordConfirm())) return "새 비밀번호가 일치하지 않아요.";
         }
 
@@ -151,32 +159,31 @@ public class MemberService {
         f.setPasswordConfirm(null);
         return null;
     }
-    
-    /** 친구에게 위치 공유 Y/N 저장 : 성공하면 null, 실패하면 이유 문장*/
+
+    /** 친구에게 위치 공유 Y/N 저장: 성공하면 null, 실패하면 이유 문장 */
     @Transactional
     public String updateLocationShare(String memberId, String yn) {
-    	if(!"Y".equals(yn) && !"N".equals(yn)) return "잘못된 요청이에요.";
-    	MemberDTO me = memberMapper.findByMemberId(memberId);
-    	if(me == null) return "회원 정보를 찾을 수 없어요. 다시 로그인해 주세요.";
-    	
-    	me.setLocationShareYn(yn);
-    	memberMapper.updateLocationShare(me);
-    	return null;
+        if (!"Y".equals(yn) && !"N".equals(yn)) return "잘못된 요청이에요.";
+        MemberDTO me = memberMapper.findByMemberId(memberId);
+        if (me == null) return "회원 정보를 찾을 수 없어요. 다시 로그인해 주세요.";
+
+        me.setLocationShareYn(yn);
+        memberMapper.updateLocationShare(me);
+        return null;
     }
-    
+
+    /** 재난 알림 수신 Y/N 저장: 성공하면 null, 실패하면 이유 문장 */
     @Transactional
     public String updateAlert(String memberId, String yn) {
-    	if(!"Y".equals(yn) && !"N".equals(yn)) return "잘못된 요청이에요.";
-    	MemberDTO me = memberMapper.findByMemberId(memberId);
-    	if(me == null) return "회원 정보를 찾을 수 없어요. 다시 로그인해 주세요.";
-    	
-    	me.setAlertYn(yn);
-    	memberMapper.updateAlert(me);
-    	return null;
-    	
-    	
+        if (!"Y".equals(yn) && !"N".equals(yn)) return "잘못된 요청이에요.";
+        MemberDTO me = memberMapper.findByMemberId(memberId);
+        if (me == null) return "회원 정보를 찾을 수 없어요. 다시 로그인해 주세요.";
+
+        me.setAlertYn(yn);
+        memberMapper.updateAlert(me);
+        return null;
     }
-    
+
     /** 지역 코드 확인: 비어 있으면 null로, 없는 코드면 오류 문장 */
     private String checkRegion(MemberDTO m) {
         if (isBlank(m.getRegionCode())) {
