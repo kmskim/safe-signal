@@ -1,6 +1,8 @@
 package com.safesignal.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
 import com.safesignal.domain.MemberDTO;
 
 @Mapper
@@ -14,4 +16,16 @@ public interface MemberMapper {
 
     // ===== 로그인 =====
     MemberDTO findByMemberId(String memberId); // 아이디로 회원 한 명 조회
+    
+    // ===== 내 정보 수정 =====
+    // ===== 나를 제외한 다른 사람이 같은 이메일을 사용하고 있는지 확인 (값이 2개라 @Param으로 이름 지정) ======
+    int countByEmailExcept(@Param("email")String eamil, @Param("memberNum") Long memberNum);
+    int updateProfile(MemberDTO member);
+    int updatePassword(MemberDTO member);
+    
+    // ==== 위치정보 / 알림 설정 ====
+    int updateLocationShare(MemberDTO member);
+    int updateAlert(MemberDTO member);
+    
+    
 }

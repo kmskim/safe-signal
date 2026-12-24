@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.safesignal.mapper.DisasterMapper">
+
+  <!-- 이미 있는 재난이면 저장 안 하고 0을 돌려줌 (= 신규 감지의 핵심) -->
+  <insert id="insertDisaster" parameterType="com.safesignal.domain.Disaster"
+          useGeneratedKeys="true" keyProperty="disasterId" keyColumn="disaster_id">
+    INSERT INTO disaster
+      (source, ext_event_id, disaster_type, title, epicenter_name,
+       latitude, longitude, depth_km, magnitude, raw_level, severity,
+       tsunami_info, occurred_at, reported_at, raw_json)
+    VALUES
+      (#{source}, #{extEventId}, #{disasterType}, #{title}, #{epicenterName},
+       #{latitude}, #{longitude}, #{depthKm}, #{magnitude}, #{rawLevel}, #{severity},
+       #{tsunamiInfo}, #{occurredAt}, #{reportedAt}, #{rawJson}::jsonb)
+    ON CONFLICT (source, disaster_type, ext_event_id) DO NOTHING
+  </insert>
+
+  <!-- 일본어 지역명(茨城県)을 region 테이블에서 찾아 코드로 바꿔서 저장 -->
+  <insert id="insertDisasterRegion" parameterType="com.safesignal.domain.DisasterRegion">
+    INSERT INTO disaster_region (disaster_id, region_code, raw_level, severity)
+    SELECT #{disasterId}, r.region_code, #{rawLevel}, #{severity}
+    FROM region r
+    WHERE r.name_ja = #{prefNameJa}
+    ON CONFLICT DO NOTHING
+  </insert>
+
+</mapper>

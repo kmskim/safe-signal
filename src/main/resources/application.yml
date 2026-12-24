@@ -10,6 +10,6 @@ mybatis:
       type-aliases-package: com.safesignal
       configuration:
         map-underscore-to-camel-case: true
-
+        jdbc-type-for-null: 'null'           # null 값 넣을 때 에러 방지
 maptiler.key: ${MAPTILER_KEY}
 ors.key: ${ORS_KEY}
