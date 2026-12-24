@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.safesignal.mapper.FavoriteMapper">
+
+    <insert id="insert">
+        INSERT INTO favorite_shelter (member_id, shelter_id, created_at)
+        SELECT #{memberId}, #{shelterId}, CURRENT_TIMESTAMP
+        WHERE NOT EXISTS (
+        SELECT 1 FROM favorite_shelter
+        WHERE member_id = #{memberId} AND shelter_id = #{shelterId}
+        )
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM favorite_shelter
+        WHERE member_id = #{memberId} AND shelter_id = #{shelterId}
+    </delete>
+
+    <select id="findByMember" resultType="ShelterMarkerDto">
+        SELECT s.shelter_id   AS id,
+        s.name         AS name,
+        s.shelter_type AS type,
+        s.latitude     AS lat,
+        s.longitude    AS lng,
+        s.image_key    AS image_key
+        FROM favorite_shelter f
+        JOIN shelter s ON s.shelter_id = f.shelter_id
+        WHERE f.member_id = #{memberId}
+        ORDER BY f.created_at DESC
+        LIMIT 200
+    </select>
+</mapper>

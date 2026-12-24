@@ -5,5 +5,5 @@ export const haversine = (a, b) => {
             Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return Math.round(2 * R * Math.asin(Math.sqrt(h)));   // m (직선거리)
 };
-export const estWalkMin = m => Math.max(1, Math.ceil(m / 80));   // 경로 API 실패 시 대체값
+export const estWalkMin = m => Math.max(1, Math.ceil(m * 1.3 / 80));   // 근사값
 export const fmtKm = m => (m / 1000).toFixed(1);

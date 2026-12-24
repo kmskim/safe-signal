@@ -4,9 +4,15 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f5f7">
   <title>J-Safe — 지도 · 대피소</title>
-  <meta name="claude:search" content="재난 알림 웹사이트의 지도·대피소 페이지 시안입니다. 대피소 목록과 검색, 실내·실외 필터, 찜하기, 지도 위 핀과 도보 경로, 선택한 대피소의 주소·수용 인원·시설 정보를 보여 줍니다.">
+  <!-- Spring Security CSRF를 켜 둔 경우에만 값이 채워짐 (없으면 무시됨) -->
+  <meta name="_csrf" th:content="${_csrf?.token}">
+  <meta name="_csrf_header" th:content="${_csrf?.headerName}">
 
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+  <!-- Leaflet + 클러스터 CSS: 사이트 CSS보다 먼저 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
   <link rel="stylesheet" href="/css/common/base.css" th:href="@{/css/common/base.css}">
   <link rel="stylesheet" href="/css/common/sub.css" th:href="@{/css/common/sub.css}">
   <link rel="stylesheet" href="/css/shelter.css" th:href="@{/css/shelter.css}">
@@ -14,13 +20,9 @@
   <link rel="stylesheet" href="/css/common/shared-tools.css" th:href="@{/css/common/shared-tools.css}">
   <link rel="stylesheet" href="/css/common/header.css" th:href="@{/css/common/header.css}">
   <link rel="stylesheet" href="/css/common/footer.css" th:href="@{/css/common/footer.css}">
-  <!-- Leaflet은 head 또는 모듈 스크립트 앞에 -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-
-
 </head>
 
-<body class="sub" th:attr="data-maptiler-key=${maptilerKey}">
+<body class="sub" th:attr="data-maptiler-key=${maptilerKey},data-logged-in=${loggedIn}">
 
 <th:block th:replace="~{common/header :: header('shelter')}"></th:block>
 <main class="site">
@@ -41,8 +43,8 @@
         </div>
       </div>
       <div class="panel mapcard">
-        <!--          지도-->
         <div class="map-top"><div><small>SHINJUKU · TOKYO</small><strong>신주쿠 주변 (예시)</strong></div><button class="btn-line" id="shelter-locate"><svg><use href="#locate"/></svg>현재 위치</button></div>
+
         <div class="smap" id="smap">
           <div id="map"></div>
           <div class="map-search">
@@ -61,11 +63,12 @@
   <footer th:replace="~{common/footer :: footer('shelter')}"></footer>
 </main>
 <th:block th:replace="~{common/auth :: auth}"></th:block>
+
 <script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
 <script src="/js/common.js" th:src="@{/js/common.js}"></script>
-<script type="module" src="/js/shelter/shelter.js" th:src="@{/js/shelter/shelter.js}"></script>
-<!--  <script src="/js/shelter/shelter.js" th:src="@{/js/shelter/shelter.js}"></script>-->
-<script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script type="module" src="/js/shelter/shelter.js" th:src="@{/js/shelter/shelter.js}"></script>
+<script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
 </body>
 </html>

@@ -8,8 +8,8 @@ const state = {
   selId: null,
   details: {},         // id → 상세 캐시
   route: null,         // { id, durationSec, distanceM, coords }
-  favs: new Set(),
-  me: { ...DEFAULT_ME }, meKnown: false,
+  favs: new Set(), favList: [],      // 찜 ID 집합 / 찜한 대피소 전체(마커 정보)
+  me: { ...DEFAULT_ME }, meKnown: false, tooFar: false,
 };
 const subs = new Set();
 
@@ -22,14 +22,16 @@ export const setState = patch => {
 
 const withDist = (x, me) => ({ ...x, distanceM: haversine(me, x) });
 
-export const visibleShelters = s => (s.results ?? s.shelters)
-  .filter(x => s.filter === '전체' || TYPE_LABEL[x.type] === s.filter ||
-               (s.filter === '찜한 곳' && s.favs.has(x.id)))
-  .map(x => withDist(x, s.me))
-  .sort((a, b) => a.distanceM - b.distanceM);
+export const visibleShelters = s => {
+  const fav = s.filter === '찜한 곳';
+  return (fav ? s.favList : (s.results ?? s.shelters))
+    .filter(x => fav || s.filter === '전체' || TYPE_LABEL[x.type] === s.filter)
+    .map(x => withDist(x, s.me))
+    .sort((a, b) => a.distanceM - b.distanceM);
+};
 
 export const findShelter = (s, id) =>
-  s.details[id] ?? (s.results ?? []).concat(s.shelters).find(x => x.id === id);
+  s.details[id] ?? [...(s.results ?? []), ...s.shelters, ...s.favList].find(x => x.id === id);
 
 export const selected = s => {
   const b = findShelter(s, s.selId);

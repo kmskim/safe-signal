@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.safesignal.mapper.ShelterMapper">
+
+    <!-- 실제 컬럼 → DTO 필드명 매핑은 여기서만 관리 -->
+    <sql id="markerCols">
+        s.shelter_id   AS id,
+        s.name         AS name,
+        s.shelter_type AS type,
+        s.latitude     AS lat,
+        s.longitude    AS lng,
+        s.image_key    AS image_key
+    </sql>
+
+    <!-- 지도 범위 안에서 중심에 가까운 순으로 상한까지 -->
+    <select id="findInBounds" resultType="ShelterMarkerDto">
+        SELECT <include refid="markerCols"/>
+        FROM shelter s
+        WHERE s.latitude  BETWEEN #{minLat} AND #{maxLat}
+        AND s.longitude BETWEEN #{minLng} AND #{maxLng}
+        ORDER BY (s.latitude  - #{cLat}) * (s.latitude  - #{cLat})
+        + (s.longitude - #{cLng}) * (s.longitude - #{cLng})
+        LIMIT #{limit}
+    </select>
+
+    <!-- 이름 검색: 와일드카드(%)는 서비스에서 붙여 전달 -->
+    <select id="searchByName" resultType="ShelterMarkerDto">
+        SELECT <include refid="markerCols"/>
+        FROM shelter s
+        WHERE s.name ILIKE #{pattern}
+        ORDER BY (s.latitude  - #{cLat}) * (s.latitude  - #{cLat})
+        + (s.longitude - #{cLng}) * (s.longitude - #{cLng})
+        LIMIT #{limit}
+    </select>
+
+    <select id="findByIds" resultType="ShelterMarkerDto">
+        SELECT <include refid="markerCols"/>
+        FROM shelter s
+        WHERE s.shelter_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
+    <select id="findDetail" resultType="ShelterDetailDto">
+        SELECT s.shelter_id   AS id,
+        s.name         AS name,
+        s.shelter_type AS type,
+        s.latitude     AS lat,
+        s.longitude    AS lng,
+        s.image_key    AS image_key,
+        s.address      AS addr,
+        s.type_detail  AS type_detail,
+        s.capacity     AS capacity,
+        s.usage_pct    AS usage_pct,
+        s.facilities   AS facilitiesRaw,
+        s.is_open      AS open
+        FROM shelter s
+        WHERE s.shelter_id = #{id}
+    </select>
+
+    <select id="exists" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM shelter WHERE shelter_id = #{id})
+    </select>
+</mapper>
