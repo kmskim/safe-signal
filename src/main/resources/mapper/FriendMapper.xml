@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+	
+	
+<mapper namespace="com.safesignal.mapper.FriendMapper">
+	
+	<!-- 친구코드로 회원 찾기-->
+	<select id = "findMemberByCode" parameterType = "string" resultType = "com.safesignal.domain.MemberDTO">
+		SELECT member_num, member_id, nickname, friend_code
+		FROM member
+		WHERE friend_code = #{friendCode}
+
+	</select>
+
+	<!-- 이미 친구인지 (한 방향)-->
+	<select id = "countFriend" resultType = "int">
+		SELECT COUNT(*) FROM friend
+		WHERE member_id = #{memberNum}
+		AND friend_id = #{friendNum}
+		
+	</select>
+
+
+	<!-- 친구 한 방향 저장, PK(member_id, friend_id)가 겹치면 무시-->
+	<insert id = "insertFriend">
+		INSERT INTO friend (member_id, friend_id)
+		VALUES (#{memberNum}, #{friendNum})
+		ON CONFLICT DO NOTHING
+	
+	</insert>
+	
+	
+	
+</mapper>

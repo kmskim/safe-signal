@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" data-shelter-url="/shelter" data-images-url="/images/" th:attr="data-shelter-url=@{/shelter},data-images-url=@{/images/}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f7">
+  <title>J-Safe — 친구 추가</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/common/base.css" th:href="@{/css/common/base.css}">
+  <link rel="stylesheet" href="/css/common/sub.css" th:href="@{/css/common/sub.css}">
+  <link rel="stylesheet" href="/css/member.css" th:href="@{/css/member.css}">
+  <link rel="stylesheet" href="/css/common/sub-overrides.css" th:href="@{/css/common/sub-overrides.css}">
+  <link rel="stylesheet" href="/css/common/shared-tools.css" th:href="@{/css/common/shared-tools.css}">
+  <link rel="stylesheet" href="/css/common/header.css" th:href="@{/css/common/header.css}">
+  <link rel="stylesheet" href="/css/common/footer.css" th:href="@{/css/common/footer.css}">
+  <style>
+    /* 친구 추가 확인 카드 */
+    .fa-wrap{max-width:460px; margin:10px auto 40px}
+    .fa-card{position:relative; overflow:hidden; background:#fff; border-radius:22px; padding:34px 26px 28px;
+      text-align:center; box-shadow:0 10px 32px rgba(31,42,55,.10)}
+    .fa-card::before{content:""; position:absolute; inset:0 0 auto 0; height:118px;
+      background:linear-gradient(135deg,#fbe9dc 0%,#f4f5f7 55%,#e3ecf7 100%)}
+    .fa-art{position:relative; display:block; width:170px; height:100px; margin:0 auto 12px}
+    .fa-icon{position:relative; font-size:40px; line-height:1; margin-bottom:6px}
+    .fa-title{position:relative; margin:4px 0 8px; font-size:21px; font-weight:800; color:#1f2a37; line-height:1.45; word-break:keep-all}
+    .fa-desc{margin:0 0 22px; font-size:14px; color:#5b6573; line-height:1.65; word-break:keep-all}
+    .fa-name{display:inline-block; padding:1px 12px; border-radius:999px; background:#fbf1e7; color:#b06a32; font-weight:800}
+    .fa-code{display:inline-block; margin-top:10px; padding:5px 14px; border-radius:10px; background:#f4f5f7;
+      border:1px dashed #c9ced6; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      font-size:16px; font-weight:800; letter-spacing:.14em; color:#1f2a37}
+    .fa-btns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+    .fa-btn{border:0; border-radius:999px; padding:12px 24px; font-size:15px; font-weight:800; cursor:pointer; text-decoration:none; font-family:inherit}
+    .fa-btn.main{background:#1f2a37; color:#fff}
+    .fa-btn.main:hover{background:#344255}
+    .fa-btn.main:disabled{opacity:.5; cursor:default}
+    .fa-btn.line{background:#fff; color:#1f2a37; border:1px solid #d6dae0}
+    .fa-btn.line:hover{background:#f4f5f7}
+    .fa-loading{position:relative; font-size:15px; font-weight:700; color:#7a8594; padding:8px 0 4px}
+    [hidden]{display:none !important}
+  </style>
+</head>
+<body class="sub">
+<th:block th:replace="~{common/header :: header('friend')}"></th:block>
+<main class="site">
+  <section class="page-hero"><div class="content-width">
+    <div class="crumb"><a href="/" th:href="@{/}">홈</a> / <b>친구 추가</b></div>
+    <div class="ph-row"><div><h1>친구 추가<span>.</span></h1><p>친구의 QR로 서로 친구가 되고, 재난 때 서로의 안전을 확인해요.</p></div></div>
+  </div></section>
+
+  <section class="page-body"><div class="content-width">
+    <div class="fa-wrap">
+      <div class="fa-card">
+
+        <!-- 그림: 두 사람이 하트로 이어진 모습 -->
+        <svg class="fa-art" viewBox="0 0 170 100" aria-hidden="true">
+          <circle cx="44" cy="32" r="16" fill="#f2c4a8"/>
+          <path d="M18 92c0-21 12-34 26-34s26 13 26 34z" fill="#1f2a37"/>
+          <circle cx="126" cy="32" r="16" fill="#f6d6b8"/>
+          <path d="M100 92c0-21 12-34 26-34s26 13 26 34z" fill="#c98d5a"/>
+          <path d="M85 44c-4-8-17-6-17 3 0 8 17 17 17 17s17-9 17-17c0-9-13-11-17-3z" fill="#c62f45"/>
+          <circle cx="66" cy="64" r="2.5" fill="#c98d5a"/><circle cx="104" cy="64" r="2.5" fill="#c98d5a"/>
+        </svg>
+
+        <!-- 불러오는 중 -->
+        <div id="st-loading"><p class="fa-loading">친구 정보를 확인하고 있어요…</p></div>
+
+        <!-- 오류 (없는 코드, 내 코드, 이미 친구 등) -->
+        <div id="st-error" hidden>
+          <div class="fa-icon" id="err-icon">⚠️</div>
+          <p class="fa-title" id="err-title">친구를 찾지 못했어요</p>
+          <p class="fa-desc" id="err-desc"></p>
+          <div class="fa-btns"><a class="fa-btn line" href="/" th:href="@{/}">홈으로</a></div>
+        </div>
+
+        <!-- 로그인 필요 -->
+        <div id="st-login" hidden>
+          <p class="fa-title"><span class="fa-name" id="login-name"></span>님의<br>친구 QR이에요</p>
+          <p class="fa-desc">친구로 추가하려면 먼저 로그인해 주세요.<br>로그인하면 바로 이어서 추가할 수 있어요.</p>
+          <div class="fa-btns">
+            <button type="button" class="fa-btn main" data-auth="login">로그인</button>
+            <button type="button" class="fa-btn line" data-auth="join">회원가입</button>
+          </div>
+        </div>
+
+        <!-- 추가 확인 -->
+        <div id="st-confirm" hidden>
+          <p class="fa-title"><span class="fa-name" id="cf-name"></span>님을<br>친구로 추가할까요?</p>
+          <p class="fa-desc">
+            서로 친구로 등록되고, 재난이 났을 때<br>서로의 안전 상태를 확인할 수 있어요.<br>
+            <span class="fa-code" id="cf-code"></span>
+          </p>
+          <div class="fa-btns">
+            <button type="button" class="fa-btn main" id="btn-add">추가하기</button>
+            <a class="fa-btn line" href="/" th:href="@{/}">취소</a>
+          </div>
+        </div>
+
+        <!-- 추가 완료 -->
+        <div id="st-done" hidden>
+          <div class="fa-icon">🎉</div>
+          <p class="fa-title"><span class="fa-name" id="done-name"></span>님과<br>친구가 됐어요!</p>
+          <p class="fa-desc">이제 서로의 안전 상태를 확인할 수 있어요.</p>
+          <div class="fa-btns"><a class="fa-btn main" href="/" th:href="@{/}">홈으로</a></div>
+        </div>
+
+      </div>
+    </div>
+  </div></section>
+<div class="toast" id="toast" role="status"></div>
+<footer th:replace="~{common/footer :: footer('friend')}"></footer>
+</main>
+<th:block th:replace="~{common/auth :: auth}"></th:block>
+<script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
+<script src="/js/common.js" th:src="@{/js/common.js}"></script>
+<script>
+(() => {
+  const code = new URLSearchParams(location.search).get('code') || '';
+  const ids = ['st-loading', 'st-error', 'st-login', 'st-confirm', 'st-done'];
+  const show = id => ids.forEach(x => document.getElementById(x).hidden = (x !== id));
+  const setText = (id, t) => document.getElementById(id).textContent = t;
+
+  const showError = (icon, title, desc) => {
+    setText('err-icon', icon); setText('err-title', title); setText('err-desc', desc || '');
+    show('st-error');
+  };
+
+  // 상대 정보 불러와서 상황에 맞는 화면 보여 주기
+  async function loadPreview() {
+    if (!code) { showError('⚠️', '친구코드가 없어요', '친구의 QR을 다시 찍어 주세요.'); return; }
+    show('st-loading');
+    try {
+      const res = await fetch('/friend/api/preview?code=' + encodeURIComponent(code), { cache: 'no-store' });
+      const d = await res.json();
+      if (!d.ok)           { showError('⚠️', '친구를 찾지 못했어요', d.message); return; }
+      if (!d.loggedIn)     { setText('login-name', d.nickname); show('st-login'); return; }
+      if (d.self)          { showError('🙂', '내 친구코드예요', '친구의 QR을 찍어 주세요.'); return; }
+      if (d.alreadyFriend) { showError('🤝', '이미 친구예요', d.nickname + '님과는 이미 친구로 등록돼 있어요.'); return; }
+      setText('cf-name', d.nickname);
+      setText('cf-code', d.friendCode);
+      show('st-confirm');
+    } catch (e) {
+      showError('📡', '서버에 연결하지 못했어요', '잠시 후 다시 시도해 주세요.');
+    }
+  }
+
+  // 추가하기 버튼
+  document.getElementById('btn-add').onclick = async e => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const fd = new FormData();
+      fd.append('code', code);
+      const res = await fetch('/friend/api/add', { method: 'POST', body: fd });
+      const d = await res.json();
+      if (d.ok) { setText('done-name', d.nickname); show('st-done'); }
+      else if (d.needLogin) { loadPreview(); }
+      else { showError('⚠️', '친구 추가를 못 했어요', d.message); }
+    } catch (err) {
+      showError('📡', '서버에 연결하지 못했어요', '잠시 후 다시 시도해 주세요.');
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  // 로그인/로그아웃하면 화면 다시 맞추기 (common.js가 보내는 신호)
+  document.addEventListener('auth', loadPreview);
+  loadPreview();
+})();
+</script>
+<script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
+</body>
+</html>
