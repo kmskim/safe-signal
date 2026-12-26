@@ -31,6 +31,27 @@
 	
 	</insert>
 	
+	<!-- 내 친구 몰록 : 도움 요청(HELP) -> 확인 중(CHECKING) -> 나머지 순서, 같은 상태면 이름순-->
+	<select id="findFriends" resultType="map">
+		SELECT m.member_num       AS "memberNum",
+			   m.nickname 		  AS "nickname",
+			   m.friend_code      AS "friendCode",
+			   m.safety_status    AS "safetyStatus",
+			   m.safety_updated_at AS "safetyUpdatedAt",
+			   m.location_share_yn AS "locationShareYn",
+			   f.created_at 	   AS "friendSince"
+		FROM friend f
+		JOIN member m ON m.member_num = f.friend_id
+		WHERE f.member_id = #{memberNum}
+		ORDER BY CASE m.safety_status
+						WHEN 'HELP'     THEN 0
+						WHEN 'CHECKING' THEN 1
+						ELSE 2
+					END,
+					m.nickname
 	
 	
+	</select>
+	
+		
 </mapper>

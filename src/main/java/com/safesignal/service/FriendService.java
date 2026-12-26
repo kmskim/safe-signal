@@ -1,5 +1,11 @@
 package com.safesignal.service;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -8,6 +14,10 @@ import com.safesignal.mapper.FriendMapper;
 
 @Service
 public class FriendService {
+	
+	private static final DateTimeFormatter DATE     = DateTimeFormatter.ofPattern("yyyy.MM.dd");
+	private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("MM.dd HH:mm");
+	
 	
 	private final FriendMapper friendMapper;
 	
@@ -46,6 +56,35 @@ public class FriendService {
 		friendMapper.insertFriend(target.getMemberNum(), myNum); // 친구 -> 나
 			return null;
 	}
+	
+	/**
+	 * 내 친구 목록
+	 * 날짜는 화면에 바로 쓸 수 있게 글자로 바꿔서 돌려줌
+	 *  friendSince  -> 2026.12.26
+	 *  safetyUpdatedAt -> 12.26 13:19
+	 *  안전 상태가 비어 있으면 "UNKNOWN(아직 확인 안한 상태)
+	 */
+	public List<Map<String, Object>> getFriends(Long myNum){
+		List<Map<String, Object>> list = friendMapper.findFriends(myNum);
+		for(Map<String, Object> f : list) {
+			f.put("friendSince", fmt(f.get("friendSince"), DATE));
+			f.put("safetyUpdatedAt", fmt(f.get("safetyUpdatedAt"), DATE_TIME));
+			if(f.get("safetyStatus") == null) {
+				f.put("safetyStatus", "UNKNOWN");
+			}
+		}
+		return list;
+	}
+	
+	/** DB 날짜 값을 글자로(같이 없으면 null) */
+	private String fmt(Object value, DateTimeFormatter pattern) {
+		if(value == null) return null;
+		if(value instanceof Timestamp t) return t.toLocalDateTime().format(pattern);
+		if(value instanceof LocalDateTime d) return d.format(pattern);
+		return value.toString();
+		
+	}
+	
 	
 	/** 코드 정리 : 띄어쓰기*하이픈 제거, 대문자, 8자리가 아니면 null */
 	private String normalize(String code) {

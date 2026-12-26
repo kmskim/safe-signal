@@ -1,5 +1,8 @@
 package com.safesignal.mapper;
 
+import java.util.List;
+import java.util.Map;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -17,4 +20,7 @@ public interface FriendMapper {
 	
 	// 친구 한 방향 저장(이미 있으면 아무 일도 안 함)
 	int insertFriend(@Param("memberNum") Long memberNum, @Param("friendNum") Long friendNum);
+	
+	// 내 친구 목록(이름, 친구코드, 안전 상태, 위치 공유 여부, 친구 된 날짜)
+	List<Map<String,Object>> findFriends(@Param("memberNum") Long memberNum);
 }
