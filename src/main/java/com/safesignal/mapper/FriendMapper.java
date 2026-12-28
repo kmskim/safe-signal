@@ -23,4 +23,10 @@ public interface FriendMapper {
 	
 	// 내 친구 목록(이름, 친구코드, 안전 상태, 위치 공유 여부, 친구 된 날짜)
 	List<Map<String,Object>> findFriends(@Param("memberNum") Long memberNum);
+	
+	// 내 안전 상태 저장(SAFE: 안전해요, HELP: 도와주세요)
+	int updateSafety(@Param("memberNum") Long memberNum, @Param("status") String status);
+	
+	// 내 안전 상태 읽기(상태, 바꾼 시각)
+	Map<String, Object> findMySafety(@Param("memberNum") Long memberNum);
 }

@@ -79,7 +79,7 @@ public class FriendController {
         return Map.of("ok", true, "nickname", target.getNickname());
     }
 
-    // 내 친구 목록 (+ 친구 화면 QR에 쓸 내 친구코드)
+    // 내 친구 목록 (+ 내 친구코드, 내 안전 상태)
     @GetMapping("/api/list")
     @ResponseBody
     public Map<String, Object> list(HttpSession session) {
@@ -89,12 +89,38 @@ public class FriendController {
         }
 
         List<Map<String, Object>> friends = friendService.getFriends(login.getMemberNum());
+        Map<String, Object> mine = friendService.getMySafety(login.getMemberNum());
 
         Map<String, Object> result = new HashMap<>();
         result.put("ok", true);
-        result.put("myCode", login.getFriendCode());   // 내 친구코드
+        result.put("myCode", login.getFriendCode());                     // 내 친구코드
+        result.put("mySafety", mine.get("safetyStatus"));                // 내 안전 상태
+        result.put("mySafetyUpdatedAt", mine.get("safetyUpdatedAt"));    // 내가 바꾼 시각
         result.put("count", friends.size());
         result.put("friends", friends);
+        return result;
+    }
+
+    // 내 안전 상태 바꾸기 (status: SAFE 또는 HELP)
+    @PostMapping("/api/safety")
+    @ResponseBody
+    public Map<String, Object> safety(@RequestParam(name = "status", required = false) String status,
+                                      HttpSession session) {
+        MemberDTO login = (MemberDTO) session.getAttribute(MemberController.LOGIN_MEMBER);
+        if (login == null) {
+            return Map.of("ok", false, "needLogin", true, "message", "로그인이 필요해요.");
+        }
+
+        String error = friendService.setSafety(login.getMemberNum(), status);
+        if (error != null) {
+            return Map.of("ok", false, "message", error);
+        }
+
+        Map<String, Object> mine = friendService.getMySafety(login.getMemberNum());
+        Map<String, Object> result = new HashMap<>();
+        result.put("ok", true);
+        result.put("mySafety", mine.get("safetyStatus"));
+        result.put("mySafetyUpdatedAt", mine.get("safetyUpdatedAt"));
         return result;
     }
 }

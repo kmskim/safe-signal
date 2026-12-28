@@ -62,6 +62,26 @@ function drawF(){
       : `<span class="fl-ai">${ic('check')}</span><div class="fl-at"><small>모두 안전</small><b>모든 친구가 안전해요</b><span>마지막 확인 ${now()}</span></div>`;
 }
 
+// ===== 내 안전 상태 표시 =====
+// status: SAFE / HELP / UNKNOWN,  time: '12.27 21:30' 같은 글자
+// 이름표는 ms- 로 시작 (다른 css의 safe, help, on과 겹치지 않게)
+function drawMySafety(status, time){
+  const box = $('#ms-now');
+  box.classList.remove('ms-is-safe', 'ms-is-help');
+  if (status === 'SAFE') {
+    box.classList.add('ms-is-safe');
+    $('#ms-text').textContent = '안전하다고 알렸어요';
+  } else if (status === 'HELP') {
+    box.classList.add('ms-is-help');
+    $('#ms-text').textContent = '도움을 요청했어요';
+  } else {
+    $('#ms-text').textContent = '아직 알리지 않았어요';
+  }
+  $('#ms-time').textContent = time ? time + ' 에 바꿨어요' : '버튼을 눌러 친구들에게 알려 주세요';
+  // 누른 버튼 진하게
+  document.querySelectorAll('[data-safety]').forEach(b => b.classList.toggle('ms-on', b.dataset.safety === status));
+}
+
 // ===== 내 QR·코드 =====
 function drawMyCode(){
   $('#my-code').textContent = myCode || '--------';
@@ -80,6 +100,7 @@ function drawMyCode(){
 // ===== 서버에서 친구 목록 불러오기 =====
 async function loadFriends(){
   const seq = ++loadSeq;
+  let mySafety = 'UNKNOWN', mySafetyTime = '';
   try {
     const res = await fetch('/friend/api/list', { cache: 'no-store' });
     const data = await res.json();
@@ -88,6 +109,8 @@ async function loadFriends(){
     if (data.ok) {
       demo = false;
       myCode = data.myCode || '';
+      mySafety = data.mySafety || 'UNKNOWN';
+      mySafetyTime = data.mySafetyUpdatedAt || '';
       F = (data.friends || []).map(f => ({
         a: (f.nickname || '?')[0],
         n: f.nickname,
@@ -112,11 +135,50 @@ async function loadFriends(){
     return;
   }
   $('#demo-chip').hidden = !demo;
+  drawMySafety(mySafety, mySafetyTime);
   drawMyCode();
   drawF();
 }
 
-// ===== 클릭 =====
+// ===== 내 안전 상태 버튼 =====
+let savingSafety = false;
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-safety]');
+  if (!b || savingSafety) return;
+  const status = b.dataset.safety;   // SAFE 또는 HELP
+
+  // 체험 계정: 화면에서만 바뀜
+  if (demo) {
+    drawMySafety(status, now());
+    toast(status === 'HELP' ? '도움 요청을 보냈어요 (시연)' : '안전하다고 알렸어요 (시연)');
+    return;
+  }
+
+  // 도움 요청은 실수로 누르지 않게 한 번 더 확인
+  if (status === 'HELP' && !confirm('친구들에게 "도와주세요"를 알릴까요?')) return;
+
+  savingSafety = true;
+  document.querySelectorAll('[data-safety]').forEach(x => x.disabled = true);
+  try {
+    const fd = new FormData();
+    fd.append('status', status);
+    const res = await fetch('/friend/api/safety', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.ok) {
+      drawMySafety(data.mySafety, data.mySafetyUpdatedAt);
+      toast(data.mySafety === 'HELP' ? '친구들에게 도움 요청을 알렸어요' : '친구들에게 안전하다고 알렸어요');
+    } else {
+      toast(data.message || '저장하지 못했어요. 잠시 후 다시 시도해 주세요');
+    }
+  } catch (err) {
+    toast('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요');
+  } finally {
+    savingSafety = false;
+    document.querySelectorAll('[data-safety]').forEach(x => x.disabled = false);
+  }
+});
+
+// ===== 클릭 (탭, 친구 버튼) =====
 document.addEventListener('click', e => {
   const tb = e.target.closest('#fl-tabs [data-tab]');
   if (tb) { tabF = tb.dataset.tab; drawF(); return; }
