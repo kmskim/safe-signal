@@ -1,9 +1,12 @@
 const API = document.documentElement.dataset.apiUrl || '/api';
 const KEY = document.body.dataset.maptilerKey;
 
+// HTTP 오류에 상태 코드(status)를 담아서 던짐 → 호출한 곳에서 401(미로그인)을 구분
+const httpError = status => Object.assign(new Error(`HTTP ${status}`), { status });
+
 async function get(url, signal) {
   const res = await fetch(url, { signal, credentials: 'same-origin' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) throw httpError(res.status);
   return res.json();
 }
 async function send(method, url) {
@@ -12,8 +15,9 @@ async function send(method, url) {
   const header = document.querySelector('meta[name="_csrf_header"]')?.content;
   if (token && header) headers[header] = token;
   const res = await fetch(url, { method, headers, credentials: 'same-origin' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) throw httpError(res.status);
 }
+
 const qs = o => new URLSearchParams(o).toString();
 
 // 대피소 (MyBatis → PostgreSQL)

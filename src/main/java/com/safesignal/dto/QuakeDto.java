@@ -47,5 +47,5 @@ public class QuakeDto {
         private String addr;
         private int scale;
     }
-    
+
 }
