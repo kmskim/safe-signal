@@ -3,8 +3,10 @@ package com.safesignal.service;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +20,8 @@ public class FriendService {
 	private static final DateTimeFormatter DATE     = DateTimeFormatter.ofPattern("yyyy.MM.dd");
 	private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("MM.dd HH:mm");
 	
+	/** 저장할 수 있는 안전 상태 : SAFE(안전해요), HELP(도와주세요) */
+	private static final Set<String> SAFETY = Set.of("SAFE", "HELP");
 	
 	private final FriendMapper friendMapper;
 	
@@ -75,6 +79,33 @@ public class FriendService {
 		}
 		return list;
 	}
+	
+	/**
+	 * 내 안전 상태 바꾸기 : 성공하면 null, 실패하면 이유 문장
+	 * SAFE, HELP 말고 다른 값은 저장하지 않음
+	 */
+	public String setSafety(Long myNum, String status) {
+		String s = status == null ? "" : status.trim().toUpperCase();
+		if(!SAFETY.contains(s)) return "안전 상태를 다시 선택해 주세요.";
+		friendMapper.updateSafety(myNum, s);
+		return null;
+		
+	}
+	
+	/**
+	 * 내 안전 상태 읽기
+	 *   safetyStatus    -> SAFE / HELP / UNKNOWN(아직 안 누름)
+	 *   safetyUpdatedAt -> 12.26 13.19(없으면 null)
+	 */
+	public Map<String, Object> getMySafety(Long myNum) {
+		Map<String, Object> row = friendMapper.findMySafety(myNum);
+		Map<String, Object> result = new HashMap<>();
+		Object status = row == null ? null : row.get("safetyStatus");
+		result.put("safetyStatus", status == null ? "UNKNOWN" : status);
+		result.put("safetyUpdateAt", row == null ? null : fmt(row.get("safetyUpdatedAt"), DATE_TIME));
+		return result;
+		}
+	
 	
 	/** DB 날짜 값을 글자로(같이 없으면 null) */
 	private String fmt(Object value, DateTimeFormatter pattern) {

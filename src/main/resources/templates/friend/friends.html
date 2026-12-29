@@ -26,6 +26,46 @@
     /* 친구 코드 입력칸: 대문자로 보이게 */
     #code-in{text-transform:uppercase}
     #code-in::placeholder{text-transform:none}
+
+    /* ===== 내 안전 상태 (이름표는 모두 ms- 로 시작: 다른 css와 겹치지 않게) ===== */
+    .ms-panel{position:relative; overflow:hidden}
+    .ms-panel::before{content:""; position:absolute; right:-30px; top:-30px; width:120px; height:120px; border-radius:50%;
+      background:radial-gradient(circle, rgba(201,141,90,.18), transparent 70%); pointer-events:none}
+
+    /* 지금 내 상태 칸 */
+    .ms-panel .ms-now{
+      position:static !important; transform:none !important; inset:auto !important; float:none; width:auto !important;
+      display:flex; align-items:center; gap:10px; margin:4px 0 14px !important; padding:12px 14px; border-radius:14px;
+      background:#f4f5f7; border:1px solid #e3e6ea; box-shadow:none; transition:background .2s, border-color .2s
+    }
+    .ms-panel .ms-dot{flex:none; width:12px; height:12px; border-radius:50%; background:#9aa3af; box-shadow:0 0 0 4px rgba(154,163,175,.2)}
+    .ms-panel .ms-now b{display:block; font-size:15px; font-weight:800; color:#1f2a37}
+    .ms-panel .ms-now small{display:block; margin-top:2px; font-size:12px; color:#7a8594}
+    .ms-panel .ms-now.ms-is-safe{background:#ecf8f2; border-color:#bfe6d3}
+    .ms-panel .ms-now.ms-is-safe .ms-dot{background:#1d8a5a; box-shadow:0 0 0 4px rgba(29,138,90,.2)}
+    .ms-panel .ms-now.ms-is-help{background:#fdecef; border-color:#f3c2cb}
+    .ms-panel .ms-now.ms-is-help .ms-dot{background:#c62f45; box-shadow:0 0 0 4px rgba(198,47,69,.22); animation:msPulse 1.4s infinite}
+    @keyframes msPulse{50%{box-shadow:0 0 0 8px rgba(198,47,69,.08)}}
+
+    /* 버튼 두 개: 항상 반반 */
+    .ms-panel .ms-btns{display:grid !important; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; align-items:stretch; position:static}
+    .ms-panel .ms-btns .ms-btn{
+      position:static !important; transform:none; inset:auto !important; float:none; order:0 !important;
+      width:100% !important; min-width:0; height:auto; margin:0 !important; box-sizing:border-box;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+      padding:14px 8px; border-radius:16px; border:2px solid transparent; cursor:pointer;
+      font-family:inherit; font-size:15px; font-weight:800; line-height:1.2; box-shadow:none;
+      transition:transform .1s, box-shadow .2s, background .2s
+    }
+    .ms-panel .ms-btns .ms-btn svg{width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+    .ms-panel .ms-btns .ms-btn small{font-size:11px; font-weight:600; opacity:.8}
+    .ms-panel .ms-btns .ms-btn:active{transform:scale(.97)}
+    .ms-panel .ms-btns .ms-btn:disabled{opacity:.6; cursor:default}
+    .ms-panel .ms-btns .ms-safe{background:#ecf8f2; color:#1d8a5a}
+    .ms-panel .ms-btns .ms-help{background:#fdecef; color:#c62f45}
+    .ms-panel .ms-btns .ms-safe.ms-on{background:#1d8a5a; color:#fff; box-shadow:0 6px 16px rgba(29,138,90,.3)}
+    .ms-panel .ms-btns .ms-help.ms-on{background:#c62f45; color:#fff; box-shadow:0 6px 16px rgba(198,47,69,.3)}
+    .ms-panel .ms-note{margin:12px 0 0; font-size:12px; color:#7a8594; line-height:1.5}
   </style>
 </head>
 <body class="sub">
@@ -39,6 +79,21 @@
     <div class="emg-strip" data-emg hidden><svg class="i"><use href="#alert"/></svg><b>긴급 모드 시연 · 지진 알림 예시</b><span>실제 재난 정보가 아닙니다.</span><a href="/shelter" th:href="@{/shelter}">대피소 보기 →</a></div>
     <div class="fr-layout">
       <div class="fr-side">
+
+        <!-- 내 안전 상태 -->
+        <div class="panel ms-panel">
+          <div class="p-title"><div><small>MY STATUS</small><b>내 안전 상태</b></div></div>
+          <div class="ms-now" id="ms-now">
+            <span class="ms-dot"></span>
+            <div><b id="ms-text">아직 알리지 않았어요</b><small id="ms-time">버튼을 눌러 친구들에게 알려 주세요</small></div>
+          </div>
+          <div class="ms-btns">
+            <button type="button" class="ms-btn ms-safe" data-safety="SAFE"><svg><use href="#check"/></svg>안전해요<small>괜찮아요</small></button>
+            <button type="button" class="ms-btn ms-help" data-safety="HELP"><svg><use href="#alert"/></svg>도와주세요<small>도움이 필요해요</small></button>
+          </div>
+          <p class="ms-note">누르면 친구들의 친구 목록에 바로 보여요. 상황이 바뀌면 언제든 다시 누를 수 있어요.</p>
+        </div>
+
         <div class="panel">
           <div class="p-title"><div><small>ADD FRIEND</small><b>QR로 친구 추가</b></div></div>
           <div class="qr-box"><div class="qr" id="myqr" aria-label="내 친구 QR 코드"></div>
@@ -67,7 +122,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
 <script src="/js/common.js" th:src="@{/js/common.js}"></script>
-<script src="/js/friend/friends.js" th:src="@{/js/friend/friends.js}"></script>
+<script src="/js/friend/friends.js" th:src="@{/js/friend/friends.js(v=4)}"></script>
 <script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
 </body>
 </html>

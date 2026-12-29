@@ -49,8 +49,24 @@
 						ELSE 2
 					END,
 					m.nickname
+	</select>
 	
 	
+	<!-- 내 안전 상태 저장 + 바꾼 시각 기록-->
+	<update id = "updateSafety">
+		UPDATE member
+		SET safety_status     = #{status},
+			safety_updated_at = CURRENT_TIMESTAMP,
+			updated_at        = CURRENT_TIMESTAMP
+		WHERE member_num = #{memberNum}
+	</update>
+	
+	<!-- 내 안전 상태 읽기-->
+	<select id = "findMySafety" resultType = "map">
+		SELECT safety_status    AS "safetyStatus",
+			   safety_updated_at AS "safetyUpdatedAt"
+		FROM member
+		WHERE member_num = #{memberNum}
 	</select>
 	
 		
