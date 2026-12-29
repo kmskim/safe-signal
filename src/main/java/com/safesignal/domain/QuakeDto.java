@@ -1,4 +1,4 @@
-package com.safesignal.dto;
+package com.safesignal.domain;
 
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
