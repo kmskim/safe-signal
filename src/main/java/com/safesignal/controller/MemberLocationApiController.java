@@ -1,5 +1,6 @@
 package com.safesignal.controller;
 
+import com.safesignal.CurrentMember;
 import com.safesignal.domain.MemberLocationDto;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import com.safesignal.mapper.MemberLocationMapper;
 public class MemberLocationApiController {
 
     private final MemberLocationMapper mapper;        // ← 'mapper'는 여기서 나옴 (member_location 테이블 접근)
+    private final CurrentMember currentMember;                         // 추가 (import com.safesignal.config.CurrentMember)
 
     // 로그인한 회원의 id를 세션에서 꺼냄. 로그인 안 했으면 401
     // ⚠ "memberId"는 /member/login 에서 세션에 저장하는 키 이름과 같아야 함
