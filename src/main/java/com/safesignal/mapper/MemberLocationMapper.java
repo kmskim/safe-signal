@@ -13,7 +13,7 @@ public interface MemberLocationMapper {
 
     // 기존 행이 있으면 갱신 (영향받은 행 수 반환)
     int updateLocation(@Param("memberId") long memberId, @Param("lat") double lat, @Param("lng") double lng);
-
+    /** 안녕하세요
     /**
      * 행이 없을 때 새로 추가 (회원가입 때 사용)
      * - lat, lng가 둘 다 있으면: 회원 번호 + 위도 + 경도 저장
