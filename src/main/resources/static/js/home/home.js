@@ -176,6 +176,13 @@ const haversine=(a,b)=>{const R=6371000,rad=d=>d*Math.PI/180,dLat=rad(b.lat-a.la
 const fmtKm=m=>(m/1000).toFixed(1);                             // 미터 → "0.9" 같은 km 문자열
 // 도보 추정 시간(분): 실제 길은 직선보다 길어서 1.3배 보정, 분당 80m로 계산 (근사값)
 const estWalkMin=m=>Math.max(1,Math.ceil(m*1.3/80));
+// 목록(el)을 행 n개 높이로 제한하고 나머지는 스크롤 (행 높이를 직접 재서 정확히 맞춤)
+const limitRows=(el,sel,n)=>{const rows=el.querySelectorAll(sel);
+  if(rows.length<=n){el.style.maxHeight='';return}
+  const r=rows[n-1];el.style.maxHeight=(r.offsetTop+r.offsetHeight+(parseFloat(getComputedStyle(el).paddingBottom)||0))+'px'};
+// 선택한 행이 스크롤 영역 밖이면 보이는 위치로 스크롤
+const keepInView=(el,row)=>{if(!row)return;const top=row.offsetTop,bottom=top+row.offsetHeight;
+  if(top<el.scrollTop)el.scrollTop=top;else if(bottom>el.scrollTop+el.clientHeight)el.scrollTop=bottom-el.clientHeight};
 // 서버 변경 요청(PUT 등)에 필요한 CSRF 헤더 (Spring Security CSRF를 켠 경우에만 meta 값이 있음)
 const csrfHeaders=()=>{const t=document.querySelector('meta[name="_csrf"]')?.content,h=document.querySelector('meta[name="_csrf_header"]')?.content;return t&&h?{[h]:t}:{}};
 // JSON GET 요청. 실패하면 HTTP 상태 코드를 담은 오류를 던짐 (401 = 서버 로그인이 아님)
@@ -262,16 +269,22 @@ function renderMap(list,fit){
 }
 
 // ---- 목록과 경로 카드 그리기 ----
-function renderList(list){
+// 찜한 대피소 전체를 목록으로 그림. 한 번에 SHOW개만 보이고 나머지는 스크롤. toSel=true면 선택 항목이 보이게 스크롤
+function renderList(list,toSel){
   const ul=$('#mm-list'),sub=$('#mm-sub');
   if(!list.length){                                             // 찜한 대피소가 없을 때: + 버튼 카드 → 지도·대피소 페이지
     if(sub)sub.textContent='';
+    ul.style.maxHeight='';
     ul.innerHTML=`<li class="mm-empty-li"><a class="mm-empty" href="${esc(SHELTER_URL)}"><span class="mm-plus">+</span><span><b>찜한 대피소가 없어요</b><small>+ 버튼을 눌러 대피소를 찜하세요</small></span></a></li>`;
     return;
   }
-  if(sub)sub.textContent=list.length>SHOW?`찜 ${list.length}곳 중 가까운 ${SHOW}곳`:'가까운 순';
-  // 가까운 순 상위 SHOW개: 번호, 이름/유형, 거리/도보 시간(20km 넘으면 시간 생략)
-  ul.innerHTML=list.slice(0,SHOW).map((s,i)=>`<li><button data-id="${s.id}" aria-current="${s.id===st.selId}"><span class="rk">${i+1}</span><span class="nm"><b>${esc(s.name)}</b><small>${TYPE_LABEL[s.type]||'기타'}</small></span><span class="ds"><b>${fmtKm(s.distanceM)}km</b><small>${s.distanceM<=NEAR_M?'도보 약 '+estWalkMin(s.distanceM)+'분':'먼 거리'}</small></span></button></li>`).join('');
+  if(sub)sub.textContent=`찜 ${list.length}곳 · 가까운 순`;
+  const keep=ul.scrollTop;                                      // 다시 그리기 전 스크롤 위치 저장 (innerHTML을 바꾸면 맨 위로 돌아가므로)
+  // 번호, 이름/유형, 거리/도보 시간(20km 넘으면 시간 생략). 전체를 그리고 보이는 높이만 제한
+  ul.innerHTML=list.map((s,i)=>`<li><button data-id="${s.id}" aria-current="${s.id===st.selId}"><span class="rk">${i+1}</span><span class="nm"><b>${esc(s.name)}</b><small>${TYPE_LABEL[s.type]||'기타'}</small></span><span class="ds"><b>${fmtKm(s.distanceM)}km</b><small>${s.distanceM<=NEAR_M?'도보 약 '+estWalkMin(s.distanceM)+'분':'먼 거리'}</small></span></button></li>`).join('');
+  limitRows(ul,'li',SHOW);                                      // 행 4개 높이로 제한
+  ul.scrollTop=keep;                                            // 스크롤 위치 복원
+  if(toSel){const b=ul.querySelector('button[aria-current="true"]');keepInView(ul,b&&b.closest('li'))}   // 핀 클릭 등으로 선택이 바뀌면 그 항목이 보이게
 }
 
 function renderCard(){
@@ -287,12 +300,13 @@ function renderCard(){
   rc.innerHTML=`<svg class="i"><use href="#walk"/></svg><div><b>${esc(s.name)}</b><small>${eta}${st.meKnown?'':' · 기본 위치 기준'}</small></div><a href="${url}" target="_blank" rel="noopener" class="go-mini">길찾기 →</a>`;
 }
 
-// 지도 + 목록 + 카드를 한 번에 갱신
-function render(fit){const list=ranked();renderMap(list,fit);renderList(list);renderCard()}
+// 지도 + 목록 + 카드를 한 번에 갱신 (toSel: 선택한 항목으로 목록 스크롤)
+function render(fit,toSel){const list=ranked();renderMap(list,fit);renderList(list,toSel);renderCard()}
+
+// 대피소를 선택(목록/핀 클릭): 화면 갱신 후 정확한 경로를 요청
+function select(id){st.selId=id;st.route=null;render(false,true);loadRoute()}
 
 // ---- 선택과 경로 ----
-// 대피소를 선택(목록/핀 클릭): 화면 갱신 후 정확한 경로를 요청
-function select(id){st.selId=id;st.route=null;render(false);loadRoute()}
 // 선택한 1곳만 경로 API(도보)를 호출 (무료 호출 한도를 아끼기 위해 목록 전체는 호출하지 않음)
 async function loadRoute(){
   const s=selected();if(!s||s.distanceM>NEAR_M)return;           // 선택이 없거나 너무 멀면 호출 안 함
@@ -482,3 +496,6 @@ document.getElementById('f-join').onsubmit = async e => {
   }catch(e){}
 })();
 }
+
+// 창 크기가 바뀌면 행 높이도 달라질 수 있어 다시 계산
+window.addEventListener('resize',()=>limitRows($('#mm-list'),'li',SHOW));

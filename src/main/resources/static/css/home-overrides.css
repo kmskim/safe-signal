@@ -33,3 +33,10 @@
   background:#298b73;color:#fff;font-size:26px;font-weight:700;line-height:1}
 .mm-empty b{display:block}
 .mm-empty small{color:#6b7280}
+
+/* 홈 · 찜한 대피소 목록: 4개까지 보이고 나머지는 스크롤 (실제 높이는 home.js가 행 높이를 재서 지정) */
+.mm-list{position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 4px 2px 2px}
+.mm-list::-webkit-scrollbar{width:8px}
+.mm-list::-webkit-scrollbar-thumb{background:#c9d1d9;border-radius:8px}
+.mm-list::-webkit-scrollbar-thumb:hover{background:#aab4bf}
+.mm-list::-webkit-scrollbar-track{background:transparent}

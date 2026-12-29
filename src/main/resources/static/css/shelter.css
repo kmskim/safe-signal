@@ -54,3 +54,10 @@
 /* 기존 퍼센트 좌표(--x/--y) 핀 스타일을 Leaflet 마커 안에서 무력화 */
 .leaflet-marker-icon .map-pin{position:static;transform:none;margin:0}
 .me-icon .current-marker{position:relative;left:auto;top:auto;transform:none}
+
+/* 대피소 목록: 5개까지 보이고 나머지는 스크롤 (실제 높이는 list-view.js가 행 높이를 재서 지정) */
+.slist{position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:4px}
+.slist::-webkit-scrollbar{width:8px}
+.slist::-webkit-scrollbar-thumb{background:#c9d1d9;border-radius:8px}
+.slist::-webkit-scrollbar-thumb:hover{background:#aab4bf}
+.slist::-webkit-scrollbar-track{background:transparent}
