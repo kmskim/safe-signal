@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.safesignal.domain.MemberDTO;
 import com.safesignal.domain.RegionDTO;
+import com.safesignal.mapper.MemberLocationMapper;
 import com.safesignal.mapper.MemberMapper;
 import com.safesignal.mapper.RegionMapper;
 
@@ -17,18 +18,33 @@ public class MemberService {
 
     private final MemberMapper memberMapper;
     private final RegionMapper regionMapper;
+    private final MemberLocationMapper memberLocationMapper;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
     private final SecureRandom random = new SecureRandom();
     private static final String CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final Set<String> LANGS = Set.of("ko", "en", "ja", "zh");
 
-    public MemberService(MemberMapper memberMapper, RegionMapper regionMapper) {
+    public MemberService(MemberMapper memberMapper, RegionMapper regionMapper,
+                         MemberLocationMapper memberLocationMapper) {
         this.memberMapper = memberMapper;
         this.regionMapper = regionMapper;
+        this.memberLocationMapper = memberLocationMapper;
     }
 
-    /** 회원가입: 성공하면 null, 실패하면 이유 문장 */
+    /** 회원가입 (위치 없이): 기본 위치(시부야역)로 저장 */
     public String join(MemberDTO m) {
+        return join(m, null, null);
+    }
+
+    /**
+     * 회원가입: 성공하면 null, 실패하면 이유 문장
+     * - member 저장 후, 같은 회원 번호로 member_location도 한 줄 저장
+     * - 재난 알림을 켜고 위치를 허용했으면 실제 위도·경도,
+     *   아니면 회원 번호만 → 위도·경도는 DB 기본값(시부야역)
+     * - 둘 중 하나라도 실패하면 둘 다 취소 (@Transactional)
+     */
+    @Transactional
+    public String join(MemberDTO m, Double latitude, Double longitude) {
         // 1) 아이디: 영문 소문자로 시작, 영문 소문자·숫자 4~20자
         if (isBlank(m.getMemberId()) || !m.getMemberId().trim().matches("^[a-z][a-z0-9]{3,19}$")) {
             return "아이디는 영문 소문자로 시작하는 4~20자(영문·숫자)로 입력해 주세요.";
@@ -66,8 +82,14 @@ public class MemberService {
         if (isBlank(m.getLang()) || !LANGS.contains(m.getLang())) m.setLang("ko");
         m.setAlertYn("Y".equals(m.getAlertYn()) ? "Y" : "N");
 
-        // 8) 저장
-        memberMapper.insertMember(m);
+        // 8) 위치: 재난 알림을 켰고, 값이 올바른 범위일 때만 사용 (아니면 기본 위치)
+        boolean useLocation = "Y".equals(m.getAlertYn()) && isValidLocation(latitude, longitude);
+        Double lat = useLocation ? latitude : null;
+        Double lng = useLocation ? longitude : null;
+
+        // 9) 저장: member → (새 회원 번호) → member_location
+        memberMapper.insertMember(m);                                   // 저장 후 m.getMemberNum()에 새 번호가 들어옴
+        memberLocationMapper.insertLocation(m.getMemberNum(), lat, lng);
         return null;
     }
 
@@ -182,6 +204,13 @@ public class MemberService {
         me.setAlertYn(yn);
         memberMapper.updateAlert(me);
         return null;
+    }
+
+    /** 위도·경도가 둘 다 있고 올바른 범위인지 (위도 -90~90, 경도 -180~180) */
+    private boolean isValidLocation(Double lat, Double lng) {
+        if (lat == null || lng == null) return false;
+        if (lat.isNaN() || lng.isNaN()) return false;
+        return lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
     }
 
     /** 지역 코드 확인: 비어 있으면 null로, 없는 코드면 오류 문장 */

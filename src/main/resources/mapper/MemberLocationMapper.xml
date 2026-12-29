@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+	
+
+<mapper namespace="com.safesignal.mapper.MemberLocationMapper">
+
+	<!--
+		회원가입 때 위치 한 줄 저장
+		- 위도*경도가 둘 다 있으면 : 회원 번호 + 위도 + 경도
+		- 하나라도 없으면 : 회원 번호만 -> 위도*경도는 DB기본값
+		- updated_at는 항상 DB 기본값(지금 시간)		
+	-->
+	<insert id = "insertLocation">
+		<choose>
+			<when test = "latitude != null and longitude != null">
+				INSERT INTO member_location (member_id, latitude, longitude)
+				VALUES (#{memberNum}, #{latitude}, #{longitude})
+			</when>
+		 	<otherwise>
+		 		INSERT INTO member_location (member_id)
+		 		VALUES (#{memberNum})
+		 	</otherwise>
+		</choose>
+	
+	</insert>
+
+
+
+
+
+
+
+
+
+
+</mapper>

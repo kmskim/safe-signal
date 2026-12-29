@@ -29,4 +29,7 @@ public interface FriendMapper {
 	
 	// 내 안전 상태 읽기(상태, 바꾼 시각)
 	Map<String, Object> findMySafety(@Param("memberNum") Long memberNum);
+	
+	// 친구 삭제(나->친구, 친구->나)
+	int deleteFriend(@Param("memberNum") Long memberNum, @Param("friendNum") Long friendNum);
 }
