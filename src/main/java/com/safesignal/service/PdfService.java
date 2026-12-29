@@ -20,6 +20,13 @@ import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import org.apache.pdfbox.pdmodel.interactive.action.PDActionURI;
+import org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotationLink;
+import org.apache.pdfbox.pdmodel.interactive.annotation.PDBorderStyleDictionary;
+
 @Service
 public class PdfService {
 
@@ -514,4 +521,389 @@ public class PdfService {
             return output.toByteArray();
         }
     }
+ // =========================
+ // 7. 공통 재난 행동요령 PDF
+ // =========================
+ public byte[] createGuidePdf(String language) throws IOException {
+
+     JsonMapper mapper = JsonMapper.builder().build();
+     JsonNode data;
+
+     try (InputStream input = new ClassPathResource(
+             "static/data/guide-data.json").getInputStream()) {
+         data = mapper.readTree(input).path(language);
+     }
+
+     JsonNode pdf = data.path("pdfGuide");
+     JsonNode guides = data.path("guides");
+     JsonNode phaseTitles = data.path("phaseTitles");
+     JsonNode disasters = pdf.path("disasters");
+     JsonNode commonItems = pdf.path("commonItems");
+
+     if (!pdf.isObject() || commonItems.size() != 6
+             || phaseTitles.size() != 3) {
+         throw new IOException("PDF 가이드 데이터가 올바르지 않습니다.");
+     }
+
+     String[] types = {"quake", "tsunami", "typhoon", "rain"};
+     String[] englishNames = {"EARTHQUAKE", "TSUNAMI", "TYPHOON", "HEAVY RAIN"};
+
+     String red = "#A72D37";
+     String navy = "#203B57";
+     String muted = "#52616F";
+     String pale = "#F3F5F7";
+     String rose = "#FAEEEE";
+     String border = "#D9E1E6";
+     String ink = "#243746";
+
+     try (PDDocument document = new PDDocument();
+          ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+
+         PDPage page = new PDPage(PDRectangle.A4);
+         document.addPage(page);
+
+         PDFont font = loadFont(document, language);
+         PDFont bold = new PDType1Font(
+             Standard14Fonts.FontName.HELVETICA_BOLD
+         );
+
+         float pageWidth = PDRectangle.A4.getWidth();
+         float margin = 35;
+         float width = pageWidth - margin * 2;
+
+         try (PDPageContentStream content =
+                 new PDPageContentStream(document, page)) {
+
+             // 1. 상단 브랜드 헤더
+             drawBox(content, 0, 0, pageWidth, 112, red);
+
+             drawText(content, bold, 20,
+                 margin, 30, "J-Safe.", "#FFFFFF");
+
+             drawGuideRightText(content, bold, 9,
+                 pageWidth - margin, 27,
+                 "DISASTER ACTION GUIDE / "
+                     + language.toUpperCase(java.util.Locale.ROOT),
+                 "#FFFFFF");
+
+             drawGuideFitText(content, font, 28, 20,
+                 margin, 70, width,
+                 pdf.path("title").asString(), "#FFFFFF");
+
+             drawGuideFitText(content, font, 11, 9,
+                 margin, 92, width,
+                 pdf.path("subtitle").asString(), "#F1E6E9");
+
+             drawBox(content, margin, 113, width, 2, "#D8A7AA");
+
+             // 2. 공통 비상 준비물
+             drawGuidePanel(content,
+                 margin, 130, width, 79, 7, pale, border);
+
+             drawGuideFitText(content, font, 15, 12,
+                 margin + 15, 151, 310,
+                 pdf.path("preparationTitle").asString(), navy);
+
+             drawGuideRightText(content, font, 9.5f,
+                 pageWidth - margin - 15, 151,
+                 pdf.path("preparationHint").asString(), muted);
+
+             float itemWidth = (width - 30) / 3;
+
+             for (int i = 0; i < 6; i++) {
+                 float x = margin + 15 + (i % 3) * itemWidth;
+                 float y = 174 + (i / 3) * 21;
+
+                 // 체크박스
+                 drawGuidePanel(content,
+                     x, y - 9, 9, 9, 1,
+                     "#FFFFFF", red);
+
+                 drawGuideFitText(content, font, 11, 9.5f,
+                     x + 15, y, itemWidth - 17,
+                     commonItems.get(i).asString(), ink);
+             }
+
+             // 3. 재난별 2×2 카드
+             float gap = 11;
+             float cardWidth = (width - gap) / 2;
+             float cardHeight = 232;
+
+             for (int i = 0; i < types.length; i++) {
+
+                 String type = types[i];
+
+                 JsonNode card = disasters.path(type);
+                 JsonNode summaries = card.path("phaseSummary");
+
+                 if (summaries.size() != 3) {
+                     throw new IOException("재난 요약 데이터 누락: " + type);
+                 }
+
+                 float x = margin + (i % 2) * (cardWidth + gap);
+                 float y = 222 + (i / 2) * (cardHeight + gap);
+
+                 // 카드 배경 및 제목 영역
+                 drawGuidePanel(content,
+                     x, y, cardWidth, cardHeight, 7,
+                     "#FFFFFF", border);
+
+                 drawGuidePanel(content,
+                     x + 1, y + 1, cardWidth - 2, 43, 6,
+                     pale, null);
+
+                 drawText(content, bold, 12,
+                     x + 13, y + 27, "0" + (i + 1), red);
+
+                 drawBox(content,
+                     x + 36, y + 13, 0.7f, 19, border);
+
+                 // 재난 이름
+                 String label = guides.path(type).path("label").asString();
+
+                 float titleWidth = "en".equals(language)
+                     ? cardWidth - 58
+                     : cardWidth - 145;
+
+                 drawGuideFitText(content, font, 18, 12,
+                     x + 46, y + 27, titleWidth, label, navy);
+
+                 if (!"en".equals(language)) {
+                     drawGuideRightText(content, bold, 8,
+                         x + cardWidth - 11, y + 26,
+                         englishNames[i], muted);
+                 }
+
+                 // 발생 전 / 중 / 후
+                 for (int j = 0; j < 3; j++) {
+
+                     float textY = y + 63 + j * 48;
+
+                     drawGuideFitText(content, font, 10.5f, 9,
+                         x + 13, textY, 43,
+                         phaseTitles.get(j).asString(),
+                         j == 1 ? red : navy);
+
+                     drawGuideParagraph(content, font,
+                         x + 59, textY,
+                         cardWidth - 73,
+                         summaries.get(j).asString(),
+                         ink, 10.6f, 9.5f, 14, 3);
+                 }
+
+                 // 재난별 추가 준비물
+                 drawGuidePanel(content,
+                     x + 11, y + cardHeight - 29,
+                     cardWidth - 22, 20, 3,
+                     rose, null);
+
+                 drawGuideFitText(content, font, 9, 8,
+                     x + 17, y + cardHeight - 15, 53,
+                     pdf.path("extraPrepLabel").asString(), red);
+
+                 drawGuideFitText(content, font, 9.3f, 8.5f,
+                     x + 72, y + cardHeight - 15,
+                     cardWidth - 84,
+                     card.path("extraPrep").asString(), ink);
+             }
+
+             // 4. 하단 주의사항
+             drawGuidePanel(content,
+                 margin, 708, width, 74, 6, rose, null);
+
+             drawBox(content, margin, 708, 4, 74, red);
+
+             drawText(content, font, 14,
+                 margin + 14, 730,
+                 pdf.path("warningTitle").asString(), red);
+
+             drawGuideParagraph(content, font,
+                 margin + 14, 750, width - 28,
+                 pdf.path("warningText").asString(),
+                 ink, 10.6f, 9.5f, 15, 2);
+
+             // 5. 공식 정보 출처
+             drawBox(content, margin, 796, width, 0.8f, border);
+
+             String[] urls = {
+                 "https://www.jma.go.jp/jma/kishou/books/jishintsunami/en/jishintsunami_en.pdf",
+                 "https://www.jma.go.jp/jma/kishou/know/ame_chuui/ame_chuui_p10.html",
+                 "https://www.gov-online.go.jp/article/201108/entry-8072.html"
+             };
+
+             JsonNode sources = pdf.path("sourceLabels");
+             float sourceWidth = width / 3;
+
+             for (int i = 0; i < 3; i++) {
+                 float x = margin + i * sourceWidth;
+
+                 drawGuideFitText(content, font, 8.2f, 7.5f,
+                     x, 810, sourceWidth - 10,
+                     sources.get(i).asString(), muted);
+
+                 addGuideLink(page,
+                     x, 800, sourceWidth - 10, 14, urls[i]);
+             }
+
+             // 6. 생성일 및 페이지 번호
+             drawText(content, font, 8.8f,
+                 margin, 825,
+                 pdf.path("dateLabel").asString() + ": "
+                     + LocalDate.now(), muted);
+
+             drawGuideRightText(content, bold, 9,
+                 pageWidth - margin, 825,
+                 "J-Safe. | 01 / 01", navy);
+         }
+
+         document.save(output);
+         return output.toByteArray();
+     }
+ }
+     
+  // =========================
+  // 8. PDF 디자인 보조 메서드
+  // =========================
+
+  // 모서리가 둥근 카드 배경
+  private void drawGuidePanel(
+          PDPageContentStream content,
+          float x, float y, float w, float h,
+          float radius, String fill, String border)
+          throws IOException {
+
+      float top = PDRectangle.A4.getHeight() - y;
+      float bottom = top - h;
+      float right = x + w;
+      float r = Math.min(radius, Math.min(w, h) / 2);
+      float k = r * 0.55228475f;
+
+      content.setNonStrokingColor(Color.decode(fill));
+
+      content.moveTo(x + r, top);
+      content.lineTo(right - r, top);
+      content.curveTo(right - r + k, top, right,
+          top - r + k, right, top - r);
+
+      content.lineTo(right, bottom + r);
+      content.curveTo(right, bottom + r - k,
+          right - r + k, bottom, right - r, bottom);
+
+      content.lineTo(x + r, bottom);
+      content.curveTo(x + r - k, bottom, x,
+          bottom + r - k, x, bottom + r);
+
+      content.lineTo(x, top - r);
+      content.curveTo(x, top - r + k,
+          x + r - k, top, x + r, top);
+
+      content.closePath();
+
+      if (border != null) {
+          content.setStrokingColor(Color.decode(border));
+          content.setLineWidth(0.7f);
+          content.fillAndStroke();
+      } else {
+          content.fill();
+      }
+  }
+
+  // 오른쪽 정렬
+  private void drawGuideRightText(
+          PDPageContentStream content,
+          PDFont font, float size,
+          float right, float y,
+          String text, String color)
+          throws IOException {
+
+      float textWidth = font.getStringWidth(text) / 1000 * size;
+
+      drawText(content, font, size,
+          right - textWidth, y, text, color);
+  }
+
+  // 영역에 맞게 글자 크기 조정
+  private void drawGuideFitText(
+          PDPageContentStream content,
+          PDFont font, float size, float minSize,
+          float x, float y, float maxWidth,
+          String text, String color)
+          throws IOException {
+
+      float textWidth = font.getStringWidth(text) / 1000 * size;
+
+      if (textWidth > maxWidth) {
+          size = size * maxWidth / textWidth;
+      }
+
+      if (size < minSize) {
+          throw new IOException("PDF 텍스트 영역 초과: " + text);
+      }
+
+      drawText(content, font, size, x, y, text, color);
+  }
+
+  // 최대 줄 수를 고려한 자동 줄바꿈
+  private void drawGuideParagraph(
+          PDPageContentStream content,
+          PDFont font, float x, float y,
+          float maxWidth, String text, String color,
+          float size, float minSize,
+          float lineHeight, int maxLines)
+          throws IOException {
+
+      while (size >= minSize) {
+
+          List<String> lines = wrapText(
+              text, font, size, maxWidth
+          );
+
+          if (lines.size() <= maxLines) {
+
+              for (String line : lines) {
+                  drawText(content, font, size,
+                      x, y, line, color);
+
+                  y += lineHeight;
+              }
+
+              return;
+          }
+
+          size -= 0.25f;
+      }
+
+      throw new IOException("PDF 문단 영역 초과: " + text);
+  }
+
+  // 공식 정보 출처 클릭 시 웹사이트 열기
+  private void addGuideLink(
+          PDPage page, float x, float y,
+          float width, float height,
+          String url) throws IOException {
+
+      PDAnnotationLink link = new PDAnnotationLink();
+
+      link.setRectangle(new PDRectangle(
+          x,
+          PDRectangle.A4.getHeight() - y - height,
+          width,
+          height
+      ));
+
+      PDBorderStyleDictionary border =
+          new PDBorderStyleDictionary();
+
+      border.setWidth(0);
+      link.setBorderStyle(border);
+
+      PDActionURI action = new PDActionURI();
+      action.setURI(url);
+      link.setAction(action);
+
+      page.getAnnotations().add(link);
+  
+ }
+
+ 
 }

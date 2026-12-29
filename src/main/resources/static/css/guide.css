@@ -44,3 +44,91 @@
 .pcard.big button{background:#fff;color:#1f2a37}
 
 .sub .site .night{background:none!important;padding:0}
+
+.guide-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.guide-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.guide-language {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 42px;
+    background: #fff;
+    border: 1px solid #dce2e8;
+    border-radius: 12px;
+}
+
+.guide-language svg {
+    position: absolute;
+    left: 13px;
+    width: 17px;
+    height: 17px;
+    color: #203B57;
+    pointer-events: none;
+}
+
+.guide-language::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid #607080;
+    border-bottom: 1.5px solid #607080;
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+#guide-language {
+    appearance: none;
+    height: 100%;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    padding: 0 32px 0 38px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #203B57;
+    cursor: pointer;
+}
+
+#guide-pdf-btn {
+    height: 42px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 12px;
+    background: #203B57;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#guide-pdf-btn:hover:not(:disabled) {
+    background: #315779;
+}
+
+#guide-notice {
+    margin-top: 18px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #687582;
+}
+
+#guide-notice a {
+    color: #203B57;
+    font-weight: 700;
+}
