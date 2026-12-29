@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.safesignal.mapper.AlertSettingMapper">
+
+  <select id="selectAlertYn" resultType="string">
+    SELECT alert_yn FROM member WHERE member_num = #{memberNum}
+  </select>
+
+  <!-- updated_at은 설계상 UPDATE 때 직접 갱신 -->
+  <update id="updateAlertYn">
+    UPDATE member
+    SET alert_yn = #{alertYn}, updated_at = CURRENT_TIMESTAMP
+    WHERE member_num = #{memberNum}
+  </update>
+
+</mapper>

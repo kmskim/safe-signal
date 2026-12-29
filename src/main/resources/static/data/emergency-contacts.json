@@ -1,0 +1,45 @@
+{
+  "updatedAt": "2026-12-29",
+  "groups": [
+    {
+      "title": { "ko": "긴급 신고", "zh": "紧急报警", "ja": "緊急通報", "en": "Emergency" },
+      "items": [
+        {
+          "name": { "ko": "경찰", "zh": "警察", "ja": "警察", "en": "Police" },
+          "number": "110", "tel": "110",
+          "note": { "ko": "사건·사고 (무료)", "zh": "刑事案件、事故（免费）", "ja": "事件・事故（無料）", "en": "Crime and accidents (free)" }
+        },
+        {
+          "name": { "ko": "구급·소방", "zh": "急救・消防", "ja": "救急・消防", "en": "Ambulance / Fire" },
+          "number": "119", "tel": "119",
+          "note": { "ko": "화재, 구급차 요청 (무료)", "zh": "火灾、呼叫救护车（免费）", "ja": "火災・救急車の要請（無料）", "en": "Fire and ambulance (free)" }
+        },
+        {
+          "name": { "ko": "해상 사고", "zh": "海上保安厅", "ja": "海上保安庁", "en": "Coast Guard" },
+          "number": "118", "tel": "118",
+          "note": { "ko": "바다에서의 긴급 상황", "zh": "海上紧急情况", "ja": "海上での緊急事態", "en": "Emergencies at sea" }
+        }
+      ]
+    },
+    {
+      "title": { "ko": "외국인 지원", "zh": "外国游客支援", "ja": "外国人サポート", "en": "Help for visitors" },
+      "items": [
+        {
+          "name": { "ko": "일본 방문자 핫라인 (JNTO)", "zh": "日本访客热线（JNTO）", "ja": "ジャパン・ビジター・ホットライン", "en": "Japan Visitor Hotline (JNTO)" },
+          "number": "050-3816-2787", "tel": "05038162787",
+          "note": { "ko": "24시간 · 한국어/영어/중국어 · 질병, 재난 지원", "zh": "24小时 · 韩语/英语/中文 · 疾病、灾害时的支援", "ja": "24時間・韓国語/英語/中国語・病気や災害時の支援", "en": "24 hours · Korean/English/Chinese · illness and disaster support" }
+        }
+      ]
+    },
+    {
+      "title": { "ko": "재난 시", "zh": "灾害发生时", "ja": "災害時", "en": "During disasters" },
+      "items": [
+        {
+          "name": { "ko": "재난용 전언 다이얼", "zh": "灾害留言专线", "ja": "災害用伝言ダイヤル", "en": "Disaster Message Dial" },
+          "number": "171", "tel": "171",
+          "note": { "ko": "큰 재해 때만 운영 · 안부 음성 메시지 녹음/재생", "zh": "仅在大规模灾害时运行 · 录制/播放平安语音留言", "ja": "大規模災害時のみ運用・安否の音声メッセージ", "en": "Only during major disasters · record/play safety messages" }
+        }
+      ]
+    }
+  ]
+}
