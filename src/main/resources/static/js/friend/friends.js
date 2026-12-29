@@ -5,6 +5,25 @@
 //   HELP → danger,  SAFE → ok,  CHECKING·UNKNOWN(아직 안 알림)·그 외 → wait
 const toView = s => s === 'HELP' ? 'danger' : s === 'SAFE' ? 'ok' : 'wait';
 
+// 삭제 버튼 꾸미기 (이름표는 fr- 로 시작: 다른 css와 겹치지 않게)
+(() => {
+  const css = document.createElement('style');
+  css.textContent = `
+    .fl-nm .fr-del{
+      display:inline-flex !important; align-items:center; gap:5px; align-self:flex-start;
+      width:fit-content !important; height:auto !important; margin:8px 0 0 !important; padding:6px 13px !important;
+      border:1.5px solid #f0b8c2 !important; border-radius:999px; background:#fff !important; color:#c62f45 !important;
+      font-family:inherit; font-size:13px !important; font-weight:800; line-height:1.3; cursor:pointer;
+      position:static !important; box-shadow:none !important; transition:background .15s, color .15s, border-color .15s}
+    .fl-nm .fr-del svg{width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+    .fl-nm .fr-del:hover{background:#c62f45 !important; color:#fff !important; border-color:#c62f45 !important}
+    .fl-nm .fr-del:disabled{opacity:.5; cursor:default}`;
+  document.head.appendChild(css);
+})();
+
+// 휴지통 그림
+const TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+
 // 체험 계정용 예시 친구 (로그인 회원은 DB의 실제 친구를 보여 줌)
 const DEMO = [
   {a:'김',n:'김OO 엄마',s:'ok',t:'09:12',loc:'시부야',d:'2.1km'},
@@ -25,7 +44,7 @@ const now = () => { const d = new Date(); return String(d.getHours()).padStart(2
 
 // ===== 친구 한 줄 =====
 function row(f, i){
-  const who = `<div class="fl-who" data-i="${i}"><span class="fl-av">${esc(f.a)}</span><span class="fl-nm"><b>${esc(f.n)}</b><span class="fl-badge ${f.s}"><i></i>${ST[f.s]}</span></span></div>`;
+  const who = `<div class="fl-who" data-i="${i}"><span class="fl-av">${esc(f.a)}</span><span class="fl-nm"><b>${esc(f.n)}</b><span class="fl-badge ${f.s}"><i></i>${ST[f.s]}</span><button type="button" class="fr-del" data-del="${i}" aria-label="${esc(f.n)} 친구 삭제">${TRASH}친구 삭제</button></span></div>`;
   if (f.s == 'danger') return `<li class="fl-row danger">${who}
     <div class="fl-info"><span class="fl-loc">${ic('pin')}${esc(f.loc || '위치 확인 중')}</span><small>${f.d ? esc(f.d) + ' · ' : ''}${f.t ? esc(f.t) + ' ' : ''}도움 요청</small></div>
     <div class="fl-map" aria-hidden="true"><span class="fl-pin"></span></div>
@@ -112,6 +131,7 @@ async function loadFriends(){
       mySafety = data.mySafety || 'UNKNOWN';
       mySafetyTime = data.mySafetyUpdatedAt || '';
       F = (data.friends || []).map(f => ({
+        num: f.memberNum,                       // 친구 회원 번호 (삭제할 때 씀)
         a: (f.nickname || '?')[0],
         n: f.nickname,
         s: toView(f.safetyStatus),
@@ -175,6 +195,43 @@ document.addEventListener('click', async e => {
   } finally {
     savingSafety = false;
     document.querySelectorAll('[data-safety]').forEach(x => x.disabled = false);
+  }
+});
+
+// ===== 친구 삭제 버튼 =====
+document.addEventListener('click', async e => {
+  const del = e.target.closest('[data-del]');
+  if (!del) return;
+  e.stopPropagation();
+  const i = +del.dataset.del, f = F[i];
+  if (!f) return;
+
+  if (!confirm(`${f.n}님을 친구 목록에서 삭제할까요?\n${f.n}님의 친구 목록에서도 나가 사라져요.`)) return;
+
+  // 체험 계정: 화면에서만 지움
+  if (demo) {
+    F.splice(i, 1);
+    drawF();
+    toast(`${esc(f.n)}님을 삭제했어요 (시연)`);
+    return;
+  }
+
+  del.disabled = true;
+  try {
+    const fd = new FormData();
+    fd.append('friendNum', f.num);
+    const res = await fetch('/friend/api/delete', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.ok) {
+      toast(`${esc(f.n)}님을 친구 목록에서 삭제했어요`);
+      loadFriends();   // 서버에서 목록 다시 받기
+    } else {
+      toast(data.message || '삭제하지 못했어요. 잠시 후 다시 시도해 주세요');
+      del.disabled = false;
+    }
+  } catch (err) {
+    toast('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요');
+    del.disabled = false;
   }
 });
 
