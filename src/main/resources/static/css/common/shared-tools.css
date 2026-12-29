@@ -285,3 +285,109 @@ body:not(.sub):not(.logged):not(.emergency) .intro{top:22%!important}
 #quick-log .quick-pdf-download:hover {
     background: #345875;
 }
+
+/* ==============================
+   의사소통 카드 - 언어 선택
+   ============================== */
+
+#quick-cards .quick-card-language {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 10px 14px;
+    background: #f4f7fa;
+    border: 1px solid #e0e6ed;
+    border-radius: 12px;
+}
+
+#quick-cards .quick-card-language label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #203b57;
+}
+
+#quick-card-language {
+    min-width: 120px;
+    padding: 8px 12px;
+
+    background: #fff;
+    border: 1px solid #dce3eb;
+    border-radius: 8px;
+
+    color: #203b57;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* 일본어 음성 및 복사 버튼 */
+
+/* 의사소통 카드 목록 */
+#quick-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* 문장 길이에 따라 카드 높이 자동 조절 */
+#quick-cards .quick-phrase {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+
+    height: auto;
+    min-height: 94px;
+
+    padding: 14px 54px 14px 14px;
+}
+
+/* 번역문 및 일본어 줄바꿈 */
+#quick-cards .quick-phrase p,
+#quick-cards .quick-phrase strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* 로마자 발음 표기 */
+#quick-cards .quick-phrase span {
+    display: block;
+
+    margin-top: 6px;
+    font-size: 11px;
+    line-height: 1.6;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#quick-cards .quick-phrase button[data-speak] {
+    top: 10px;
+}
+
+#quick-cards .quick-phrase button[data-copy-card] {
+    top: 49px;
+}
+
+#quick-cards .quick-phrase button:hover {
+    background: #203b57;
+    color: #fff;
+}
+
+/* 복사 및 오류 안내 */
+
+#quick-card-status {
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #edf3f8;
+    color: #203b57;
+    font-size: 12px;
+}
+
+#quick-card-status[hidden] {
+    display: none;
+}

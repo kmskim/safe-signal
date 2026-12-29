@@ -1,0 +1,180 @@
+{
+    "categories": {
+        "all": {
+            "ko": "전체",
+            "ja": "すべて",
+            "en": "All",
+            "zh": "全部"
+        },
+        "emergency": {
+            "ko": "긴급",
+            "ja": "緊急",
+            "en": "Emergency",
+            "zh": "紧急"
+        },
+        "evacuation": {
+            "ko": "대피",
+            "ja": "避難",
+            "en": "Evacuation",
+            "zh": "避难"
+        },
+        "medical": {
+            "ko": "의료",
+            "ja": "医療",
+            "en": "Medical",
+            "zh": "医疗"
+        },
+        "communication": {
+            "ko": "소통",
+            "ja": "会話",
+            "en": "Communication",
+            "zh": "沟通"
+        },
+        "daily": {
+            "ko": "생활",
+            "ja": "生活",
+            "en": "Essentials",
+            "zh": "生活"
+        },
+        "contact": {
+            "ko": "연락",
+            "ja": "連絡",
+            "en": "Contact",
+            "zh": "联系"
+        },
+        "transport": {
+            "ko": "교통",
+            "ja": "交通",
+            "en": "Transport",
+            "zh": "交通"
+        }
+    },
+    "phrases": [
+        {
+            "id": "help",
+            "category": "emergency",
+            "ko": "도와주세요.",
+            "ja": "助けてください。",
+            "en": "Please help me.",
+            "zh": "请帮助我。",
+            "romaji": "Tasukete kudasai."
+        },
+        {
+            "id": "danger",
+            "category": "emergency",
+            "ko": "여기는 위험한가요?",
+            "ja": "ここは危険ですか？",
+            "en": "Is it dangerous here?",
+            "zh": "这里危险吗？",
+            "romaji": "Koko wa kiken desu ka?"
+        },
+        {
+            "id": "shelter",
+            "category": "evacuation",
+            "ko": "대피소는 어디인가요?",
+            "ja": "避難所はどこですか？",
+            "en": "Where is the evacuation shelter?",
+            "zh": "避难所在哪里？",
+            "romaji": "Hinanjo wa doko desu ka?"
+        },
+        {
+            "id": "safe-place",
+            "category": "evacuation",
+            "ko": "어디로 대피해야 하나요?",
+            "ja": "どこに避難すればいいですか？",
+            "en": "Where should I evacuate to?",
+            "zh": "我应该去哪里避难？",
+            "romaji": "Doko ni hinan sureba ii desu ka?"
+        },
+        {
+            "id": "ambulance",
+            "category": "medical",
+            "ko": "구급차를 불러주세요.",
+            "ja": "救急車を呼んでください。",
+            "en": "Please call an ambulance.",
+            "zh": "请叫救护车。",
+            "romaji": "Kyūkyūsha o yonde kudasai."
+        },
+        {
+            "id": "injury",
+            "category": "medical",
+            "ko": "다쳤어요. 병원에 가고 싶어요.",
+            "ja": "けがをしました。病院に行きたいです。",
+            "en": "I am injured. I need to go to a hospital.",
+            "zh": "我受伤了，想去医院。",
+            "romaji": "Kega o shimashita. Byōin ni ikitai desu."
+        },
+        {
+            "id": "interpreter",
+            "category": "communication",
+            "ko": "통역을 부탁드려도 될까요?",
+            "ja": "通訳をお願いできますか？",
+            "en": "Could I have an interpreter?",
+            "zh": "可以帮我找翻译吗？",
+            "romaji": "Tsūyaku o onegai dekimasu ka?"
+        },
+        {
+            "id": "no-japanese",
+            "category": "communication",
+            "ko": "일본어를 잘 모르겠어요.",
+            "ja": "日本語がよく分かりません。",
+            "en": "I do not understand Japanese very well.",
+            "zh": "我不太懂日语。",
+            "romaji": "Nihongo ga yoku wakarimasen."
+        },
+        {
+            "id": "food-water",
+            "category": "daily",
+            "ko": "물과 음식이 필요해요.",
+            "ja": "水と食べ物が必要です。",
+            "en": "I need water and food.",
+            "zh": "我需要水和食物。",
+            "romaji": "Mizu to tabemono ga hitsuyō desu."
+        },
+        {
+            "id": "toilet",
+            "category": "daily",
+            "ko": "화장실은 어디인가요?",
+            "ja": "トイレはどこですか？",
+            "en": "Where is the restroom?",
+            "zh": "洗手间在哪里？",
+            "romaji": "Toire wa doko desu ka?"
+        },
+        {
+            "id": "charge",
+            "category": "contact",
+            "ko": "휴대폰을 충전할 수 있나요?",
+            "ja": "携帯電話を充電できますか？",
+            "en": "Can I charge my phone?",
+            "zh": "我可以给手机充电吗？",
+            "romaji": "Keitai denwa o jūden dekimasu ka?"
+        },
+        {
+            "id": "family",
+            "category": "contact",
+            "ko": "가족에게 연락하고 싶어요.",
+            "ja": "家族に連絡したいです。",
+            "en": "I want to contact my family.",
+            "zh": "我想联系家人。",
+            "romaji": "Kazoku ni renraku shitai desu."
+        },
+        {
+            "id": "train",
+            "category": "transport",
+            "ko": "전철은 언제 다시 운행하나요?",
+            "ja": "電車はいつ運転を再開しますか？",
+            "en": "When will train services resume?",
+            "zh": "电车什么时候恢复运行？",
+            "romaji": "Densha wa itsu unten o saikai shimasu ka?"
+        },
+        {
+            "id": "bus",
+            "category": "transport",
+            "ko": "버스를 이용할 수 있나요?",
+            "ja": "バスは利用できますか？",
+            "en": "Can I use the bus?",
+            "zh": "可以乘坐公交车吗？",
+            "romaji": "Basu wa riyō dekimasu ka?"
+        }
+    ]
+}

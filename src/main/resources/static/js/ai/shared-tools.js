@@ -315,7 +315,7 @@
 
         } else {
 
-            q('#quick-title').textContent = '일본어 의사소통 카드';
+            q('#quick-title').textContent = getCardText().title;
 
             q('#quick-ai').hidden = true;
             q('#quick-cards').hidden = false;
@@ -1002,218 +1002,385 @@
     };
 
 
-    // ==================================================
-    // 4. 일본어 의사소통 카드
-    // ==================================================
+	// ==================================================
+	// 4. 일본어 의사소통 카드
+	// ==================================================
+
+	const cardDataUrl = new URL(
+	    '../../data/communication-data.json',
+	    document.currentScript.src
+	);
+
+	const cardLanguages = ['ko', 'ja', 'en', 'zh'];
+
+	let cardLanguage = aiLanguage;
+	let cardFilter = 'all';
+	let communicationData = null;
+	let cardLoadFailed = false;
+
+	// 언어별 UI 문구
+	const cardTexts = {
+	    ko: {
+	        title: '일본어 의사소통 카드',
+	        label: '표시 언어',
+	        note: '일본어 문장을 보여주거나 음성으로 들려주세요.',
+	        listen: '일본어로 듣기',
+	        copy: '일본어 문장 복사',
+	        copied: '문장이 복사되었습니다.',
+	        copyError: '복사할 수 없습니다. 문장을 직접 선택해 주세요.',
+	        voiceError: '일본어 음성을 재생할 수 없습니다.',
+	        loading: '카드를 불러오는 중입니다.',
+	        error: '카드를 불러오지 못했습니다.'
+	    },
+	    ja: {
+	        title: '日本語コミュニケーションカード',
+	        label: '表示言語',
+	        note: '日本語の文章を見せたり、音声で伝えたりできます。',
+	        listen: '日本語の音声を再生',
+	        copy: '文章をコピー',
+	        copied: 'コピーしました。',
+	        copyError: 'コピーできません。文章を直接選択してください。',
+	        voiceError: '日本語の音声を再生できません。',
+	        loading: '読み込み中です。',
+	        error: 'カードを読み込めませんでした。'
+	    },
+	    en: {
+	        title: 'Japanese Communication Cards',
+	        label: 'Language',
+	        note: 'Show a Japanese phrase or play its audio.',
+	        listen: 'Play Japanese audio',
+	        copy: 'Copy Japanese phrase',
+	        copied: 'Phrase copied.',
+	        copyError: 'Unable to copy. Please select the text manually.',
+	        voiceError: 'Japanese audio is unavailable.',
+	        loading: 'Loading cards...',
+	        error: 'Unable to load cards.'
+	    },
+	    zh: {
+	        title: '日语沟通卡片',
+	        label: '显示语言',
+	        note: '展示日语句子或播放日语语音。',
+	        listen: '播放日语语音',
+	        copy: '复制日语句子',
+	        copied: '已复制。',
+	        copyError: '无法复制，请手动选择文字。',
+	        voiceError: '无法播放日语语音。',
+	        loading: '正在加载卡片...',
+	        error: '无法加载卡片。'
+	    }
+	};
+
+	// 현재 언어의 안내 문구 가져오기
+	function getCardText() {
+	    return cardTexts[cardLanguage] || cardTexts.ko;
+	}
+
+	// 이전에 선택한 의사소통 언어 불러오기
+	try {
+	    const saved = localStorage.getItem('jsafe-card-language');
+
+	    if (cardLanguages.includes(saved)) {
+	        cardLanguage = saved;
+	    }
+
+	} catch (error) {
+	    // 브라우저 저장소 사용 불가
+	}
+
+
+	// 기존 팝업에 언어 선택 UI 추가
+	const cardNote = q('#quick-cards .quick-note');
+
+	cardNote.insertAdjacentHTML('beforebegin', `
+	    <div class="quick-card-language">
+
+	        <label id="quick-card-language-label"
+	               for="quick-card-language">
+	            Language
+	        </label>
+
+	        <select id="quick-card-language">
+	            <option value="ko">한국어</option>
+	            <option value="ja">日本語</option>
+	            <option value="en">English</option>
+	            <option value="zh">简体中文</option>
+	        </select>
 
-    const cards = [
+	    </div>
+	`);
 
-        [
-            '긴급',
-            '도와주세요',
-            'たすけてください',
-            'tasukete kudasai'
-        ],
+	cardNote.insertAdjacentHTML('afterend', `
+	    <p id="quick-card-status" role="status" hidden></p>
+	`);
 
-        [
-            '대피',
-            '대피소는 어디예요?',
-            'ひなんじょは どこですか',
-            'hinanjo wa doko desu ka'
-        ],
+	const cardLanguageSelect = q('#quick-card-language');
+	const cardList = q('#quick-card-list');
+	const cardFilters = q('#quick-card-filters');
 
-        [
-            '의료',
-            '다쳤어요. 병원에 가고 싶어요',
-            'けがを しました。びょういんに いきたいです',
-            'kega o shimashita. byōin ni ikitai desu'
-        ],
 
-        [
-            '소통',
-            '한국어를 할 수 있는 사람이 있나요?',
-            'かんこくごを はなせる ひとは いますか',
-            'kankokugo o hanaseru hito wa imasu ka'
-        ],
+	// 상태 메시지 표시
+	function setCardStatus(message = '') {
+	    const status = q('#quick-card-status');
 
-        [
-            '생활',
-            '물과 음식이 필요해요',
-            'みずと たべものが ひつようです',
-            'mizu to tabemono ga hitsuyō desu'
-        ],
+	    status.textContent = message;
+	    status.hidden = !message;
+	}
 
-        [
-            '연락',
-            '휴대폰을 충전할 수 있나요?',
-            'けいたいを じゅうでん できますか',
-            'keitai o jūden dekimasu ka'
-        ],
 
-        [
-            '교통',
-            '전철은 언제 다시 다녀요?',
-            'でんしゃは いつ うごきますか',
-            'densha wa itsu ugokimasu ka'
-        ]
+	// 의사소통 카드 화면 출력
+	function drawCards() {
 
-    ];
+	    const labels = getCardText();
 
+	    cardLanguageSelect.value = cardLanguage;
 
-    // 현재 선택한 분류
-    let filter = '전체';
+	    q('#quick-card-language-label').textContent = labels.label;
 
+	    cardNote.textContent = labels.note;
 
-    // 의사소통 카드 화면 출력
-    function drawCards() {
+	    // 팝업 제목 변경
+	    if (!q('#quick-cards').hidden) {
+	        q('#quick-title').textContent = labels.title;
+	    }
 
-        const categories = [
-            '전체',
-            ...new Set(cards.map(card => card[0]))
-        ];
+	    // 데이터 로딩 상태
+	    if (!communicationData) {
 
-        let filterHtml = '';
+	        cardFilters.innerHTML = '';
 
+	        cardList.textContent = cardLoadFailed
+	            ? labels.error
+	            : labels.loading;
 
-        // 분류 버튼 생성
-        for (const category of categories) {
+	        return;
+	    }
 
-            filterHtml += `
+	    const categories = communicationData.categories;
 
-                <button type="button"
-                        data-card-filter="${safe(category)}"
-                        aria-pressed="${category === filter}">
+	    // 분류 버튼 생성
+	    cardFilters.innerHTML = Object.entries(categories)
+	        .map(([id, names]) => `
+	            <button type="button"
+	                    data-card-filter="${safe(id)}"
+	                    aria-pressed="${id === cardFilter}">
 
-                    ${safe(category)}
+	                ${safe(names[cardLanguage])}
 
-                </button>
+	            </button>
+	        `).join('');
 
-            `;
+	    // 의사소통 카드 생성
+	    cardList.innerHTML = communicationData.phrases
 
-        }
+	        .filter(card =>
+	            cardFilter === 'all'
+	            || card.category === cardFilter
+	        )
 
-        q('#quick-card-filters').innerHTML = filterHtml;
+	        .map(card => `
+	            <article class="quick-phrase">
 
+	                <small>
+	                    ${safe(categories[card.category][cardLanguage])}
+	                </small>
 
-        // 카드 화면 생성
-        let cardHtml = '';
+	                ${cardLanguage === 'ja' ? '' : `
+	                    <p lang="${cardLanguage}">
+	                        ${safe(card[cardLanguage])}
+	                    </p>
+	                `}
 
-        for (let i = 0; i < cards.length; i++) {
+	                <strong lang="ja">
+	                    ${safe(card.ja)}
+	                </strong>
 
-            const card = cards[i];
+	                <span>
+	                    ${safe(card.romaji)}
+	                </span>
 
-            const category = card[0];
-            const korean = card[1];
-            const japanese = card[2];
-            const pronunciation = card[3];
+	                <button type="button"
+	                        data-speak="${safe(card.id)}"
+	                        aria-label="${safe(labels.listen)}"
+	                        title="${safe(labels.listen)}">
 
+	                    ${icon('sound')}
 
-            if (filter !== '전체' && category !== filter) {
+	                </button>
 
-                continue;
+	                <button type="button"
+	                        data-copy-card="${safe(card.id)}"
+	                        aria-label="${safe(labels.copy)}"
+	                        title="${safe(labels.copy)}">
 
-            }
+	                    ${icon('copy')}
 
+	                </button>
 
-            cardHtml += `
+	            </article>
+	        `).join('');
+	}
 
-                <article class="quick-phrase">
 
-                    <small>
-                        ${safe(category)}
-                    </small>
+	// 언어 변경 이벤트
+	cardLanguageSelect.addEventListener('change', event => {
 
-                    <p>
-                        ${safe(korean)}
-                    </p>
+	    if (!cardLanguages.includes(event.target.value)) return;
 
-                    <strong lang="ja">
-                        ${safe(japanese)}
-                    </strong>
+	    cardLanguage = event.target.value;
 
-                    <span>
-                        ${safe(pronunciation)}
-                    </span>
+	    try {
+	        localStorage.setItem(
+	            'jsafe-card-language',
+	            cardLanguage
+	        );
+	    } catch (error) {
+	        // 브라우저 저장소 사용 불가
+	    }
 
-                    <button type="button"
-                            data-speak="${i}"
-                            aria-label="일본어로 듣기">
+	    window.speechSynthesis?.cancel();
 
-                        ${icon('sound')}
+	    setCardStatus();
+	    drawCards();
+	});
 
-                    </button>
 
-                </article>
+	// 분류 변경 이벤트
+	cardFilters.addEventListener('click', event => {
 
-            `;
+	    const button = event.target.closest('[data-card-filter]');
 
-        }
+	    if (!button) return;
 
-        q('#quick-card-list').innerHTML = cardHtml;
+	    cardFilter = button.dataset.cardFilter;
 
-    }
+	    setCardStatus();
+	    drawCards();
+	});
 
 
-    // 분류 버튼 클릭
-    q('#quick-card-filters').onclick = function(event) {
+	// 일본어 음성 재생 및 문장 복사
+	cardList.addEventListener('click', async event => {
 
-        const button =
-            event.target.closest('[data-card-filter]');
+	    const button = event.target.closest(
+	        '[data-speak], [data-copy-card]'
+	    );
 
-        if (button) {
+	    if (!button || !communicationData) return;
 
-            filter = button.dataset.cardFilter;
+	    const id = button.dataset.speak || button.dataset.copyCard;
 
-            drawCards();
+	    const card = communicationData.phrases.find(
+	        item => item.id === id
+	    );
 
-        }
+	    if (!card) return;
 
-    };
+	    setCardStatus();
 
+	    // 일본어 문장 복사
+	    if (button.hasAttribute('data-copy-card')) {
 
-    // 일본어 음성 재생
-    q('#quick-card-list').onclick = function(event) {
+	        try {
 
-        const button = event.target.closest('[data-speak]');
+	            await navigator.clipboard.writeText(card.ja);
 
-        if (!button) {
+	            setCardStatus(getCardText().copied);
 
-            return;
+	        } catch (error) {
 
-        }
+	            setCardStatus(getCardText().copyError);
 
+	        }
 
-        try {
+	        return;
+	    }
 
-            speechSynthesis.cancel();
+	    // 일본어 음성 재생
+	    try {
 
-            const index = Number(button.dataset.speak);
+	        const synth = window.speechSynthesis;
 
-            const japanese = cards[index][2];
+	        if (!synth) {
+	            throw new Error('Speech synthesis unavailable');
+	        }
 
-            const utterance =
-                new SpeechSynthesisUtterance(japanese);
+	        synth.cancel();
 
-            utterance.lang = 'ja-JP';
+	        const utterance = new SpeechSynthesisUtterance(card.ja);
 
-            utterance.rate = 0.9;
+	        utterance.lang = 'ja-JP';
+	        utterance.rate = 0.9;
 
-            speechSynthesis.speak(utterance);
+	        // 일본어 음성 찾기
+	        const voices = synth.getVoices();
 
-        } catch (error) {
+	        const japaneseVoice = voices.find(
+	            voice => /^ja(?:[-_]|$)/i.test(voice.lang)
+	        );
 
-            button.setAttribute(
-                'title',
-                '이 브라우저에서는 음성 지원이 없어요.'
-            );
+	        if (japaneseVoice) {
 
-        }
+	            utterance.voice = japaneseVoice;
 
-    };
+	        } else if (voices.length > 0) {
 
+	            throw new Error('Japanese voice unavailable');
 
-    // 최초 의사소통 카드 출력
-    drawCards();
+	        }
+
+	        // 음성 재생 오류 처리
+	        utterance.onerror = event => {
+
+	            if (!['canceled', 'interrupted'].includes(event.error)) {
+
+	                setCardStatus(getCardText().voiceError);
+
+	            }
+	        };
+
+	        synth.speak(utterance);
+
+	    } catch (error) {
+
+	        setCardStatus(getCardText().voiceError);
+
+	    }
+	});
+
+
+	// JSON 파일 불러오기
+	drawCards();
+
+	fetch(cardDataUrl)
+
+	    .then(response => {
+
+	        if (!response.ok) {
+	            throw new Error('Communication data loading failed');
+	        }
+
+	        return response.json();
+
+	    })
+
+	    .then(data => {
+
+	        communicationData = data;
+
+	        drawCards();
+
+	    })
+
+	    .catch(error => {
+
+	        console.error('의사소통 카드 로딩 실패:', error);
+
+	        communicationData = null;
+	        cardLoadFailed = true;
+
+	        drawCards();
+
+	    });
 
 
     // ==================================================
