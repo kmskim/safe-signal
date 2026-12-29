@@ -62,6 +62,21 @@ public class FriendService {
 	}
 	
 	/**
+	 * 친구 삭제 : 성공하면 null, 실패하면 이유 문장으로
+	 * 나->친구, 친구->나 둘다 삭제
+	 */
+	@Transactional
+	public String removeFriend(Long myNum, Long friendNum) {
+		if(friendNum == null) return "삭제할 친구를 다시 선택해 주세요.";
+		if(friendNum.equals(myNum)) return "나 자신은 삭제할 수 없어요.";
+		if(!isFriend(myNum, friendNum) && !isFriend(friendNum, myNum)) {
+			
+		}
+		friendMapper.deleteFriend(myNum, friendNum);
+		return null;
+	}
+	
+	/**
 	 * 내 친구 목록
 	 * 날짜는 화면에 바로 쓸 수 있게 글자로 바꿔서 돌려줌
 	 *  friendSince  -> 2026.12.26

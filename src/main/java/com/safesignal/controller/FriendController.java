@@ -123,4 +123,23 @@ public class FriendController {
         result.put("mySafetyUpdatedAt", mine.get("safetyUpdatedAt"));
         return result;
     }
+    
+    // 친구 삭제(friendNum : 지울 친구 회원 번호)
+    @PostMapping("/api/delete")
+    @ResponseBody
+    public Map<String, Object> delete(@RequestParam(name = "friendNum", required = false) Long friendNum,
+    									HttpSession session){
+    	
+    	MemberDTO login = (MemberDTO) session.getAttribute(MemberController.LOGIN_MEMBER);
+    	if(login == null) {
+    		return Map.of("ok", false, "needLogin", true, "message", "로그인이 필요해요.");
+    	}
+    	
+    	String error = friendService.removeFriend(login.getMemberNum(), friendNum);
+    	if(error != null) {
+    		return Map.of("ok", false, "message", error);
+    		
+    	}
+    	return Map.of("ok", true);
+    }
 }

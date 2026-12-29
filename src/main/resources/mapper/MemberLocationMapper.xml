@@ -3,8 +3,9 @@
     PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.safesignal.mapper.MemberLocationMapper.xml">
-    <!-- 컬럼을 DTO 필드명(lat, lng)으로 매핑. 회원당 1행이라고 가정하고 LIMIT 1 -->
+<mapper namespace="com.safesignal.mapper.MemberLocationMapper">
+
+    <!-- 조회: 컬럼을 DTO 필드명(lat, lng)으로 매핑. 회원당 1행이라 LIMIT 1 -->
     <select id="findLocation" resultType="MemberLocationDto">
         SELECT latitude AS lat, longitude AS lng
         FROM member_location
@@ -15,15 +16,29 @@
     <!-- 갱신: 좌표와 함께 업데이트 시간도 현재 시각으로 -->
     <update id="updateLocation">
         UPDATE member_location
-        SET latitude = #{lat},
-        longitude = #{lng},
-        updated_at = CURRENT_TIMESTAMP
+        SET latitude   = #{lat},
+            longitude  = #{lng},
+            updated_at = CURRENT_TIMESTAMP
         WHERE member_id = #{memberId}
     </update>
-
-    <!-- 신규: 행이 없을 때 추가 -->
+	<!--안녀아세요-->
+    <!--
+        신규(회원가입): 위치 한 줄 저장
+        - 위도·경도가 둘 다 있으면: 회원 번호 + 위도 + 경도
+        - 하나라도 없으면: 회원 번호만 → 위도·경도는 DB 기본값(시부야역)
+        - updated_at은 DB 기본값(지금 시간)
+    -->
     <insert id="insertLocation">
-        INSERT INTO member_location (member_id, latitude, longitude, updated_at)
-        VALUES (#{memberId}, #{lat}, #{lng}, CURRENT_TIMESTAMP)
+        <choose>
+            <when test="lat != null and lng != null">
+                INSERT INTO member_location (member_id, latitude, longitude)
+                VALUES (#{memberId}, #{lat}, #{lng})
+            </when>
+            <otherwise>
+                INSERT INTO member_location (member_id)
+                VALUES (#{memberId})
+            </otherwise>
+        </choose>
     </insert>
+
 </mapper>

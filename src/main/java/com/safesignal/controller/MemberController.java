@@ -31,9 +31,12 @@ public class MemberController {
     }
 
     // 회원가입 (팝업에서 fetch로 호출)
+    // latitude, longitude: 재난 알림 체크 후 위치를 허용했을 때만 옴 (없으면 기본 위치 시부야역)
     @PostMapping("/join")
-    public Map<String, Object> join(@ModelAttribute MemberDTO member) {
-        String error = memberService.join(member);
+    public Map<String, Object> join(@ModelAttribute MemberDTO member,
+                                    @RequestParam(name = "latitude", required = false) Double latitude,
+                                    @RequestParam(name = "longitude", required = false) Double longitude) {
+        String error = memberService.join(member, latitude, longitude);
         if (error != null) {
             return Map.of("ok", false, "message", error);
         }

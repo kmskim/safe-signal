@@ -69,5 +69,13 @@
 		WHERE member_num = #{memberNum}
 	</select>
 	
+	<!-- 친구 삭제: 나->친구, 친구-> 나-->
+	<delete id="deleteFriend">
+		DELETE FROM friend
+		WHERE (member_id = #{memberNum} AND friend_id = #{friendNum})
+		  	OR (member_id = #{friendNum} AND friend_id = #{memberNum})
+	
+	</delete>
+	
 		
 </mapper>
