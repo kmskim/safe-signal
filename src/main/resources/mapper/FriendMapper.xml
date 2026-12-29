@@ -1,81 +1,81 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-	"https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-	
-	
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
 <mapper namespace="com.safesignal.mapper.FriendMapper">
-	
-	<!-- 친구코드로 회원 찾기-->
-	<select id = "findMemberByCode" parameterType = "string" resultType = "com.safesignal.domain.MemberDTO">
-		SELECT member_num, member_id, nickname, friend_code
-		FROM member
-		WHERE friend_code = #{friendCode}
 
-	</select>
+    <!-- 친구코드로 회원 찾기 -->
+    <select id="findMemberByCode" parameterType="string" resultType="com.safesignal.domain.MemberDTO">
+        SELECT member_num, member_id, nickname, friend_code
+        FROM member
+        WHERE friend_code = #{friendCode}
+    </select>
 
-	<!-- 이미 친구인지 (한 방향)-->
-	<select id = "countFriend" resultType = "int">
-		SELECT COUNT(*) FROM friend
-		WHERE member_id = #{memberNum}
-		AND friend_id = #{friendNum}
-		
-	</select>
+    <!-- 이미 친구인지 (한 방향) -->
+    <select id="countFriend" resultType="int">
+        SELECT COUNT(*) FROM friend
+        WHERE member_id = #{memberNum}
+          AND friend_id = #{friendNum}
+    </select>
 
+    <!-- 친구 한 방향 저장. PK(member_id, friend_id)가 겹치면 무시 -->
+    <insert id="insertFriend">
+        INSERT INTO friend (member_id, friend_id)
+        VALUES (#{memberNum}, #{friendNum})
+        ON CONFLICT DO NOTHING
+    </insert>
 
-	<!-- 친구 한 방향 저장, PK(member_id, friend_id)가 겹치면 무시-->
-	<insert id = "insertFriend">
-		INSERT INTO friend (member_id, friend_id)
-		VALUES (#{memberNum}, #{friendNum})
-		ON CONFLICT DO NOTHING
-	
-	</insert>
-	
-	<!-- 내 친구 몰록 : 도움 요청(HELP) -> 확인 중(CHECKING) -> 나머지 순서, 같은 상태면 이름순-->
-	<select id="findFriends" resultType="map">
-		SELECT m.member_num       AS "memberNum",
-			   m.nickname 		  AS "nickname",
-			   m.friend_code      AS "friendCode",
-			   m.safety_status    AS "safetyStatus",
-			   m.safety_updated_at AS "safetyUpdatedAt",
-			   m.location_share_yn AS "locationShareYn",
-			   f.created_at 	   AS "friendSince"
-		FROM friend f
-		JOIN member m ON m.member_num = f.friend_id
-		WHERE f.member_id = #{memberNum}
-		ORDER BY CASE m.safety_status
-						WHEN 'HELP'     THEN 0
-						WHEN 'CHECKING' THEN 1
-						ELSE 2
-					END,
-					m.nickname
-	</select>
-	
-	
-	<!-- 내 안전 상태 저장 + 바꾼 시각 기록-->
-	<update id = "updateSafety">
-		UPDATE member
-		SET safety_status     = #{status},
-			safety_updated_at = CURRENT_TIMESTAMP,
-			updated_at        = CURRENT_TIMESTAMP
-		WHERE member_num = #{memberNum}
-	</update>
-	
-	<!-- 내 안전 상태 읽기-->
-	<select id = "findMySafety" resultType = "map">
-		SELECT safety_status    AS "safetyStatus",
-			   safety_updated_at AS "safetyUpdatedAt"
-		FROM member
-		WHERE member_num = #{memberNum}
-	</select>
-	
-	<!-- 친구 삭제: 나->친구, 친구-> 나-->
-	<delete id="deleteFriend">
-		DELETE FROM friend
-		WHERE (member_id = #{memberNum} AND friend_id = #{friendNum})
-		  	OR (member_id = #{friendNum} AND friend_id = #{memberNum})
-	
-	</delete>
-	
-		
+    <!--
+        내 친구 목록: 도움 요청(HELP) → 확인 중(CHECKING) → 나머지 순, 같은 상태면 이름순
+        위치(member_location)는 친구가 '친구에게 위치 공유'를 켰을 때(Y)만 보냄
+        → 꺼져 있으면 위도·경도·갱신 시각이 모두 null (서버에서부터 안 보냄)
+    -->
+    <select id="findFriends" resultType="map">
+        SELECT m.member_num        AS "memberNum",
+               m.nickname          AS "nickname",
+               m.friend_code       AS "friendCode",
+               m.safety_status     AS "safetyStatus",
+               m.safety_updated_at AS "safetyUpdatedAt",
+               m.location_share_yn AS "locationShareYn",
+               f.created_at        AS "friendSince",
+               CASE WHEN m.location_share_yn = 'Y' THEN l.latitude   END AS "lat",
+               CASE WHEN m.location_share_yn = 'Y' THEN l.longitude  END AS "lng",
+               CASE WHEN m.location_share_yn = 'Y' THEN l.updated_at END AS "locationUpdatedAt"
+        FROM friend f
+        JOIN member m ON m.member_num = f.friend_id
+        LEFT JOIN member_location l ON l.member_id = m.member_num
+        WHERE f.member_id = #{memberNum}
+        ORDER BY CASE m.safety_status
+                     WHEN 'HELP'     THEN 0
+                     WHEN 'CHECKING' THEN 1
+                     ELSE 2
+                 END,
+                 m.nickname
+    </select>
+
+    <!-- 내 안전 상태 저장 + 바꾼 시각 기록 -->
+    <update id="updateSafety">
+        UPDATE member
+        SET safety_status     = #{status},
+            safety_updated_at = CURRENT_TIMESTAMP,
+            updated_at        = CURRENT_TIMESTAMP
+        WHERE member_num = #{memberNum}
+    </update>
+
+    <!-- 내 안전 상태 읽기 -->
+    <select id="findMySafety" resultType="map">
+        SELECT safety_status     AS "safetyStatus",
+               safety_updated_at AS "safetyUpdatedAt"
+        FROM member
+        WHERE member_num = #{memberNum}
+    </select>
+
+    <!-- 친구 삭제: 나 → 친구, 친구 → 나 두 줄을 한 번에 -->
+    <delete id="deleteFriend">
+        DELETE FROM friend
+        WHERE (member_id = #{memberNum} AND friend_id = #{friendNum})
+           OR (member_id = #{friendNum} AND friend_id = #{memberNum})
+    </delete>
+
 </mapper>

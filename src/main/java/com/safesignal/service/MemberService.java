@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.safesignal.domain.MemberDTO;
+import com.safesignal.domain.MemberLocationDto;
 import com.safesignal.domain.RegionDTO;
 import com.safesignal.mapper.MemberLocationMapper;
 import com.safesignal.mapper.MemberMapper;
@@ -204,6 +205,31 @@ public class MemberService {
         me.setAlertYn(yn);
         memberMapper.updateAlert(me);
         return null;
+    }
+
+    /**
+     * 마이페이지: 내 위치 갱신 (현재 위치로 업데이트 버튼)
+     * - member_location에 내 줄이 있으면 갱신(updateLocation)
+     * - 없으면(예전 회원) 새로 추가(insertLocation)
+     * 성공하면 null, 실패하면 이유 문장
+     */
+    @Transactional
+    public String updateMyLocation(String memberId, Double lat, Double lng) {
+        if (!isValidLocation(lat, lng)) return "위치 정보가 올바르지 않아요. 다시 시도해 주세요.";
+        MemberDTO me = memberMapper.findByMemberId(memberId);
+        if (me == null) return "회원 정보를 찾을 수 없어요. 다시 로그인해 주세요.";
+
+        int updated = memberLocationMapper.updateLocation(me.getMemberNum(), lat, lng);
+        if (updated == 0) {
+            memberLocationMapper.insertLocation(me.getMemberNum(), lat, lng);
+        }
+        return null;
+    }
+
+    /** 마이페이지: 내 저장된 위치 (없으면 null) */
+    public MemberLocationDto getMyLocation(Long memberNum) {
+        if (memberNum == null) return null;
+        return memberLocationMapper.findLocation(memberNum);
     }
 
     /** 위도·경도가 둘 다 있고 올바른 범위인지 (위도 -90~90, 경도 -180~180) */

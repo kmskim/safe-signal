@@ -20,6 +20,29 @@ const check = (id, on) => { const el = document.getElementById(id); if (el) el.c
 // 위치 공유 동의 시각 표시
 const showAgreed = (yn, at) => text('m-loc-agreed', yn === 'Y' && at ? `마지막 동의: ${at}` : '');
 
+// ===== 저장된 내 위치 표시 =====
+// 시부야역(DB 기본값)이면 "기본 위치"로 보고, 위치정보 사용 스위치는 꺼짐
+const DEFAULT_LAT = 35.658514, DEFAULT_LNG = 139.70133;
+const isDefaultLocation = loc => {
+  if (!loc || loc.lat == null || loc.lng == null) return true;
+  return Math.abs(Number(loc.lat) - DEFAULT_LAT) < 0.000001 && Math.abs(Number(loc.lng) - DEFAULT_LNG) < 0.000001;
+};
+const setLocSaved = (msg, kind) => {
+  const el = document.getElementById('m-loc-saved');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'loc-saved' + (kind ? ' is-' + kind : '');
+};
+// 위치 표시 + 스위치 켜짐/꺼짐을 DB 위치에 맞추기
+const showMyLocation = (loc, justNow) => {
+  const real = !isDefaultLocation(loc);
+  check('m-locuse', real);
+  if (!loc || loc.lat == null || loc.lng == null) { setLocSaved('📍 저장된 위치가 없어요', 'default'); return; }
+  if (!real) { setLocSaved('📍 기본 위치(시부야역)로 저장돼 있어요', 'default'); return; }
+  const lat = Number(loc.lat), lng = Number(loc.lng);
+  setLocSaved(`📍 저장된 위치: ${lat.toFixed(4)}, ${lng.toFixed(4)}${justNow ? ' · 방금 갱신' : ''}`, 'ok');
+};
+
 // ===== 친구코드 QR 만들기 =====
 // QR 안에는 "지금 접속한 주소/friend/add?code=코드" 가 들어감
 function renderQR(code) {
@@ -68,7 +91,7 @@ async function loadMyInfo() {
   } catch (e) {
     return;                      // 서버 연결 실패 → 시연 화면 그대로
   }
-  if (!data.loggedIn) { isMember = false; return; }   // 로그인 안 했거나 체험 계정
+  if (!data.loggedIn) { isMember = false; setLocSaved(''); return; }   // 로그인 안 했거나 체험 계정
   isMember = true;
 
   // 왼쪽 프로필 카드
@@ -98,6 +121,7 @@ async function loadMyInfo() {
   check('m-locshare', data.locationShareYn === 'Y');
   showAgreed(data.locationShareYn, data.locationAgreedAt);
   check('m-alert', data.alertYn === 'Y');
+  showMyLocation(data.myLocation, false);   // 저장된 내 위치 + 위치정보 사용 스위치
 }
 
 // 지역 목록을 먼저 채운 다음 내 정보를 넣어야 '여행 지역'이 제대로 선택됨
@@ -305,14 +329,89 @@ $('#f-info').onsubmit = async e => {
 };
 
 // ===== 이 기기에만 저장하는 설정 (DB 컬럼 없음) =====
+// 위치정보 사용 스위치는 이제 DB 위치로 정하므로 여기서 다루지 않음
 const LOCAL_KEY = 'jsafe-local-settings';
 const loadLocal = () => { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}'); } catch (e) { return {}; } };
 const saveLocal = obj => { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(obj)); } catch (e) {} };
 {
   const s = loadLocal();
-  if (typeof s.locUse === 'boolean') check('m-locuse', s.locUse);
   if (typeof s.locDanger === 'boolean') check('m-locdanger', s.locDanger);
   if (s.quake) value('m-quake', s.quake);
+}
+
+// ===== 위치를 서버에 저장 (켜기: 실제 위치 / 끄기: 기본 위치) =====
+async function sendMyLocation(lat, lng) {
+  const fd = new FormData();
+  fd.append('lat', Number(lat).toFixed(6));
+  fd.append('lng', Number(lng).toFixed(6));
+  const res = await fetch('/member/my-location', { method: 'POST', body: fd });
+  return res.json();
+}
+
+// 위치정보 사용 켜기 → 현재 위치를 받아서 저장
+function turnOnLocation(el) {
+  // 브라우저가 위치를 줄 수 없는 경우 (http IP 주소 등)
+  if (!('geolocation' in navigator) || !window.isSecureContext) {
+    el.checked = false;
+    toast('이 주소에서는 위치를 받을 수 없어요. localhost나 https 주소로 접속해 주세요');
+    return;
+  }
+
+  el.disabled = true;
+  setLocSaved('📍 위치를 확인하고 있어요… 브라우저 창이 뜨면 [허용]을 눌러 주세요 (최대 30초)', 'wait');
+
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      try {
+        const data = await sendMyLocation(pos.coords.latitude, pos.coords.longitude);
+        if (data.ok) {
+          showMyLocation(data.myLocation, true);
+          toast('현재 위치를 저장했어요');
+        } else {
+          await loadMyInfo();   // 스위치·표시를 DB 상태로 되돌리기
+          toast(esc(data.message || '위치를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'));
+        }
+      } catch (err) {
+        await loadMyInfo();
+        toast('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        el.disabled = false;
+      }
+    },
+    async err => {
+      el.disabled = false;
+      await loadMyInfo();       // 스위치·표시를 DB 상태로 되돌리기
+      toast(err.code === 1
+        ? '브라우저에서 위치를 막아 두었어요. 주소창 왼쪽 아이콘 → 위치 → 허용으로 바꿔 주세요'
+        : '위치를 가져오지 못했어요. 잠시 후 다시 시도해 주세요');
+    },
+    // 처음 위치를 찾을 때는 오래 걸릴 수 있어서 30초까지 기다림, 5분 안에 받은 위치는 다시 씀
+    { enableHighAccuracy: false, timeout: 30000, maximumAge: 300000 }
+  );
+}
+
+// 위치정보 사용 끄기 → 저장된 내 위치를 지우고 기본 위치(시부야역)로
+async function turnOffLocation(el) {
+  if (!confirm('위치정보 사용을 끌까요?\n저장된 내 위치를 지우고 기본 위치(시부야역)로 바꿔요.')) {
+    el.checked = true;          // 취소하면 스위치 원래대로
+    return;
+  }
+  el.disabled = true;
+  try {
+    const data = await sendMyLocation(DEFAULT_LAT, DEFAULT_LNG);
+    if (data.ok) {
+      showMyLocation(data.myLocation, false);
+      toast('위치정보 사용을 껐어요. 기본 위치(시부야역)로 바꿨어요');
+    } else {
+      await loadMyInfo();
+      toast(esc(data.message || '저장하지 못했어요. 잠시 후 다시 시도해 주세요.'));
+    }
+  } catch (err) {
+    await loadMyInfo();
+    toast('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  } finally {
+    el.disabled = false;
+  }
 }
 
 // ===== 위치정보 설정 =====
@@ -320,12 +419,17 @@ $('#f-loc').onchange = async e => {
   const el = e.target;
   if (el.type !== 'checkbox') return;
 
-  // 위치정보 사용, 위험할 때만 공유 → 이 기기에만 저장
-  if (el.id === 'm-locuse' || el.id === 'm-locdanger') {
-    const s = loadLocal();
-    if (el.id === 'm-locuse') s.locUse = el.checked;
-    if (el.id === 'm-locdanger') s.locDanger = el.checked;
-    saveLocal(s);
+  // 위치정보 사용 → 켜면 현재 위치 저장, 끄면 기본 위치로 (DB에 저장)
+  if (el.id === 'm-locuse') {
+    if (!isMember) { toast(el.checked ? '켰어요 (체험 계정은 저장되지 않아요)' : '껐어요 (체험 계정은 저장되지 않아요)'); return; }
+    if (el.checked) turnOnLocation(el);
+    else await turnOffLocation(el);
+    return;
+  }
+
+  // 위험할 때만 공유 → 이 기기에만 저장
+  if (el.id === 'm-locdanger') {
+    const s = loadLocal(); s.locDanger = el.checked; saveLocal(s);
     toast(el.checked ? '켰어요 (이 기기에만 저장)' : '껐어요 (이 기기에만 저장)');
     return;
   }

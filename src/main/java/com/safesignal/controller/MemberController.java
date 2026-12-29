@@ -105,6 +105,7 @@ public class MemberController {
         result.put("locationShareYn", m.getLocationShareYn());
         result.put("locationAgreedAt", m.getLocationAgreedAt() != null ? m.getLocationAgreedAt().format(DATETIME) : "");
         result.put("createdAt", m.getCreatedAt() != null ? m.getCreatedAt().format(DATE) : "");
+        result.put("myLocation", memberService.getMyLocation(m.getMemberNum()));   // 저장된 위치 {lat, lng} (없으면 null)
         return result;
     }
 
@@ -188,5 +189,26 @@ public class MemberController {
         MemberDTO fresh = memberService.getMember(login.getMemberId());
         session.setAttribute(LOGIN_MEMBER, fresh);
         return Map.of("ok", true, "alertYn", fresh.getAlertYn());
+    }
+
+    // 마이페이지: 내 위치 갱신 ('위치정보 사용' 스위치를 켤 때)
+    @PostMapping("/my-location")
+    public Map<String, Object> myLocation(@RequestParam(name = "lat", required = false) Double lat,
+                                          @RequestParam(name = "lng", required = false) Double lng,
+                                          HttpSession session) {
+        MemberDTO login = (MemberDTO) session.getAttribute(LOGIN_MEMBER);
+        if (login == null) {
+            return Map.of("ok", false, "message", "로그인이 필요해요. 다시 로그인해 주세요.");
+        }
+
+        String error = memberService.updateMyLocation(login.getMemberId(), lat, lng);
+        if (error != null) {
+            return Map.of("ok", false, "message", error);
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("ok", true);
+        result.put("myLocation", memberService.getMyLocation(login.getMemberNum()));   // 갱신된 위치 {lat, lng}
+        return result;
     }
 }

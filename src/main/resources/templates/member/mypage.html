@@ -89,6 +89,14 @@
     .agreed{display:block; margin-top:4px; font-size:12px; font-weight:700; color:#c98d5a}
     .local-tag{display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px;
       background:#eef0f3; color:#7a8594; font-size:11px; font-weight:700; vertical-align:middle}
+
+    /* 저장된 내 위치 */
+    .loc-saved{display:inline-flex; align-items:center; gap:5px; margin-top:6px; padding:4px 10px; border-radius:999px;
+      background:#f4f5f7; color:#5b6573; font-size:12px; font-weight:700}
+    .loc-saved:empty{display:none}
+    .loc-saved.is-wait{background:#f4f5f7; color:#7a8594}
+    .loc-saved.is-ok{background:#ecf8f2; color:#1d8a5a}
+    .loc-saved.is-default{background:#fbf3ea; color:#a0662f}
   </style>
 </head>
 <body class="sub">
@@ -175,7 +183,7 @@
         </form>
         <div class="panel" id="f-loc"><span id="loc"></span>
           <div class="p-title"><div><small>LOCATION</small><b>위치정보 설정</b></div></div>
-          <div class="set-row"><div><b>위치정보 사용<span class="local-tag">이 기기에만 저장</span></b><small>가까운 대피소 찾기와 길찾기에 써요</small></div><label class="sw"><input type="checkbox" id="m-locuse" checked aria-label="위치정보 사용"><i></i></label></div>
+          <div class="set-row"><div><b>위치정보 사용</b><small>켜면 현재 위치를 저장해서 대피소 찾기와 친구 안전 확인에 써요</small><span class="loc-saved" id="m-loc-saved" aria-live="polite"></span></div><label class="sw"><input type="checkbox" id="m-locuse" aria-label="위치정보 사용"><i></i></label></div>
           <div class="set-row"><div><b>친구에게 위치 공유</b><small>위험 상태일 때 친구 목록에 내 위치를 보여 줘요</small><span class="agreed" id="m-loc-agreed"></span></div><label class="sw"><input type="checkbox" id="m-locshare" aria-label="친구에게 위치 공유"><i></i></label></div>
           <div class="set-row"><div><b>위험할 때만 공유<span class="local-tag">이 기기에만 저장</span></b><small>평소에는 숨기고, 위험 상태로 바뀌면 자동 공유해요</small></div><label class="sw"><input type="checkbox" id="m-locdanger" aria-label="위험할 때만 공유"><i></i></label></div>
         </div>
@@ -202,7 +210,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
 <script src="/js/common.js" th:src="@{/js/common.js}"></script>
-<script src="/js/member/mypage.js" th:src="@{/js/member/mypage.js}"></script>
+<script src="/js/member/mypage.js" th:src="@{/js/member/mypage.js(v=2)}"></script>
 <script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
 </body>
 </html>

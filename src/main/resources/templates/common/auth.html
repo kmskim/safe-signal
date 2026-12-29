@@ -34,7 +34,25 @@
         <option value="13" selected>도쿄도</option>
       </select></label>
     </div>
-    <label class="auth-check"><input type="checkbox" name="alertYn" value="Y" checked> 재난 알림 받기 (선택한 지역에 재난이 생기면 알려 드려요)</label>
+
+    <!-- 재난 알림 받기: 체크하면 사이트에서 위치 사용 동의를 먼저 물어봄 -->
+    <label class="auth-check"><input type="checkbox" name="alertYn" value="Y" id="j-alert"> 재난 알림 받기 (선택한 지역과 내 위치 주변에 재난이 생기면 알려 드려요)</label>
+
+    <!-- 위치 사용 동의 상자 (체크했을 때만 보임) -->
+    <div class="j-consent" id="j-consent" hidden>
+      <b>📍 위치 정보 사용에 동의하시나요?</b>
+      <span>현재 위치를 저장해서 내 주변 재난 알림과 대피소 안내에 써요.<br>동의하지 않아도 가입할 수 있어요. (기본 위치: 시부야역)</span>
+      <div class="j-consent-btns">
+        <button type="button" class="j-yes" id="j-consent-yes">동의하고 위치 받기</button>
+        <button type="button" class="j-no" id="j-consent-no">위치 없이 진행</button>
+      </div>
+    </div>
+
+    <p class="j-loc-msg" id="j-loc-msg">체크하면 위치 정보 사용 동의를 물어봐요</p>
+    <!-- 동의하고 위치를 받았을 때만 값이 들어가고 전송됨 (없으면 기본 위치: 시부야역) -->
+    <input type="hidden" name="latitude"  id="j-lat" disabled>
+    <input type="hidden" name="longitude" id="j-lng" disabled>
+
     <button class="cta">가입하기 <svg><use href="#arrow"/></svg></button>
     <p class="auth-sw">이미 회원이신가요? <a href="#" data-tab="login">로그인</a></p>
   </form>
@@ -67,6 +85,36 @@
     @media (max-width:600px){
       html body #toast.toast{ top:76px !important; font-size:15px !important; padding:14px 20px !important; }
     }
+
+    /* ===== 회원가입: 위치 사용 동의 상자 ===== */
+    #authdlg .j-consent{
+      margin:-2px 0 6px 26px; padding:14px 16px; border-radius:14px;
+      background:#fbf8f4; border:1px solid #e6dccf; border-left:4px solid #c98d5a;
+    }
+    #authdlg .j-consent[hidden]{display:none !important}
+    #authdlg .j-consent b{display:block; font-size:14px; font-weight:800; color:#1f2a37}
+    #authdlg .j-consent span{display:block; margin-top:4px; font-size:12.5px; color:#5b6573; line-height:1.5}
+    #authdlg .j-consent-btns{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+    #authdlg .j-consent-btns button{
+      flex:1 1 auto; min-width:0; padding:9px 12px !important; border-radius:999px; cursor:pointer;
+      font-family:inherit; font-size:13px !important; font-weight:800; line-height:1.3;
+      width:auto !important; height:auto !important; margin:0 !important; box-shadow:none !important;
+    }
+    #authdlg .j-consent-btns .j-yes{background:#1f2a37 !important; color:#fff !important; border:1px solid #1f2a37 !important}
+    #authdlg .j-consent-btns .j-yes:hover{background:#344255 !important}
+    #authdlg .j-consent-btns .j-no{background:#fff !important; color:#1f2a37 !important; border:1px solid #d6dae0 !important}
+    #authdlg .j-consent-btns .j-no:hover{background:#f4f5f7 !important}
+
+    /* ===== 회원가입: 위치 안내 문구 ===== */
+    #authdlg .j-loc-msg{
+      margin:-4px 0 4px 26px; padding:8px 12px; border-radius:10px;
+      font-size:12.5px; font-weight:600; line-height:1.45;
+      background:#f4f5f7; color:#7a8594;
+    }
+    #authdlg .j-loc-msg[hidden]{display:none !important}
+    #authdlg .j-loc-msg.is-wait{ background:#f4f5f7; color:#5b6573 }
+    #authdlg .j-loc-msg.is-ok{ background:#ecf8f2; color:#1d8a5a }
+    #authdlg .j-loc-msg.is-default{ background:#fbf3ea; color:#a0662f }
   </style>
 
   <script>
@@ -90,6 +138,112 @@
           list.map(r => '<option value="' + esc(r.regionCode) + '">' + esc(r.nameKo) + '</option>').join('');
         sel.value = '13';   // 기본값: 도쿄도
       } catch (e) {}
+    })();
+
+    // 3) 재난 알림 받기 체크 → 사이트에서 위치 사용 동의를 먼저 받기
+    //    브라우저는 위치 허용을 사이트 단위로 한 번만 묻기 때문에,
+    //    가입하는 사람마다 직접 동의하도록 사이트 동의 상자를 매번 보여 줌
+    //    동의: 위치를 받아 숨은 칸에 넣고 가입할 때 같이 보냄
+    //    거부·실패·체크 해제: 위치 없이 가입 → 서버가 기본 위치(시부야역)로 저장
+    (() => {
+      const form    = document.getElementById('f-join');
+      const box     = document.getElementById('j-alert');
+      const consent = document.getElementById('j-consent');
+      const yesBtn  = document.getElementById('j-consent-yes');
+      const noBtn   = document.getElementById('j-consent-no');
+      const msg     = document.getElementById('j-loc-msg');
+      const lat     = document.getElementById('j-lat');
+      const lng     = document.getElementById('j-lng');
+      const btn     = form && form.querySelector('.cta');
+      if (!form || !box) return;
+
+      const DEFAULT_MSG = '체크하면 위치 정보 사용 동의를 물어봐요';
+      let seq = 0;   // 여러 번 바꿀 때 마지막 결과만 쓰기
+
+      const setMsg = (text, kind) => {
+        msg.hidden = !text;
+        msg.textContent = text || '';
+        msg.className = 'j-loc-msg' + (kind ? ' is-' + kind : '');
+      };
+      const clearLocation = () => {
+        lat.value = ''; lng.value = '';
+        lat.disabled = true; lng.disabled = true;   // 비활성 칸은 전송되지 않음
+      };
+      const setLocation = (la, ln) => {
+        lat.value = la.toFixed(6); lng.value = ln.toFixed(6);
+        lat.disabled = false; lng.disabled = false;
+      };
+      const showConsent = on => {
+        consent.hidden = !on;
+        if (btn) btn.disabled = on;   // 동의 여부를 고르기 전에는 가입 버튼 잠시 막기
+      };
+      const locating = on => {
+        if (btn) btn.disabled = on;
+        yesBtn.disabled = on; noBtn.disabled = on;
+      };
+
+      // 체크박스 바꿀 때
+      box.addEventListener('change', () => {
+        seq++;
+        clearLocation();
+        locating(false);
+        if (box.checked) {
+          showConsent(true);            // 동의 상자 펼치기
+          setMsg('');
+        } else {
+          showConsent(false);
+          setMsg(DEFAULT_MSG);
+        }
+      });
+
+      // 위치 없이 진행
+      noBtn.addEventListener('click', () => {
+        seq++;
+        clearLocation();
+        showConsent(false);
+        setMsg('위치 없이 가입돼요. 재난 알림은 받아요. (기본 위치: 시부야역)', 'default');
+      });
+
+      // 동의하고 위치 받기
+      yesBtn.addEventListener('click', () => {
+        const my = ++seq;
+        clearLocation();
+
+        // 브라우저가 위치를 줄 수 없는 경우 (http IP 주소 등)
+        if (!('geolocation' in navigator) || !window.isSecureContext) {
+          showConsent(false);
+          setMsg('이 주소에서는 위치를 받을 수 없어요. 기본 위치(시부야역)로 가입돼요.', 'default');
+          return;
+        }
+
+        showConsent(false);
+        setMsg('위치를 확인하고 있어요… 브라우저 창이 뜨면 [허용]을 눌러 주세요. 처음에는 최대 30초 걸릴 수 있어요', 'wait');
+        locating(true);
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            if (my !== seq || !box.checked) return;
+            setLocation(pos.coords.latitude, pos.coords.longitude);
+            setMsg('✓ 현재 위치를 받아왔어요. 내 위치 주변 재난도 알려 드려요.', 'ok');
+            locating(false);
+          },
+          err => {
+            if (my !== seq) return;
+            clearLocation();
+            setMsg(err.code === 1
+              ? '브라우저에서 위치를 막아 두었어요. 기본 위치(시부야역)로 가입돼요.'
+              : '위치를 가져오지 못했어요. 기본 위치(시부야역)로 가입돼요.', 'default');
+            locating(false);
+          },
+          // 처음 위치를 찾을 때는 오래 걸릴 수 있어서 30초까지 기다림, 5분 안에 받은 위치는 다시 씀
+          { enableHighAccuracy: false, timeout: 30000, maximumAge: 300000 }
+        );
+      });
+
+      // 가입 완료 후 폼이 비워지면 위치·동의 상자·안내도 처음 상태로
+      form.addEventListener('reset', () => {
+        seq++;
+        setTimeout(() => { clearLocation(); showConsent(false); locating(false); setMsg(DEFAULT_MSG); }, 0);
+      });
     })();
   </script>
 </dialog>
