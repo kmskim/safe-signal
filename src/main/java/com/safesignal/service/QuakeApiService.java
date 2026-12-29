@@ -4,7 +4,8 @@ import java.util.Arrays;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import com.safesignal.dto.QuakeDto;
+
+import com.safesignal.domain.QuakeDto;
 
 @Service
 public class QuakeApiService {

@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 import com.safesignal.domain.Disaster;
 import com.safesignal.domain.DisasterRegion;
-import com.safesignal.dto.QuakeDto;
+import com.safesignal.domain.QuakeDto;
 import com.safesignal.mapper.DisasterMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
