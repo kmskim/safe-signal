@@ -1,0 +1,398 @@
+{
+    "ko": {
+        "title": "재난별 행동요령",
+        "description": "재난을 고르면 전·중·후 행동을 알려 드려요.",
+        "pdf": "PDF 저장",
+        "summary": "핵심",
+        "phaseTitles": ["발생 전", "발생 중", "발생 후"],
+        "notice": "공식 경보와 현지 대피 지시를 우선하세요.",
+		"pdfGuide": {
+		    "title": "한눈에 보는 재난 행동요령",
+		    "subtitle": "일본 체류자를 위한 공통 안전 가이드",
+		    "preparationTitle": "공통 비상 준비물",
+		    "preparationHint": "미리 챙겨 두세요",
+		    "commonItems": [
+		        "생수 · 비상식량",
+		        "손전등 · 건전지",
+		        "휴대전화 · 충전기",
+		        "상비약 · 구급용품",
+		        "신분증 · 현금",
+		        "비상 가방"
+		    ],
+		    "extraPrepLabel": "추가 준비",
+		    "warningTitle": "대피가 우선입니다",
+		    "warningText": "긴급한 대피가 필요할 때는 준비물을 챙기느라 지체하지 마세요. 최신 공식 경보와 대피 안내를 따르세요.",
+		    "dateLabel": "생성일",
+		    "sourceLabels": [
+		        "JMA 지진·쓰나미",
+		        "JMA 태풍·폭우",
+		        "일본 정부 비상용품"
+		    ],
+		    "disasters": {
+		        "quake": {
+		            "phaseSummary": [
+		                "숙소 비상구와 낙하물 위험을 확인해요.",
+		                "머리를 보호하고 튼튼한 책상 아래에서 몸을 지켜요.",
+		                "여진과 낙하물에 주의하고 안전을 확인한 뒤 이동해요."
+		            ],
+		            "extraPrep": "튼튼한 신발 · 장갑"
+		        },
+		        "tsunami": {
+		            "phaseSummary": [
+		                "높은 곳과 쓰나미 대피 시설을 확인해요.",
+		                "해안에서 강하거나 긴 흔들림, 또는 경보가 있으면 즉시 고지대로 대피해요.",
+		                "경보와 주의보가 해제될 때까지 해안에 돌아가지 않아요."
+		            ],
+		            "extraPrep": "대피 경로 지도 · 비상 가방"
+		        },
+		        "typhoon": {
+		            "phaseSummary": [
+		                "창문을 잠그고 날아갈 물건을 정리해요.",
+		                "위험 지역은 미리 대피하고 강풍 때 외출을 삼가요.",
+		                "공식 안내와 주변 안전을 확인해요."
+		            ],
+		            "extraPrep": "휴대용 라디오 · 여분 건전지"
+		        },
+		        "rain": {
+		            "phaseSummary": [
+		                "침수·산사태 위험 구역과 대피로를 확인해요.",
+		                "위험 지역에서 일찍 대피하고 물에 잠긴 길은 피해요.",
+		                "공식 안내와 주변 안전을 확인한 뒤 이동해요."
+		            ],
+		            "extraPrep": "방수 포장된 필수품 · 우비"
+		        }
+		    }
+		},
+        "guides": {
+            "quake": {
+                "label": "지진",
+                "phases": [
+                    ["숙소의 비상구와 대피 경로를 확인하세요.", "물과 비상용품을 준비하세요."],
+                    ["몸을 낮추고 머리를 보호하세요.", "튼튼한 책상 아래로 몸을 피하세요.", "흔들리는 동안 밖으로 뛰어나가지 마세요."],
+                    ["여진과 낙하물에 주의하세요.", "대피가 필요하면 안전을 확인하고 계단을 이용하세요."]
+                ]
+            },
+            "tsunami": {
+                "label": "쓰나미",
+                "phases": [
+                    ["쓰나미 위험 지역과 대피 장소를 확인하세요.", "높은 지대로 이동하는 경로를 기억하세요."],
+                    ["해안에서 강한 흔들림이나 약해도 긴 흔들림을 느끼면 즉시 대피하세요.", "경보가 발령되면 해안과 하천에서 벗어나세요.", "높은 지대나 쓰나미 대피시설로 이동하세요."],
+                    ["경보와 주의보가 해제될 때까지 대피 장소에 머무르세요.", "반복되는 파도에 주의하고 해안으로 돌아가지 마세요."]
+                ]
+            },
+            "typhoon": {
+                "label": "태풍",
+                "phases": [
+                    ["기상정보와 교통 운행 정보를 확인하세요.", "창문을 닫고 외부 물건을 정리하세요."],
+                    ["불필요한 외출을 피하세요.", "안전한 건물 내부에서 창문과 떨어져 있으세요.", "침수나 산사태 위험 지역에서는 일찍 대피하세요."],
+                    ["공식 안전 안내를 확인하세요.", "파손된 시설이나 전선에 접근하지 마세요."]
+                ]
+            },
+            "rain": {
+                "label": "폭우",
+                "phases": [
+                    ["침수 및 산사태 위험 지역을 확인하세요.", "대피 장소와 이동 경로를 확인하세요."],
+                    ["하천과 침수된 도로, 지하 공간을 피하세요.", "경계 레벨 4에서는 위험 지역에서 대피하세요.", "외부 대피가 위험하다면 더 안전한 높은 곳으로 이동하세요."],
+                    ["물이 빠졌더라도 위험 지역에 접근하지 마세요.", "지자체의 안전 안내를 확인하세요."]
+                ]
+            }
+        }
+    },
+    "ja": {
+        "title": "災害別行動ガイド",
+        "description": "災害の種類を選び、発生前・発生中・発生後の行動を確認できます。",
+        "pdf": "PDF保存",
+        "summary": "ポイント",
+        "phaseTitles": ["発生前", "発生中", "発生後"],
+        "notice": "気象警報や自治体の避難指示を優先してください。",
+		"pdfGuide": {
+		    "title": "ひと目でわかる災害行動ガイド",
+		    "subtitle": "日本滞在者のための防災ガイド",
+		    "preparationTitle": "共通の非常用持ち出し品",
+		    "preparationHint": "事前に準備しましょう",
+		    "commonItems": [
+		        "飲料水・非常食",
+		        "懐中電灯・電池",
+		        "携帯電話・充電器",
+		        "常備薬・救急用品",
+		        "身分証明書・現金",
+		        "非常用持ち出し袋"
+		    ],
+		    "extraPrepLabel": "追加の備え",
+		    "warningTitle": "避難を最優先に",
+		    "warningText": "緊急時は、荷物の準備で避難を遅らせないでください。最新の警報や自治体の避難情報に従ってください。",
+		    "dateLabel": "作成日",
+		    "sourceLabels": [
+		        "気象庁 地震・津波",
+		        "気象庁 台風・大雨",
+		        "政府広報 非常用品"
+		    ],
+		    "disasters": {
+		        "quake": {
+		            "phaseSummary": [
+		                "宿泊施設の非常口と落下物の危険を確認しましょう。",
+		                "頭を守り、丈夫な机の下などで身を守りましょう。",
+		                "余震や落下物に注意し、安全を確認して移動しましょう。"
+		            ],
+		            "extraPrep": "丈夫な靴・手袋"
+		        },
+		        "tsunami": {
+		            "phaseSummary": [
+		                "高台や津波避難施設を確認しましょう。",
+		                "海岸で強い揺れや長い揺れを感じたら、または警報が出たら、すぐ高台へ避難しましょう。",
+		                "警報・注意報の解除まで海岸に戻らないでください。"
+		            ],
+		            "extraPrep": "避難経路地図・非常用持ち出し袋"
+		        },
+		        "typhoon": {
+		            "phaseSummary": [
+		                "窓の鍵をかけ、屋外の物を片付けましょう。",
+		                "危険区域から早めに避難し、強風時の外出を控えましょう。",
+		                "公式情報と周囲の安全を確認しましょう。"
+		            ],
+		            "extraPrep": "携帯ラジオ・予備電池"
+		        },
+		        "rain": {
+		            "phaseSummary": [
+		                "浸水・土砂災害の危険区域と避難経路を確認しましょう。",
+		                "危険区域から早めに避難し、冠水した道路を避けましょう。",
+		                "公式情報と周囲の安全を確認して移動しましょう。"
+		            ],
+		            "extraPrep": "防水した必需品・雨具"
+		        }
+		    }
+		},
+        "guides": {
+            "quake": {
+                "label": "地震",
+                "phases": [
+                    ["宿泊施設の非常口と避難経路を確認しましょう。", "水や非常用品を準備しましょう。"],
+                    ["姿勢を低くして頭を守りましょう。", "丈夫な机の下などに身を隠しましょう。", "揺れている間は外に飛び出さないでください。"],
+                    ["余震や落下物に注意しましょう。", "避難が必要な場合は、安全を確認して階段を使いましょう。"]
+                ]
+            },
+            "tsunami": {
+                "label": "津波",
+                "phases": [
+                    ["津波の危険区域と避難場所を確認しましょう。", "高台への避難経路を覚えておきましょう。"],
+                    ["海岸付近で強い揺れや弱くても長い揺れを感じたら、すぐに避難しましょう。", "津波警報が出たら海岸や川から離れましょう。", "高台や津波避難施設へ移動しましょう。"],
+                    ["警報・注意報が解除されるまで避難を続けましょう。", "津波は繰り返し来るため、海岸に戻らないでください。"]
+                ]
+            },
+            "typhoon": {
+                "label": "台風",
+                "phases": [
+                    ["気象情報と交通情報を確認しましょう。", "窓を閉め、屋外の物を片付けましょう。"],
+                    ["不要な外出を控えましょう。", "安全な建物の中で窓から離れましょう。", "浸水や土砂災害の危険区域から早めに避難しましょう。"],
+                    ["公式の安全情報を確認しましょう。", "壊れた設備や電線に近づかないでください。"]
+                ]
+            },
+            "rain": {
+                "label": "大雨",
+                "phases": [
+                    ["浸水や土砂災害の危険区域を確認しましょう。", "避難場所と避難経路を確認しましょう。"],
+                    ["川や冠水した道路、地下空間を避けましょう。", "警戒レベル4では危険な場所から避難しましょう。", "屋外への避難が危険な場合は、より安全な高い場所へ移動しましょう。"],
+                    ["水が引いても危険な場所に近づかないでください。", "自治体の安全情報を確認しましょう。"]
+                ]
+            }
+        }
+    },
+    "en": {
+        "title": "Disaster Safety Guide",
+        "description": "Choose a disaster to learn what to do before, during and after it.",
+        "pdf": "Save PDF",
+        "summary": "Tip",
+        "phaseTitles": ["Before", "During", "After"],
+        "notice": "Give priority to official alerts and local evacuation instructions.",
+		"pdfGuide": {
+		    "title": "Disaster Safety at a Glance",
+		    "subtitle": "A practical safety guide for visitors and residents in Japan",
+		    "preparationTitle": "Emergency Essentials",
+		    "preparationHint": "Prepare in advance",
+		    "commonItems": [
+		        "Water and emergency food",
+		        "Flashlight and batteries",
+		        "Phone and charger",
+		        "Medication and first aid kit",
+		        "Identification and cash",
+		        "Emergency backpack"
+		    ],
+		    "extraPrepLabel": "Extra items",
+		    "warningTitle": "Evacuation Comes First",
+		    "warningText": "Never delay urgent evacuation to collect belongings. Follow the latest official warnings and local evacuation instructions.",
+		    "dateLabel": "Created",
+		    "sourceLabels": [
+		        "JMA Earthquake and Tsunami",
+		        "JMA Typhoon and Rain",
+		        "Japan Government Supplies"
+		    ],
+		    "disasters": {
+		        "quake": {
+		            "phaseSummary": [
+		                "Check emergency exits and falling-object hazards.",
+		                "Protect your head and take cover under a sturdy table.",
+		                "Watch for aftershocks and falling objects. Move when safe."
+		            ],
+		            "extraPrep": "Sturdy shoes and gloves"
+		        },
+		        "tsunami": {
+		            "phaseSummary": [
+		                "Locate high ground and tsunami evacuation facilities.",
+		                "Near the coast, evacuate to high ground after strong or prolonged shaking or a tsunami warning.",
+		                "Do not return until warnings and advisories are lifted."
+		            ],
+		            "extraPrep": "Evacuation map and emergency bag"
+		        },
+		        "typhoon": {
+		            "phaseSummary": [
+		                "Lock windows and secure loose outdoor objects.",
+		                "Leave dangerous areas early. Avoid going out in strong winds.",
+		                "Check official updates and local safety conditions."
+		            ],
+		            "extraPrep": "Portable radio and spare batteries"
+		        },
+		        "rain": {
+		            "phaseSummary": [
+		                "Check flood and landslide risks and evacuation routes.",
+		                "Evacuate dangerous areas early. Avoid flooded roads.",
+		                "Check official updates before moving."
+		            ],
+		            "extraPrep": "Waterproofed essentials and rainwear"
+		        }
+		    }
+		},
+        "guides": {
+            "quake": {
+                "label": "Earthquake",
+                "phases": [
+                    ["Locate emergency exits and escape routes at your accommodation.", "Pack water and emergency essentials."],
+                    ["Get low and shield your head.", "Take cover beneath a sturdy table.", "Stay inside while the ground is shaking."],
+                    ["Watch for further tremors and falling objects.", "If evacuation is necessary, check that the route is safe and take the stairs."]
+                ]
+            },
+            "tsunami": {
+                "label": "Tsunami",
+                "phases": [
+                    ["Identify tsunami hazard zones and designated evacuation sites.", "Learn a route toward elevated ground."],
+                    ["Near the coast, flee immediately after intense shaking or even gentle shaking that lasts a long time.", "Move inland away from the shore and rivers when a tsunami warning is issued.", "Seek higher terrain or a designated tsunami refuge."],
+                    ["Stay sheltered until both warnings and advisories have ended.", "Successive waves are possible, so do not return to the waterfront."]
+                ]
+            },
+            "typhoon": {
+                "label": "Typhoon",
+                "phases": [
+                    ["Monitor forecasts and transport updates.", "Shut windows and secure loose outdoor objects."],
+                    ["Avoid unnecessary trips outside.", "Remain in a secure building, away from windows.", "Leave areas at risk of floods or landslides early."],
+                    ["Consult official safety updates.", "Keep clear of damaged structures and electrical cables."]
+                ]
+            },
+            "rain": {
+                "label": "Heavy Rain",
+                "phases": [
+                    ["Identify areas prone to flooding and slope failure.", "Locate evacuation sites and safe routes."],
+                    ["Keep away from rivers, submerged roads and underground areas.", "At Alert Level 4, leave locations exposed to danger.", "If going outside is unsafe, move to a safer elevated location."],
+                    ["Keep clear of hazardous areas even after floodwater recedes.", "Consult safety updates from local authorities."]
+                ]
+            }
+        }
+    },
+    "zh": {
+        "title": "灾害应对指南",
+        "description": "选择灾害类型，了解灾害发生前、发生时和发生后的应对措施。",
+        "pdf": "保存PDF",
+        "summary": "要点",
+        "phaseTitles": ["发生前", "发生时", "发生后"],
+        "notice": "请优先遵循官方预警和当地政府的疏散指示。",
+		"pdfGuide": {
+		    "title": "一目了然的灾害应对指南",
+		    "subtitle": "面向日本居住者和旅行者的安全指南",
+		    "preparationTitle": "通用应急物品",
+		    "preparationHint": "请提前准备",
+		    "commonItems": [
+		        "饮用水・应急食品",
+		        "手电筒・电池",
+		        "手机・充电器",
+		        "常用药・急救用品",
+		        "身份证件・现金",
+		        "应急背包"
+		    ],
+		    "extraPrepLabel": "额外准备",
+		    "warningTitle": "优先避难",
+		    "warningText": "需要紧急撤离时，不要因收拾物品而耽误避难。请遵循最新官方预警和当地政府的疏散指示。",
+		    "dateLabel": "生成日期",
+		    "sourceLabels": [
+		        "气象厅 地震与海啸",
+		        "气象厅 台风与暴雨",
+		        "日本政府 应急物品"
+		    ],
+		    "disasters": {
+		        "quake": {
+		            "phaseSummary": [
+		                "确认住宿地点的紧急出口及坠落物风险。",
+		                "保护头部，躲在坚固的桌子下等安全位置。",
+		                "注意余震和坠落物，确认安全后再移动。"
+		            ],
+		            "extraPrep": "结实的鞋子・手套"
+		        },
+		        "tsunami": {
+		            "phaseSummary": [
+		                "确认高地和海啸避难设施的位置。",
+		                "在海岸附近感到强烈或持续震动，或收到海啸警报时，立即前往高地避难。",
+		                "警报和注意报解除前不要返回海岸。"
+		            ],
+		            "extraPrep": "疏散路线地图・应急背包"
+		        },
+		        "typhoon": {
+		            "phaseSummary": [
+		                "锁好窗户，固定容易被风吹走的物品。",
+		                "尽早撤离危险区域，强风期间避免外出。",
+		                "确认官方信息和周围环境是否安全。"
+		            ],
+		            "extraPrep": "便携式收音机・备用电池"
+		        },
+		        "rain": {
+		            "phaseSummary": [
+		                "确认洪水和山体滑坡风险区域及疏散路线。",
+		                "尽早撤离危险区域，避开积水道路。",
+		                "确认官方信息及周围安全后再移动。"
+		            ],
+		            "extraPrep": "防水包装的必需品・雨具"
+		        }
+		    }
+		},
+        "guides": {
+            "quake": {
+                "label": "地震",
+                "phases": [
+                    ["确认住宿地点的紧急出口和疏散路线。", "准备饮用水和应急物品。"],
+                    ["降低身体姿势，保护头部。", "躲在坚固的桌子下。", "震动期间不要突然跑到室外。"],
+                    ["注意余震和坠落物。", "如需疏散，请确认安全后使用楼梯。"]
+                ]
+            },
+            "tsunami": {
+                "label": "海啸",
+                "phases": [
+                    ["确认海啸危险区域和避难场所。", "熟悉前往高地的疏散路线。"],
+                    ["在海岸附近感到强烈震动或持续时间较长的轻微震动时，立即撤离。", "发布海啸警报后，远离海岸和河流。", "前往高地或指定的海啸避难设施。"],
+                    ["在警报和注意报解除前继续避难。", "海啸可能反复来袭，不要返回海岸。"]
+                ]
+            },
+            "typhoon": {
+                "label": "台风",
+                "phases": [
+                    ["关注天气预报和交通信息。", "关闭窗户并固定室外物品。"],
+                    ["避免不必要的外出。", "留在安全的建筑物内，远离窗户。", "尽早撤离可能发生洪水或山体滑坡的危险区域。"],
+                    ["查看官方安全信息。", "不要靠近受损设施或电线。"]
+                ]
+            },
+            "rain": {
+                "label": "暴雨",
+                "phases": [
+                    ["确认洪水和山体滑坡危险区域。", "确认避难场所和疏散路线。"],
+                    ["远离河流、积水道路和地下空间。", "警戒级别达到4级时，撤离危险区域。", "如果外出撤离存在危险，请转移到更安全的高处。"],
+                    ["即使积水退去，也不要进入危险区域。", "关注当地政府发布的安全信息。"]
+                ]
+            }
+        }
+    }
+}

@@ -1,21 +1,136 @@
+(() => {
+    const languageSelect = document.querySelector('#guide-language');
+    const pdfButton = document.querySelector('#guide-pdf-btn');
+    const cards = document.querySelector('#gcards');
+    const steps = document.querySelector('#steps');
+    const phase = document.querySelector('#phase');
 
-{
+    const dataUrl = new URL(
+        '../../data/guide-data.json',
+        document.currentScript.src
+    );
 
-const PH={지진:[['흔들리기 전','가구를 벽에 고정하고, 숙소 대피 경로를 확인해요','비상 가방(물·보조배터리·여권 사본)을 준비해요'],['흔들릴 때','책상 아래에서 머리를 보호해요','불을 끄려 하지 말고, 밖으로 뛰어나가지 않아요'],['흔들린 뒤','문을 열어 출구를 확보해요','엘리베이터 대신 계단으로 대피소로 이동해요']],
- 태풍:[['오기 전','창문을 닫고 날아갈 물건을 실내로 옮겨요','교통 운행 정보를 확인해요'],['지날 때','창가에서 떨어진 실내에 머물러요','외출하지 않아요'],['지난 뒤','쓰러진 전선이나 간판에 다가가지 않아요','숙소에 피해가 있으면 프런트에 알려요']],
- 호우:[['오기 전','지하 공간과 하천 근처 숙소를 피해요','해저드맵에서 침수 지역을 확인해요'],['내릴 때','지하철역 지하 통로를 피해요','침수 지역이면 높은 층으로 이동해요'],['그친 뒤','물에 잠긴 길은 걷지 않아요','피난 지시가 풀릴 때까지 기다려요']],
- 화재:[['나기 전','숙소 비상구 위치를 확인해요','객실 소화기 위치를 봐 둬요'],['났을 때','젖은 천으로 코와 입을 막아요','몸을 낮추고 벽을 따라 이동해요'],['나온 뒤','다시 들어가지 않아요','안전한 곳에서 119에 신고해요']]};
-function drawPhase(){const k=G[gi][1],P=PH[k];$('#phase').innerHTML=P.map((p,i)=>`<div><h4><i>${i+1}</i>${p[0]}</h4><ul>${p.slice(1).map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
-// 가이드
-const G=[['quake','지진','대피 요령',['책상 아래로 들어가 머리를 보호해요','흔들림이 멈추면 문을 열어 출구를 확보해요','엘리베이터 대신 계단으로 대피해요']],
-['typhoon','태풍','대비 요령',['창문을 닫고 창가에서 멀리 떨어져요','외출을 줄이고 운행 정보를 확인해요','정전에 대비해 휴대폰을 충전해 둬요']],
-['rain','호우','대비 요령',['지하 공간과 하천 근처를 피해요','침수 지역이면 높은 층으로 이동해요','피난 지시가 나오면 바로 대피해요']],
-['fire','화재','대응 요령',['젖은 천으로 코와 입을 막아요','몸을 낮추고 벽을 따라 이동해요','안전한 곳에서 119에 신고해요']]];
-let gi=0;
-function drawG(){
-  $('#gcards').innerHTML=G.map((g,i)=>`<button class="gc" aria-pressed="${i==gi}" data-i="${i}">${ic(g[0])}<b>${g[1]}</b><small>${g[2]}</small></button>`).join('');
-  $('#steps').innerHTML=G[gi][3].map((s,i)=>`<div><b>${i+1}단계</b>${s}</div>`).join('');drawPhase();
-}
-$('#gcards').onclick=e=>{const b=e.target.closest('.gc');if(b){gi=+b.dataset.i;drawG()}}; drawG();
+    const types = [
+        { id: 'quake', icon: 'quake' },
+        { id: 'tsunami', icon: 'alert' },
+        { id: 'typhoon', icon: 'typhoon' },
+        { id: 'rain', icon: 'rain' }
+    ];
 
-}
+    let guideData = {};
+    let language = 'ko';
+    let selected = 'quake';
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g,
+            char => '&#' + char.charCodeAt(0) + ';');
+    }
+
+    // 재난 가이드 화면 출력
+    function renderGuide() {
+        const data = guideData[language];
+        const guide = data.guides[selected];
+
+        document.querySelector('#guide-title').textContent =
+            data.title;
+
+        document.querySelector('#guide-description').textContent =
+            data.description;
+
+			pdfButton.textContent = data.pdf + ' ↓';
+			pdfButton.disabled = false;
+
+        // 재난 선택 카드
+        cards.innerHTML = types.map(type => `
+            <button type="button" class="gc"
+                    data-id="${type.id}"
+                    aria-pressed="${type.id === selected}">
+                ${ic(type.icon)}
+                <b>${escapeHtml(data.guides[type.id].label)}</b>
+            </button>
+        `).join('');
+
+        // 핵심 행동요령
+        steps.innerHTML = guide.phases[1].map((text, i) => `
+            <div>
+                <b>${escapeHtml(data.summary)} ${i + 1}</b>
+                ${escapeHtml(text)}
+            </div>
+        `).join('');
+
+        // 발생 전, 중, 후 행동요령
+        phase.innerHTML = guide.phases.map((items, i) => `
+            <div>
+                <h4>
+                    <i>${i + 1}</i>
+                    ${escapeHtml(data.phaseTitles[i])}
+                </h4>
+                <ul>
+                    ${items.map(text =>
+                        `<li>${escapeHtml(text)}</li>`
+                    ).join('')}
+                </ul>
+            </div>
+        `).join('');
+
+        // 공식 안전정보 안내
+        let notice = document.querySelector('#guide-notice');
+
+        if (!notice) {
+            notice = document.createElement('p');
+            notice.id = 'guide-notice';
+            phase.after(notice);
+        }
+
+        notice.textContent = data.notice + ' ';
+
+        const source = document.createElement('a');
+        source.href = 'https://www.jma.go.jp/jma/indexe.html';
+        source.textContent = 'JMA';
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+        notice.append(source);
+    }
+
+    // 재난 선택 이벤트
+    cards.addEventListener('click', event => {
+        const button = event.target.closest('[data-id]');
+        if (!button) return;
+        selected = button.dataset.id;
+        renderGuide();
+    });
+
+    // 언어 변경 이벤트
+    languageSelect.addEventListener('change', event => {
+        if (!guideData[event.target.value]) return;
+        language = event.target.value;
+        renderGuide();
+    });
+
+	// PDF 다운로드 이벤트
+	pdfButton.addEventListener('click', () => {
+
+	    window.location.href =
+	        '/api/pdf/guide?language=' + encodeURIComponent(language);
+
+	});
+	
+    // JSON 데이터 불러오기
+    fetch(dataUrl)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Guide data loading failed');
+            }
+            return response.json();
+        })
+        .then(data => {
+            guideData = data;
+            language = guideData[languageSelect.value]
+                ? languageSelect.value : 'ko';
+            renderGuide();
+        })
+        .catch(error => {
+            console.error('재난 가이드 로딩 실패:', error);
+            phase.textContent = '가이드 정보를 불러오지 못했습니다.';
+        });
+})();

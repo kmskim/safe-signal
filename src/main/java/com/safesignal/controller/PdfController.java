@@ -44,4 +44,28 @@ public class PdfController {
             .body(pdf);
 
     }
+ // 언어별 공통 재난 행동요령 PDF 다운로드
+    @GetMapping("/api/pdf/guide")
+    public ResponseEntity<byte[]> downloadGuide(
+            @RequestParam(
+                name = "language",
+                defaultValue = "ko"
+            ) String language) throws IOException {
+
+        language = switch (language) {
+            case "ko", "ja", "en", "zh" -> language;
+            default -> "ko";
+        };
+
+        byte[] pdf = pdfService.createGuidePdf(language);
+
+        return ResponseEntity.ok()
+            .header(
+                HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=\"J-Safe-Disaster-"
+                    + language + ".pdf\""
+            )
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdf);
+    }
 }
