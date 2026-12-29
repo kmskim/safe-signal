@@ -3,7 +3,9 @@ package com.safesignal.service;
 import java.util.List;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import com.safesignal.dto.QuakeDto;
+
+import com.safesignal.domain.QuakeDto;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -15,7 +17,7 @@ public class DisasterScheduler {
     private final QuakeApiService quakeApiService;
     private final DisasterService disasterService;
 
-    @Scheduled(initialDelay = 10_000, fixedDelay = 6000_000)		//완성되면60초로변경.
+    @Scheduled(initialDelay = 10_000, fixedDelay = 60_000)		//완성되면60초로변경.
     public void collect() {
         log.info("[수집 시작] thread={}", Thread.currentThread().getName());
         try {

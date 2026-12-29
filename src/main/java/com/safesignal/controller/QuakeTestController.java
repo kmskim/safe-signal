@@ -3,7 +3,8 @@ package com.safesignal.controller;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-import com.safesignal.dto.QuakeDto;
+
+import com.safesignal.domain.QuakeDto;
 import com.safesignal.service.DisasterService;
 import com.safesignal.service.QuakeApiService;
 
