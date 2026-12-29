@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.safesignal.mapper.MemberLocationMapper.xml">
+    <!-- 컬럼을 DTO 필드명(lat, lng)으로 매핑. 회원당 1행이라고 가정하고 LIMIT 1 -->
+    <select id="findLocation" resultType="MemberLocationDto">
+        SELECT latitude AS lat, longitude AS lng
+        FROM member_location
+        WHERE member_id = #{memberId}
+        LIMIT 1
+    </select>
+
+    <!-- 갱신: 좌표와 함께 업데이트 시간도 현재 시각으로 -->
+    <update id="updateLocation">
+        UPDATE member_location
+        SET latitude = #{lat},
+        longitude = #{lng},
+        updated_at = CURRENT_TIMESTAMP
+        WHERE member_id = #{memberId}
+    </update>
+
+    <!-- 신규: 행이 없을 때 추가 -->
+    <insert id="insertLocation">
+        INSERT INTO member_location (member_id, latitude, longitude, updated_at)
+        VALUES (#{memberId}, #{lat}, #{lng}, CURRENT_TIMESTAMP)
+    </insert>
+</mapper>
