@@ -1,6 +1,6 @@
 package com.safesignal.mapper;
 
-import com.safesignal.dto.ShelterMarkerDto;
+import com.safesignal.domain.ShelterMarkerDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

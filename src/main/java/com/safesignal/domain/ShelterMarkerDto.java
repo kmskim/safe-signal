@@ -1,4 +1,4 @@
-package com.safesignal.dto;
+package com.safesignal.domain;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;

@@ -1,4 +1,4 @@
-package com.safesignal.dto;
+package com.safesignal.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;

@@ -5,8 +5,8 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import com.safesignal.dto.ShelterDetailDto;   // 실제 DTO 패키지 경로로
-import com.safesignal.dto.ShelterMarkerDto;
+import com.safesignal.domain.ShelterDetailDto;   // 실제 DTO 패키지 경로로
+import com.safesignal.domain.ShelterMarkerDto;
 
 @Mapper
 public interface ShelterMapper {

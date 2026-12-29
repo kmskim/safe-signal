@@ -1,7 +1,7 @@
 package com.safesignal.service;
 
-import com.safesignal.dto.ShelterDetailDto;
-import com.safesignal.dto.ShelterMarkerDto;
+import com.safesignal.domain.ShelterDetailDto;
+import com.safesignal.domain.ShelterMarkerDto;
 import com.safesignal.mapper.ShelterMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

@@ -5,8 +5,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 // ↓ 아래 두 import는 실제 DTO·Service 패키지 경로로 바꾸세요 (IntelliJ에서 Alt+Enter로 자동 import)
-import com.safesignal.dto.ShelterDetailDto;
-import com.safesignal.dto.ShelterMarkerDto;
+import com.safesignal.domain.ShelterDetailDto;
+import com.safesignal.domain.ShelterMarkerDto;
 import com.safesignal.service.ShelterService;
 
 @RestController

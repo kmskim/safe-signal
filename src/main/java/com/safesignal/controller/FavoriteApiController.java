@@ -8,8 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import com.safesignal.CurrentMember;
-import com.safesignal.dto.ShelterMarkerDto;
+import com.safesignal.domain.ShelterMarkerDto;
 import com.safesignal.service.FavoriteService;
 
 @RestController

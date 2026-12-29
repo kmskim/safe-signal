@@ -21,7 +21,6 @@
             updated_at = CURRENT_TIMESTAMP
         WHERE member_id = #{memberId}
     </update>
-	<!--안녀아세요-->
     <!--
         신규(회원가입): 위치 한 줄 저장
         - 위도·경도가 둘 다 있으면: 회원 번호 + 위도 + 경도

@@ -1,6 +1,6 @@
 package com.safesignal.service;
 
-import com.safesignal.dto.ShelterMarkerDto;
+import com.safesignal.domain.ShelterMarkerDto;
 import com.safesignal.mapper.FavoriteMapper;
 import com.safesignal.mapper.ShelterMapper;
 import lombok.RequiredArgsConstructor;
