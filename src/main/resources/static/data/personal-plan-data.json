@@ -1,0 +1,111 @@
+{
+    "ko": {
+        "title": "나의 대피 계획서",
+        "demo": "테스트 문서",
+        "personal": "개인 맞춤",
+        "region": "체류 지역",
+        "regionUnset": "미설정",
+        "start": "출발 위치",
+        "selectedStart": "선택한 출발 위치",
+        "shelter": "즐겨찾기 대피소",
+        "destination": "목적지",
+        "distance": "출발지 기준 직선거리",
+        "directions": "Google Maps - 온라인 도보 길찾기",
+        "emergency": "일본 공식 긴급 연락처",
+        "fireAmbulance": "화재 및 구급",
+        "police": "경찰",
+        "visitorSupport": "JNTO 방문자 지원 (24시간)",
+        "communication": "긴급 의사소통",
+        "phrases": [
+            "도와주세요.",
+            "대피소는 어디예요?",
+            "구급차를 불러주세요."
+        ],
+        "notice1": "직선거리는 실제 도보거리와 다릅니다. 지도는 위치 확인용입니다.",
+        "notice2": "재난 발생 시 공식 경보와 현지 대피 지시를 우선하세요.",
+        "source": "JNTO 연락처 안내"
+    },
+    "ja": {
+        "title": "私の避難計画書",
+        "demo": "テスト文書",
+        "personal": "個人用",
+        "region": "滞在地域",
+        "regionUnset": "未設定",
+        "start": "出発地点",
+        "selectedStart": "選択した出発地点",
+        "shelter": "お気に入りの避難所",
+        "destination": "目的地",
+        "distance": "出発地点からの直線距離",
+        "directions": "Google Maps - オンライン徒歩ルート",
+        "emergency": "日本の緊急連絡先",
+        "fireAmbulance": "消防・救急",
+        "police": "警察",
+        "visitorSupport": "JNTO 旅行者サポート（24時間）",
+        "communication": "緊急時の会話",
+        "phrases": [
+            "助けてください。",
+            "避難所はどこですか？",
+            "救急車を呼んでください。"
+        ],
+        "notice1": "直線距離は実際の徒歩距離とは異なります。地図は位置確認用です。",
+        "notice2": "災害時は公式の警報や自治体の避難指示を優先してください。",
+        "source": "JNTO 連絡先案内"
+    },
+    "en": {
+        "title": "My Evacuation Plan",
+        "demo": "Demo",
+        "personal": "Personal",
+        "region": "Stay Area",
+        "regionUnset": "Not set",
+        "start": "Starting Point",
+        "selectedStart": "Selected Starting Point",
+        "shelter": "Saved Shelter",
+        "destination": "Destination",
+        "distance": "Straight-line distance",
+        "directions": "Google Maps - Online Walking Directions",
+        "emergency": "Emergency Contacts in Japan",
+        "fireAmbulance": "Fire / Ambulance",
+        "police": "Police",
+        "visitorSupport": "JNTO Visitor Support (24 hours)",
+        "communication": "Emergency Communication",
+        "phrases": [
+            "Please help me.",
+            "Where is the evacuation shelter?",
+            "Please call an ambulance."
+        ],
+        "notice1": "Straight-line distance differs from walking distance. Map for reference only.",
+        "notice2": "Follow official alerts and local evacuation instructions.",
+        "source": "JNTO Contact Information"
+    },
+    "zh": {
+        "title": "我的避难计划",
+        "demo": "测试文档",
+        "personal": "个人专用",
+        "region": "停留地区",
+        "regionUnset": "未设置",
+        "start": "出发地点",
+        "selectedStart": "选定的出发地点",
+        "shelter": "收藏的避难所",
+        "destination": "目的地",
+        "distance": "从出发地点计算的直线距离",
+        "directions": "Google Maps - 在线步行导航",
+        "emergency": "日本紧急联系方式",
+        "fireAmbulance": "消防与急救",
+        "police": "警察",
+        "visitorSupport": "JNTO 游客援助（24小时）",
+        "communication": "紧急沟通用语",
+        "phrases": [
+            "请帮助我。",
+            "避难所在哪里？",
+            "请叫救护车。"
+        ],
+        "notice1": "直线距离与实际步行距离不同。地图仅供位置参考。",
+        "notice2": "发生灾害时，请优先遵循官方预警和当地疏散指示。",
+        "source": "JNTO 联系方式"
+    },
+    "japanesePhrases": [
+        "助けてください。",
+        "避難所はどこですか？",
+        "救急車を呼んでください。"
+    ]
+}

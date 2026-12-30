@@ -21,13 +21,43 @@ public class PersonalPlanService {
     private final MemberService memberService;
     private final FavoriteService favoriteService;
     private final ShelterService shelterService;
+    
+ // PDF 출력 언어 결정
+    public String resolveLanguage(
+            HttpSession session, String requestedLanguage) {
+
+        currentMember.requireId(session);
+
+        // 사용자가 직접 선택한 언어 우선
+        if (isSupportedLanguage(requestedLanguage)) {
+            return requestedLanguage;
+        }
+
+        // 선택하지 않았다면 회원 설정 언어 사용
+        MemberDTO member = (MemberDTO) session.getAttribute(
+            MemberController.LOGIN_MEMBER
+        );
+
+        String language = member.getLang();
+
+        return isSupportedLanguage(language) ? language : "ko";
+    }
+
+    // 지원 언어 확인
+    private boolean isSupportedLanguage(String language) {
+        return "ko".equals(language)
+            || "ja".equals(language)
+            || "en".equals(language)
+            || "zh".equals(language);
+    }
 
     // 개인 맞춤 PDF에 필요한 데이터 생성
     public PersonalPlanDTO createPlan(
             HttpSession session,
             long shelterId,
             double startLat,
-            double startLng) {
+            double startLng,
+            String language) {
 
         // 로그인 회원 확인
         long memberId = currentMember.requireId(session);
@@ -85,8 +115,8 @@ public class PersonalPlanService {
 
         // 회원 체류 지역 조회
         String regionName = memberService.getRegionName(
-            member.getRegionCode(), "ko"
-        );
+        	    member.getRegionCode(), language
+        	);
 
         if (regionName == null || regionName.isBlank()) {
             regionName = "미설정";

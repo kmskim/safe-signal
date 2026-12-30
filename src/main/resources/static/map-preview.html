@@ -103,13 +103,13 @@
             </div>
         </div>
 
-        <button type="button" class="secondary" id="current-location">
-            현재 위치 사용
-        </button>
+		<button type="button" class="secondary" id="current-location">
+		    마이페이지 저장 위치 사용
+		</button>
 
-        <button type="button" class="secondary" id="demo-location">
-            도쿄역 테스트 좌표 입력
-        </button>
+		<button type="button" class="secondary" id="demo-location">
+		    신주쿠역 테스트 좌표 입력
+		</button>
 
         <button type="submit" id="preview" disabled>
             지도 생성
@@ -194,36 +194,65 @@
         }
     }
 
-    // 테스트용 도쿄역 좌표
-    document.querySelector('#demo-location')
-        .addEventListener('click', () => {
-            invalidate();
-            latInput.value = 35.681236;
-            lngInput.value = 139.767125;
-            status.textContent = '도쿄역 테스트 좌표를 입력했습니다.';
-        });
+	// 테스트용 신주쿠역 좌표
+	document.querySelector('#demo-location')
+	    .addEventListener('click', () => {
+	        invalidate();
+	        latInput.value = 35.69026;
+	        lngInput.value = 139.70051;
+	        status.textContent = '신주쿠역 테스트 좌표를 입력했습니다.';
+	    });
 
-    // 사용자가 허용한 경우에만 현재 위치 조회
-    document.querySelector('#current-location')
-        .addEventListener('click', () => {
-            if (!navigator.geolocation) {
-                status.textContent = '위치 조회를 지원하지 않습니다.';
-                return;
-            }
+		// 마이페이지에 저장된 위치 불러오기
+		document.querySelector('#current-location')
+		    .addEventListener('click', async () => {
+		        try {
+		            const response = await fetch('/member/info', {
+		                cache: 'no-store'
+		            });
 
-            navigator.geolocation.getCurrentPosition(
-                position => {
-                    invalidate();
-                    latInput.value = position.coords.latitude;
-                    lngInput.value = position.coords.longitude;
-                    status.textContent = '현재 위치를 가져왔습니다.';
-                },
-                () => {
-                    status.textContent = '위치를 가져오지 못했습니다.';
-                },
-                { timeout: 10000, maximumAge: 0 }
-            );
-        });
+		            if (!response.ok) {
+		                throw new Error('회원 정보 조회 실패');
+		            }
+
+		            const data = await response.json();
+
+		            if (!data.loggedIn) {
+		                throw new Error('로그인이 필요합니다.');
+		            }
+
+		            const loc = data.myLocation;
+
+		            if (!loc || loc.lat == null || loc.lng == null) {
+		                throw new Error('마이페이지에 저장된 위치가 없습니다.');
+		            }
+
+		            const lat = Number(loc.lat);
+		            const lng = Number(loc.lng);
+
+		            if (!Number.isFinite(lat) || !Number.isFinite(lng)
+		                    || Math.abs(lat) > 90 || Math.abs(lng) > 180
+		                    || lat === 0 || lng === 0) {
+		                throw new Error('저장된 위치 정보가 올바르지 않습니다.');
+		            }
+
+		            // 마이페이지와 동일한 기본 위치 판별
+		            if (Math.abs(lat - 35.658514) < 0.000001
+		                    && Math.abs(lng - 139.70133) < 0.000001) {
+		                throw new Error('마이페이지에서 위치정보 사용을 켜 주세요.');
+		            }
+
+		            invalidate();
+
+		            latInput.value = lat;
+		            lngInput.value = lng;
+
+		            status.textContent = '마이페이지 저장 위치를 불러왔습니다.';
+
+		        } catch (error) {
+		            status.textContent = error.message;
+		        }
+		    });
 
     // 실제 개인 맞춤 데이터 조회 및 지도 생성
     form.addEventListener('submit', async event => {

@@ -162,6 +162,10 @@
                     <button type="button">
                         재난 정보 확인
                     </button>
+					
+					<button type="button" data-action="personal-pdf">
+					    개인 맞춤 PDF 만들기
+					</button>
 
                 </div>
 
@@ -417,11 +421,12 @@
 
             send: '질문 보내기',
 
-            suggestions: [
-                '대피소 찾기',
-                '도움 요청 일본어',
-                '재난 정보 확인'
-            ],
+			suggestions: [
+			    '대피소 찾기',
+			    '도움 요청 일본어',
+			    '재난 정보 확인',
+			    '개인 맞춤 PDF 만들기'
+			],
 
             loading:
                 '답변을 생성하고 있습니다...',
@@ -453,11 +458,12 @@
 
             send: '質問を送信',
 
-            suggestions: [
-                '避難所を探す',
-                '助けを求める日本語',
-                '災害情報を確認する'
-            ],
+			suggestions: [
+			    '避難所を探す',
+			    '助けを求める日本語',
+			    '災害情報を確認する',
+			    '個人用PDFを作成'
+			],
 
             loading:
                 '回答を生成しています...',
@@ -489,11 +495,12 @@
 
             send: 'Send question',
 
-            suggestions: [
-                'Find a shelter',
-                'Ask for help in Japanese',
-                'Check disaster information'
-            ],
+			suggestions: [
+			    'Find a shelter',
+			    'Ask for help in Japanese',
+			    'Check disaster information',
+			    'Create personal PDF'
+			],
 
             loading:
                 'Generating an answer...',
@@ -525,11 +532,12 @@
 
             send: '发送问题',
 
-            suggestions: [
-                '寻找避难所',
-                '用日语求助',
-                '查看灾害信息'
-            ],
+			suggestions: [
+			    '寻找避难所',
+			    '用日语求助',
+			    '查看灾害信息',
+			    '生成个人避难计划PDF'
+			],
 
             loading:
                 '正在生成回答...',
@@ -717,88 +725,123 @@
 	}
 
 
-	// 테스트 PDF 다운로드 안내
-	function showDemoPdf(question) {
+	// 개인 맞춤 PDF 생성 안내
+	function showPersonalPdf(question) {
 
-	    // 사용자 질문 출력
 	    appendMessage('mine', question);
 
-	    // 언어별 PDF 안내 문구
+	    const language = aiLanguage;
+
 	    const messages = {
-
-	        ko: [
-	            '테스트용 안전 가이드 PDF입니다.',
-	            'PDF 다운로드'
-	        ],
-
-	        ja: [
-	            'テスト用の防災ガイドPDFです。',
-	            'PDFをダウンロード'
-	        ],
-
-	        en: [
-	            'Here is your demo safety guide.',
-	            'Download PDF'
-	        ],
-
-	        zh: [
-	            '这是测试版安全指南PDF。',
-	            '下载PDF'
-	        ]
-
+	        ko: '개인 맞춤 대피 계획을 만들어 드릴게요.',
+	        ja: '個人用の避難計画を作成します。',
+	        en: 'Let’s create your personal evacuation plan.',
+	        zh: '为您制定个人避难计划。'
 	    };
 
-	    const labels = messages[aiLanguage] || messages.ko;
+	    const errors = {
+	        ko: 'PDF 기능을 불러오지 못했습니다.',
+	        ja: 'PDF機能を読み込めませんでした。',
+	        en: 'Could not load the PDF feature.',
+	        zh: '无法加载PDF功能。'
+	    };
 
-
-	    // AI 안내 말풍선 생성
 	    const message = appendMessage(
 	        'assistant',
-	        labels[0]
+	        messages[language] || messages.ko
 	    );
 
+	    const host = document.createElement('div');
 
-	    // PDF 다운로드 버튼 생성
-	    const download = document.createElement('a');
+	    message.appendChild(host);
 
-	    download.className = 'quick-pdf-download';
+	    import('/js/ai/personal-plan.js')
 
-		download.href =
-		'/api/pdf/demo?language='
-		+ encodeURIComponent(aiLanguage);
+	        .then(module => {
 
-	    download.download = 'J-Safe-Guide.pdf';
+	            module.mountPersonalPlan(host, language);
 
-	    download.textContent = labels[1] + ' ↓';
+	            log.scrollTop = log.scrollHeight;
 
+	        })
 
-	    // 말풍선에 버튼 추가
-	    message.appendChild(download);
+	        .catch(error => {
 
-	    log.scrollTop = log.scrollHeight;
+	            console.error('개인 맞춤 PDF 오류:', error);
+
+	            host.textContent = errors[language] || errors.ko;
+
+	        });
 
 	}
 	
-		async function say(question) {
+	// AI 답변의 기본 마크다운 표시
+	function renderAiAnswer(element, answer) {
+
+	    element.replaceChildren();
+
+	    const lines = String(answer).split(/\r?\n/);
+
+	    lines.forEach((line, index) => {
+
+	        // 목록 기호 변환
+	        line = line.replace(/^(\s*)[-*]\s+/, '$1• ');
+
+	        // 굵은 글씨 및 기울임체
+	        const pattern = /\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+
+	        let lastIndex = 0;
+
+	        for (const match of line.matchAll(pattern)) {
+
+	            element.appendChild(
+	                document.createTextNode(
+	                    line.slice(lastIndex, match.index)
+	                )
+	            );
+
+	            const tag = document.createElement(
+	                match[1] !== undefined ? 'strong' : 'em'
+	            );
+
+	            tag.textContent = match[1] ?? match[2];
+
+	            element.appendChild(tag);
+
+	            lastIndex = match.index + match[0].length;
+	        }
+
+	        element.appendChild(
+	            document.createTextNode(line.slice(lastIndex))
+	        );
+
+	        if (index < lines.length - 1) {
+
+	            element.appendChild(document.createElement('br'));
+
+	        }
+
+	    });
+	}
 	
-		question = String(question ?? '').trim();
-	
-		if (!question || aiLoading) {
-	
-		    return;
-	
-		}
-	
-		// PDF 요청이면 다운로드 기능 실행
-		if (isPdfRequest(question)) {
-	
-		    showDemoPdf(question);
-	
-		    return;
-	
-		}
-	
-		aiLoading = true;
+	async function say(question) {
+
+	question = String(question ?? '').trim();
+
+	// 빈 질문 및 중복 요청 방지
+	if (!question || aiLoading) {
+	    return;
+	}
+
+	// 개인 맞춤 PDF 요청 처리
+	if (isPdfRequest(question)) {
+
+	    showPersonalPdf(question);
+
+	    return;
+	}
+
+	aiLoading = true;
 
         const labels = getAiText();
 
@@ -893,7 +936,7 @@
 
 
             // AI 답변 출력
-            loading.textContent = data.answer;
+            renderAiAnswer(loading, data.answer);
 
 
             // 대피소 관련 질문에는 지도 링크 추가
@@ -970,18 +1013,25 @@
     }
 
 
-    // 추천 질문 버튼 클릭
-    q('.quick-suggest').onclick = function(event) {
+	// 추천 질문 버튼 클릭
+	q('.quick-suggest').onclick = function(event) {
 
-        const button = event.target.closest('button');
+	    const button = event.target.closest('button');
 
-        if (button && !aiLoading) {
+	    if (!button || aiLoading) return;
 
-            say(button.textContent.trim());
+	    // PDF 생성 전용 버튼
+	    if (button.dataset.action === 'personal-pdf') {
 
-        }
+	        showPersonalPdf(button.textContent.trim());
 
-    };
+	        return;
+	    }
+
+	    // 일반 AI 질문
+	    say(button.textContent.trim());
+
+	};
 
 
     // 질문 입력 후 전송

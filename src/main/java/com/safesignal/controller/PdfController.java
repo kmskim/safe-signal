@@ -103,7 +103,7 @@ public class PdfController {
         return download(pdf, "J-Safe-Personal-Plan.pdf");
     }
 
-    // 5. 실제 개인 맞춤 대피 계획 데이터 조회
+ // 5. 실제 개인 맞춤 대피 계획 데이터 조회
     @PostMapping(
         value = "/api/pdf/personal-plan",
         consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE
@@ -112,10 +112,16 @@ public class PdfController {
             @RequestParam("shelterId") long shelterId,
             @RequestParam("startLat") double startLat,
             @RequestParam("startLng") double startLng,
+            @RequestParam(name = "language", required = false)
+            String language,
             HttpSession session) {
 
+        language = personalPlanService.resolveLanguage(
+            session, language
+        );
+
         PersonalPlanDTO plan = personalPlanService.createPlan(
-            session, shelterId, startLat, startLng
+            session, shelterId, startLat, startLng, language
         );
 
         return ResponseEntity.ok()
@@ -133,10 +139,16 @@ public class PdfController {
             @RequestParam("startLat") double startLat,
             @RequestParam("startLng") double startLng,
             @RequestParam("map") MultipartFile mapFile,
+            @RequestParam(name = "language", required = false)
+            String language,
             HttpSession session) throws IOException {
 
+        language = personalPlanService.resolveLanguage(
+            session, language
+        );
+
         PersonalPlanDTO plan = personalPlanService.createPlan(
-            session, shelterId, startLat, startLng
+            session, shelterId, startLat, startLng, language
         );
 
         BufferedImage map = readMapImage(mapFile);
@@ -145,9 +157,13 @@ public class PdfController {
             return ResponseEntity.badRequest().build();
         }
 
-        byte[] pdf = pdfService.createPersonalPdf(map, plan);
+        byte[] pdf = pdfService.createPersonalPdf(
+            map, plan, language
+        );
 
-        return download(pdf, "J-Safe-Personal-Plan.pdf");
+        return download(
+            pdf, "J-Safe-Personal-Plan-" + language + ".pdf"
+        );
     }
 
     // 7. 지도 이미지 검증 및 읽기

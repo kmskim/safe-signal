@@ -391,3 +391,19 @@ body:not(.sub):not(.logged):not(.emergency) .intro{top:22%!important}
 #quick-card-status[hidden] {
     display: none;
 }
+
+/* 개인 맞춤 PDF 전용 버튼 */
+.quick-suggest button[data-action="personal-pdf"] {
+    flex: 0 0 100%;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: #203B57;
+    border: 1px solid #203B57;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.quick-suggest button[data-action="personal-pdf"]:hover:not(:disabled) {
+    background: #315572;
+}
