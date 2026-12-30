@@ -96,4 +96,18 @@
         WHERE member_num = #{memberNum}
     </update>
 
+	<!-- ===== 회원탈퇴 ===== -->
+
+	<!--
+		회원 한 명 삭제
+		CASCADE로 friend(양쪽), member_location, travel_spot	
+		이 회원 줄도 DB가 함꼐 지움	
+	
+	-->
+	<delete id="deleteMember">
+		DELETE FROM member
+		WHERE member_num = #{memberNum}
+	</delete>
+	
+	
 </mapper>

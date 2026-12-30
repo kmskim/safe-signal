@@ -231,6 +231,25 @@ public class MemberService {
         if (memberNum == null) return null;
         return memberLocationMapper.findLocation(memberNum);
     }
+    
+    /**
+     * 회원탈퇴 : 성공하면 null, 실패하면 이유 문장
+     * - 지금 비밀번호가 맞을 때만 탈퇴(실수 방지)
+     * - member 한 줄만 지우면 CASCADE로 friend(양쪽), member_location, travel_spot,
+     * favorite_shelter, alert의 내 줄도 DB가 같이 지워짐
+     */
+   @Transactional
+   public String withdraw(String memberId, String password) {
+	   if(isBlank(password)) return "비밀번호를 입력해 주세요.";
+	   MemberDTO me = memberMapper.findByMemberId(memberId);
+	   if(me == null) return "회원 정보를 찾을 수 없어요. 다시 로그인해 주세요.";
+	   if(!encoder.matches(password, me.getPasswordHash())) return "비밀번호가 맞지 않아요.";
+	   
+	   int deleted = memberMapper.deleteMember(me.getMemberNum());
+	   if(deleted == 0) return "탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.";
+	   return null;
+   }
+   
 
     /** 위도·경도가 둘 다 있고 올바른 범위인지 (위도 -90~90, 경도 -180~180) */
     private boolean isValidLocation(Double lat, Double lng) {

@@ -40,7 +40,7 @@
     .qr-img img, .qr-img canvas{display:block; width:148px !important; height:148px !important}
     .qr-img:empty::after{content:"로그인하면 QR이 보여요"; font-size:12px; color:#7a8594}
     .qr-hint{margin:8px 0 0; font-size:12px; color:#7a8594; line-height:1.5}
-    .qr-hint b{color:#c98d5a}
+    .qr-hint b{color:#c98d5a; font-size:inherit !important; display:inline !important; font-weight:800}
 
     /* 친구코드로 추가 */
     .addcode{display:flex; gap:6px; margin-top:12px; padding-top:12px; border-top:1px solid #e3e6ea}
@@ -97,6 +97,13 @@
     .loc-saved.is-wait{background:#f4f5f7; color:#7a8594}
     .loc-saved.is-ok{background:#ecf8f2; color:#1d8a5a}
     .loc-saved.is-default{background:#fbf3ea; color:#a0662f}
+
+    /* 회원탈퇴: 비밀번호 확인 칸 */
+    .bye-pw{display:block; margin:14px 0 10px; max-width:360px}
+    .bye-pw span{display:block; margin-bottom:6px; font-size:13px; font-weight:800; color:#1f2a37}
+    .bye-pw input{width:100%; box-sizing:border-box; height:46px; padding:0 14px; border:1px solid #d6dae0; border-radius:12px;
+      background:#fff; font:inherit; font-size:14px}
+    .bye-pw input:focus{outline:none; border-color:#c62f45; box-shadow:0 0 0 3px rgba(198,47,69,.12)}
   </style>
 </head>
 <body class="sub">
@@ -196,7 +203,12 @@
         </form>
         <div class="panel danger-zone"><span id="leave"></span>
           <div class="p-title"><div><small style="color:#c62f45">DANGER ZONE</small><b>회원탈퇴</b></div></div>
-          <ul><li>등록한 여행지, 찜한 대피소, 친구 목록이 모두 사라져요.</li><li>탈퇴 후 같은 이메일로 30일 동안 다시 가입할 수 없어요.</li></ul>
+          <ul>
+            <li>친구 목록, 내 위치, 등록한 여행지, 찜한 대피소, 받은 알림이 모두 지워져요.</li>
+            <li>친구들의 친구 목록에서도 내가 사라져요.</li>
+            <li>지운 정보는 되돌릴 수 없어요.</li>
+          </ul>
+          <label class="bye-pw"><span>비밀번호 확인</span><input type="password" id="bye-pw" placeholder="지금 쓰고 있는 비밀번호" autocomplete="current-password"></label>
           <label><input type="checkbox" id="bye-ok">위 내용을 확인했고 탈퇴에 동의해요</label>
           <button class="btn-danger" id="bye" disabled>회원탈퇴</button>
         </div>
@@ -210,7 +222,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="/js/disaster/disasters.js" th:src="@{/js/disaster/disasters.js}"></script>
 <script src="/js/common.js" th:src="@{/js/common.js}"></script>
-<script src="/js/member/mypage.js" th:src="@{/js/member/mypage.js(v=2)}"></script>
+<script src="/js/member/mypage.js" th:src="@{/js/member/mypage.js(v=4)}"></script>
 <script src="/js/ai/shared-tools.js" th:src="@{/js/ai/shared-tools.js}"></script>
 </body>
 </html>
