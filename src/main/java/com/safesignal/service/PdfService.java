@@ -23,12 +23,22 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.awt.image.BufferedImage;
+import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+
 import org.apache.pdfbox.pdmodel.interactive.action.PDActionURI;
 import org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotationLink;
 import org.apache.pdfbox.pdmodel.interactive.annotation.PDBorderStyleDictionary;
 
 @Service
 public class PdfService {
+	
+	private final MapImageService mapImageService;
+
+	public PdfService(MapImageService mapImageService) {
+	    this.mapImageService = mapImageService;
+	}
 
     // =========================
     // 1. 언어별 폰트
@@ -904,6 +914,269 @@ public class PdfService {
       page.getAnnotations().add(link);
   
  }
+//개인 맞춤 대피 계획서 PDF 생성
+//기존 지도 테스트용
+public byte[] createPersonalDemoPdf() throws IOException {
 
+   BufferedImage map = mapImageService.createLocationMap(
+       35.681236, 139.767125,
+       35.684500, 139.759500
+   );
+
+   return createPersonalDemoPdf(map);
+}
+
+//전달받은 지도 이미지로 PDF 생성
+public byte[] createPersonalDemoPdf(BufferedImage map)
+       throws IOException {
+
+   double startLat = 35.681236;
+   double startLng = 139.767125;
+   double targetLat = 35.684500;
+   double targetLng = 139.759500;
+
+   // 직선거리 계산
+   long distance = Math.round(
+       mapImageService.calculateDistance(
+           startLat, startLng, targetLat, targetLng
+       )
+   );
+
+   // 길찾기 링크 생성
+   String directionsUrl =
+       mapImageService.createDirectionsUrl(targetLat, targetLng);
+
+   try (PDDocument document = new PDDocument();
+        ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+
+       PDPage page = new PDPage(PDRectangle.A4);
+       document.addPage(page);
+
+       PDFont font = loadFont(document, "ko");
+       PDFont japaneseFont = loadFont(document, "ja");
+
+       PDFont bold = new PDType1Font(
+           Standard14Fonts.FontName.HELVETICA_BOLD
+       );
+
+       String navy = "#203B57";
+       String gray = "#657483";
+       String black = "#25313C";
+       String light = "#F2F5F7";
+       String white = "#FFFFFF";
+       String red = "#B42A34";
+
+       float pageWidth = page.getMediaBox().getWidth();
+       float pageHeight = page.getMediaBox().getHeight();
+
+       float margin = 42;
+       float width = pageWidth - margin * 2;
+
+       try (PDPageContentStream content =
+               new PDPageContentStream(document, page)) {
+
+           // =========================
+           // 1. 상단 헤더
+           // =========================
+
+           drawBox(content, 0, 0, pageWidth, 95, navy);
+
+           drawText(content, bold, 20,
+               42, 30, "J-Safe.", white);
+
+           drawText(content, bold, 9,
+               355, 28, "PERSONAL EVACUATION PLAN", white);
+
+           drawText(content, font, 24,
+               42, 72, "나의 대피 계획서", white);
+
+           drawText(content, font, 10,
+               480, 72, "테스트 문서", white);
+
+
+           // =========================
+           // 2. 체류 지역 및 출발지
+           // =========================
+
+           drawBox(content, 42, 108, width, 54, light);
+
+           drawText(content, font, 10,
+               55, 126, "체류 지역", gray);
+
+           drawText(content, font, 15,
+               55, 149, "도쿄도 (예시)", navy);
+
+           drawText(content, font, 10,
+               310, 126, "출발 위치", gray);
+
+           drawText(content, font, 15,
+               310, 149, "도쿄역 부근 (예시)", navy);
+
+
+           // =========================
+           // 3. 목적지 및 거리
+           // =========================
+
+           drawText(content, font, 15,
+               42, 187, "즐겨찾기 대피소", navy);
+
+           drawBox(content, 42, 198, width, 48, light);
+
+           drawText(content, font, 14,
+               55, 218, "예시 목적지", black);
+
+           drawText(content, font, 9,
+               55, 235, "실제 지정 대피소가 아닙니다.", gray);
+
+           drawText(content, bold, 22,
+               420, 221, distance + " m", navy);
+
+           drawText(content, font, 9,
+               420, 236, "출발지 기준 직선거리", gray);
+
+
+           // =========================
+           // 4. 지도 범례
+           // =========================
+
+           drawBox(content, 42, 255, 8, 8, "#236ECD");
+
+           drawText(content, font, 10,
+               56, 263, "출발 위치", black);
+
+           drawBox(content, 150, 255, 8, 8, red);
+
+           drawText(content, font, 10,
+               164, 263, "목적지", black);
+
+
+           // =========================
+           // 5. 지도 이미지 삽입
+           // =========================
+
+           PDImageXObject mapImage =
+               LosslessFactory.createFromImage(document, map);
+
+           float mapHeight =
+               width * map.getHeight() / map.getWidth();
+
+           content.drawImage(
+               mapImage,
+               margin,
+               pageHeight - 273 - mapHeight,
+               width,
+               mapHeight
+           );
+
+
+           // =========================
+           // 6. 구글 지도 길찾기 버튼
+           // =========================
+
+           drawBox(content, 42, 552, width, 29, navy);
+
+           drawText(content, font, 12,
+               56, 571, "Google Maps - 현재 위치에서 도보 길찾기", white);
+
+           addGuideLink(
+               page, 42, 552, width, 29, directionsUrl
+           );
+
+
+           // =========================
+           // 7. 긴급 연락처
+           // =========================
+
+           drawText(content, font, 15,
+               42, 602, "일본 공식 긴급 연락처", navy);
+
+           drawBox(content, 42, 612, 250, 42, "#FAEEEE");
+           drawBox(content, 303, 612, 250, 42, light);
+
+           drawText(content, bold, 23,
+               55, 640, "119", red);
+
+           drawText(content, font, 12,
+               120, 638, "화재 및 구급", black);
+
+           drawText(content, bold, 23,
+               316, 640, "110", navy);
+
+           drawText(content, font, 12,
+               382, 638, "경찰", black);
+
+           drawBox(content, 42, 662, width, 26, light);
+
+           drawText(content, font, 11,
+               55, 679, "JNTO 방문자 지원 (24시간)", black);
+
+           drawText(content, bold, 13,
+               405, 680, "050-3816-2787", navy);
+
+
+           // =========================
+           // 8. 긴급 의사소통 문장
+           // =========================
+
+           drawText(content, font, 15,
+               42, 710, "긴급 의사소통", navy);
+
+           String[] korean = {
+               "도와주세요.",
+               "대피소는 어디예요?",
+               "구급차를 불러주세요."
+           };
+
+           String[] japanese = {
+               "助けてください。",
+               "避難所はどこですか？",
+               "救急車を呼んでください。"
+           };
+
+           for (int i = 0; i < korean.length; i++) {
+
+               float y = 730 + i * 20;
+
+               drawText(content, font, 11,
+                   48, y, korean[i], black);
+
+               drawText(content, japaneseFont, 12,
+                   295, y, japanese[i], navy);
+           }
+
+
+           // =========================
+           // 9. 하단 안내 및 날짜
+           // =========================
+
+           drawBox(content, 42, 782, width, 30, light);
+
+           drawText(content, font, 9,
+               50, 793,
+               "직선거리는 실제 도보거리와 다릅니다. 지도는 위치 확인용입니다.",
+               gray);
+
+           drawText(content, font, 9,
+               50, 805,
+               "재난 발생 시 공식 경보와 현지 대피 지시를 우선하세요.",
+               gray);
+
+           drawText(content, font, 9,
+               42, 829, "JNTO 연락처 안내", navy);
+
+           addGuideLink(page, 42, 819, 105, 14,
+               "https://www.japan.travel/ko/plan/hotline/");
+
+           drawText(content, bold, 9,
+               350, 829,
+               LocalDate.now() + "  |  J-Safe.  01 / 01",
+               gray);
+       }
+
+       document.save(output);
+
+       return output.toByteArray();
+   }
+}
  
 }
