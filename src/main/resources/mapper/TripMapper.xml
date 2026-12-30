@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.safesignal.mapper.TripMapper">
+
+    <!-- 내 여행지 목록 (여행 시작일 순) -->
+    <select id="findByMember" resultType="TripDto">
+        SELECT spot_id   AS id,
+        spot_name,
+        region_code,
+        latitude  AS lat,
+        longitude AS lng,
+        start_date,
+        end_date,
+        memo
+        FROM travel_spot
+        WHERE member_id = #{memberId}
+        ORDER BY start_date NULLS LAST, spot_id
+    </select>
+
+    <!-- 추가: 생성된 spot_id를 t.id로 돌려받음 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="t.id" keyColumn="spot_id">
+        INSERT INTO travel_spot (member_id, region_code, spot_name, latitude, longitude, start_date, end_date, memo, created_at)
+        VALUES (#{memberId}, #{t.regionCode}, #{t.spotName},
+        #{t.lat, jdbcType=NUMERIC}, #{t.lng, jdbcType=NUMERIC},
+        #{t.startDate}, #{t.endDate}, #{t.memo, jdbcType=VARCHAR}, CURRENT_TIMESTAMP)
+    </insert>
+
+    <!-- 수정: 내 여행지만 (member_id 조건 때문에 남의 것은 0행 → 404) -->
+    <update id="update">
+        UPDATE travel_spot
+        SET region_code = #{t.regionCode},
+        spot_name   = #{t.spotName},
+        latitude    = #{t.lat, jdbcType=NUMERIC},
+        longitude   = #{t.lng, jdbcType=NUMERIC},
+        start_date  = #{t.startDate},
+        end_date    = #{t.endDate},
+        memo        = #{t.memo, jdbcType=VARCHAR}
+        WHERE spot_id = #{id} AND member_id = #{memberId}
+    </update>
+
+    <!-- 삭제: 내 여행지만 -->
+    <delete id="delete">
+        DELETE FROM travel_spot
+        WHERE spot_id = #{id} AND member_id = #{memberId}
+    </delete>
+</mapper>
