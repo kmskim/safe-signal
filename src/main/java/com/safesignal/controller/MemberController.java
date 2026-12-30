@@ -211,4 +211,22 @@ public class MemberController {
         result.put("myLocation", memberService.getMyLocation(login.getMemberNum()));   // 갱신된 위치 {lat, lng}
         return result;
     }
+    
+    // 마이페이지: 회원탈퇴 (비밀번호 확인 후 삭제 → 세션 끝내기)
+    @PostMapping("/withdraw")
+    public Map<String, Object> withdraw(@RequestParam(name = "password", required = false) String password,
+                                        HttpSession session) {
+        MemberDTO login = (MemberDTO) session.getAttribute(LOGIN_MEMBER);
+        if (login == null) {
+            return Map.of("ok", false, "message", "로그인이 필요해요. 다시 로그인해 주세요.");
+        }
+
+        String error = memberService.withdraw(login.getMemberId(), password);
+        if (error != null) {
+            return Map.of("ok", false, "message", error);
+        }
+
+        session.invalidate();   // 탈퇴했으니 로그인 상태도 끝냄
+        return Map.of("ok", true);
+    }
 }

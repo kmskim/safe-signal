@@ -329,7 +329,7 @@ $('#f-info').onsubmit = async e => {
 };
 
 // ===== 이 기기에만 저장하는 설정 (DB 컬럼 없음) =====
-// 위치정보 사용 스위치는 이제 DB 위치로 정하므로 여기서 다루지 않음
+// 위치정보 사용 스위치는 DB 위치로 정하므로 여기서 다루지 않음
 const LOCAL_KEY = 'jsafe-local-settings';
 const loadLocal = () => { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}'); } catch (e) { return {}; } };
 const saveLocal = obj => { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(obj)); } catch (e) {} };
@@ -502,8 +502,47 @@ $('#f-alert').onsubmit = async e => {
   }
 };
 
-// ===== 회원탈퇴 (아직 시연 — 방식 정한 뒤 서버 연결) =====
-$('#bye-ok').onchange = e => $('#bye').disabled = !e.target.checked;
-$('#bye').onclick = () => { toast('시연이라 실제로 탈퇴되지 않아요'); };
+// ===== 회원탈퇴 =====
+// 비밀번호 입력 + 동의 체크를 둘 다 해야 버튼이 눌림
+const updateByeButton = () => {
+  $('#bye').disabled = !($('#bye-ok').checked && $('#bye-pw').value.trim());
+};
+$('#bye-ok').onchange = updateByeButton;
+$('#bye-pw').addEventListener('input', updateByeButton);
+
+$('#bye').onclick = async () => {
+  // 체험 계정은 실제로 탈퇴되지 않음
+  if (!isMember) { toast('체험 계정은 탈퇴할 수 없어요'); return; }
+
+  if (!confirm('정말 탈퇴할까요?\n친구 목록, 위치, 여행지, 찜한 대피소, 알림이 모두 지워지고 되돌릴 수 없어요.')) return;
+
+  const btn = $('#bye');
+  btn.disabled = true;
+  try {
+    const fd = new FormData();
+    fd.append('password', $('#bye-pw').value);
+    const res = await fetch('/member/withdraw', { method: 'POST', body: fd });
+    const data = await res.json();
+
+    if (data.ok) {
+      // 탈퇴 완료 → 로그인 표시 지우기, 다른 탭도 로그아웃, 홈에서 안내 문구
+      try {
+        sessionStorage.removeItem('jsafe-user');
+        sessionStorage.setItem('jsafe-msg', '회원탈퇴가 완료됐어요. 그동안 J-Safe를 이용해 주셔서 감사해요.');
+        localStorage.setItem('jsafe-logout', String(Date.now()));
+      } catch (err) {}
+      location.replace('/');   // 뒤로 가기로 마이페이지에 다시 오지 않게
+      return;
+    }
+
+    toast(esc(data.message || '탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.'));
+    $('#bye-pw').value = '';
+    $('#bye-pw').focus();
+    updateByeButton();
+  } catch (err) {
+    toast('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    updateByeButton();
+  }
+};
 
 }
