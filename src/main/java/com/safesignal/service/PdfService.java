@@ -8,6 +8,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.safesignal.domain.PersonalPlanDTO;
+
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -928,12 +930,31 @@ public byte[] createPersonalDemoPdf() throws IOException {
 
 //전달받은 지도 이미지로 PDF 생성
 public byte[] createPersonalDemoPdf(BufferedImage map)
-       throws IOException {
+        throws IOException {
 
-   double startLat = 35.681236;
-   double startLng = 139.767125;
-   double targetLat = 35.684500;
-   double targetLng = 139.759500;
+    PersonalPlanDTO plan = new PersonalPlanDTO(
+        "도쿄도 (예시)",
+        "도쿄역 부근 (예시)",
+        "예시 목적지",
+        "실제 지정 대피소가 아닙니다.",
+        35.681236,
+        139.767125,
+        35.684500,
+        139.759500,
+        true
+    );
+
+    return createPersonalPdf(map, plan);
+}
+
+public byte[] createPersonalPdf(
+        BufferedImage map, PersonalPlanDTO plan)
+        throws IOException {
+
+    double startLat = plan.startLat();
+    double startLng = plan.startLng();
+    double targetLat = plan.targetLat();
+    double targetLng = plan.targetLng();
 
    // 직선거리 계산
    long distance = Math.round(
@@ -975,64 +996,46 @@ public byte[] createPersonalDemoPdf(BufferedImage map)
        try (PDPageContentStream content =
                new PDPageContentStream(document, page)) {
 
-           // =========================
-           // 1. 상단 헤더
-           // =========================
+    	// =========================
+    	// 1. 상단 헤더
+    	// =========================
+    	drawBox(content, 0, 0, pageWidth, 95, navy);
+    	drawText(content, bold, 20,
+    	    42, 30, "J-Safe.", white);
+    	drawText(content, bold, 9,
+    	    355, 28, "PERSONAL EVACUATION PLAN", white);
+    	drawText(content, font, 24,
+    	    42, 72, "나의 대피 계획서", white);
+    	drawText(content, font, 10,
+    	    480, 72, plan.demo() ? "테스트 문서" : "개인 맞춤", white);
 
-           drawBox(content, 0, 0, pageWidth, 95, navy);
+    	// =========================
+    	// 2. 체류 지역 및 출발지
+    	// =========================
+    	drawBox(content, 42, 108, width, 54, light);
+    	drawText(content, font, 10,
+    	    55, 126, "체류 지역", gray);
+    	drawText(content, font, 15,
+    	    55, 149, plan.regionName(), navy);
+    	drawText(content, font, 10,
+    	    310, 126, "출발 위치", gray);
+    	drawText(content, font, 15,
+    	    310, 149, plan.startLabel(), navy);
 
-           drawText(content, bold, 20,
-               42, 30, "J-Safe.", white);
-
-           drawText(content, bold, 9,
-               355, 28, "PERSONAL EVACUATION PLAN", white);
-
-           drawText(content, font, 24,
-               42, 72, "나의 대피 계획서", white);
-
-           drawText(content, font, 10,
-               480, 72, "테스트 문서", white);
-
-
-           // =========================
-           // 2. 체류 지역 및 출발지
-           // =========================
-
-           drawBox(content, 42, 108, width, 54, light);
-
-           drawText(content, font, 10,
-               55, 126, "체류 지역", gray);
-
-           drawText(content, font, 15,
-               55, 149, "도쿄도 (예시)", navy);
-
-           drawText(content, font, 10,
-               310, 126, "출발 위치", gray);
-
-           drawText(content, font, 15,
-               310, 149, "도쿄역 부근 (예시)", navy);
-
-
-           // =========================
-           // 3. 목적지 및 거리
-           // =========================
-
-           drawText(content, font, 15,
-               42, 187, "즐겨찾기 대피소", navy);
-
-           drawBox(content, 42, 198, width, 48, light);
-
-           drawText(content, font, 14,
-               55, 218, "예시 목적지", black);
-
-           drawText(content, font, 9,
-               55, 235, "실제 지정 대피소가 아닙니다.", gray);
-
-           drawText(content, bold, 22,
-               420, 221, distance + " m", navy);
-
-           drawText(content, font, 9,
-               420, 236, "출발지 기준 직선거리", gray);
+    	// =========================
+    	// 3. 목적지 및 거리
+    	// =========================
+    	drawText(content, font, 15,
+    	    42, 187, "즐겨찾기 대피소", navy);
+    	drawBox(content, 42, 198, width, 48, light);
+    	drawText(content, plan.demo() ? font : japaneseFont, 14,
+    	    55, 218, plan.shelterName(), black);
+    	drawText(content, plan.demo() ? font : japaneseFont, 9,
+    	    55, 235, plan.shelterAddress(), gray);
+    	drawText(content, bold, 22,
+    	    420, 221, distance + " m", navy);
+    	drawText(content, font, 9,
+    	    420, 236, "출발지 기준 직선거리", gray);
 
 
            // =========================

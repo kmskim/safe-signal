@@ -1,64 +1,59 @@
 package com.safesignal.controller;
 
 import java.io.IOException;
-
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.awt.image.BufferedImage;
 import java.io.InputStream;
+import java.awt.image.BufferedImage;
+
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 
+import jakarta.servlet.http.HttpSession;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.CacheControl;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+
+import com.safesignal.domain.PersonalPlanDTO;
 import com.safesignal.service.PdfService;
+import com.safesignal.service.PersonalPlanService;
 
 @RestController
 public class PdfController {
 
     private final PdfService pdfService;
+    private final PersonalPlanService personalPlanService;
 
-    public PdfController(PdfService pdfService) {
+    public PdfController(
+            PdfService pdfService,
+            PersonalPlanService personalPlanService) {
+
         this.pdfService = pdfService;
+        this.personalPlanService = personalPlanService;
     }
 
+    // 1. 기존 테스트 PDF
     @GetMapping("/api/pdf/demo")
     public ResponseEntity<byte[]> downloadDemo(
+            @RequestParam(name = "language", defaultValue = "ko")
+            String language) throws IOException {
 
-        @RequestParam(
-            name = "language",
-            defaultValue = "ko"
-        ) String language
-
-    ) throws IOException {
-
-    	System.out.println("PDF 요청 언어: " + language);
         byte[] pdf = pdfService.createDemoPdf(language);
 
-        return ResponseEntity.ok()
-
-            .header(
-                HttpHeaders.CONTENT_DISPOSITION,
-                "attachment; filename=\"J-Safe-Guide.pdf\""
-            )
-
-            .contentType(MediaType.APPLICATION_PDF)
-            .body(pdf);
-
+        return download(pdf, "J-Safe-Guide.pdf");
     }
- // 언어별 공통 재난 행동요령 PDF 다운로드
+
+    // 2. 공통 재난 행동요령 PDF
     @GetMapping("/api/pdf/guide")
     public ResponseEntity<byte[]> downloadGuide(
-            @RequestParam(
-                name = "language",
-                defaultValue = "ko"
-            ) String language) throws IOException {
+            @RequestParam(name = "language", defaultValue = "ko")
+            String language) throws IOException {
 
         language = switch (language) {
             case "ko", "ja", "en", "zh" -> language;
@@ -67,17 +62,12 @@ public class PdfController {
 
         byte[] pdf = pdfService.createGuidePdf(language);
 
-        return ResponseEntity.ok()
-            .header(
-                HttpHeaders.CONTENT_DISPOSITION,
-                "attachment; filename=\"J-Safe-Disaster-"
-                    + language + ".pdf\""
-            )
-            .contentType(MediaType.APPLICATION_PDF)
-            .body(pdf);
+        return download(
+            pdf, "J-Safe-Disaster-" + language + ".pdf"
+        );
     }
-    
- // 개인 맞춤 PDF 테스트
+
+    // 3. 기존 개인 맞춤 PDF 테스트
     @GetMapping("/api/pdf/personal-preview")
     public ResponseEntity<byte[]> downloadPersonalPreview()
             throws IOException {
@@ -92,7 +82,8 @@ public class PdfController {
             .contentType(MediaType.APPLICATION_PDF)
             .body(pdf);
     }
- // Bright 지도 이미지로 개인 맞춤 PDF 생성
+
+    // 4. 기존 Bright 지도 테스트
     @PostMapping(
         value = "/api/pdf/personal-preview-bright",
         consumes = MediaType.MULTIPART_FORM_DATA_VALUE
@@ -101,57 +92,117 @@ public class PdfController {
             @RequestParam("map") MultipartFile mapFile)
             throws IOException {
 
-        // 테스트용 이미지 크기 제한
-        if (mapFile.isEmpty()
-                || mapFile.getSize() > 1024 * 1024) {
+        BufferedImage map = readMapImage(mapFile);
 
+        if (map == null) {
             return ResponseEntity.badRequest().build();
         }
 
-        BufferedImage map;
+        byte[] pdf = pdfService.createPersonalDemoPdf(map);
 
-        try (InputStream stream = mapFile.getInputStream();
-             ImageInputStream input =
-                     ImageIO.createImageInputStream(stream)) {
+        return download(pdf, "J-Safe-Personal-Plan.pdf");
+    }
 
+    // 5. 실제 개인 맞춤 대피 계획 데이터 조회
+    @PostMapping(
+        value = "/api/pdf/personal-plan",
+        consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE
+    )
+    public ResponseEntity<PersonalPlanDTO> getPersonalPlan(
+            @RequestParam("shelterId") long shelterId,
+            @RequestParam("startLat") double startLat,
+            @RequestParam("startLng") double startLng,
+            HttpSession session) {
+
+        PersonalPlanDTO plan = personalPlanService.createPlan(
+            session, shelterId, startLat, startLng
+        );
+
+        return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore())
+            .body(plan);
+    }
+
+    // 6. 실제 개인 맞춤 PDF 다운로드
+    @PostMapping(
+        value = "/api/pdf/personal",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<byte[]> downloadPersonalPdf(
+            @RequestParam("shelterId") long shelterId,
+            @RequestParam("startLat") double startLat,
+            @RequestParam("startLng") double startLng,
+            @RequestParam("map") MultipartFile mapFile,
+            HttpSession session) throws IOException {
+
+        PersonalPlanDTO plan = personalPlanService.createPlan(
+            session, shelterId, startLat, startLng
+        );
+
+        BufferedImage map = readMapImage(mapFile);
+
+        if (map == null) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        byte[] pdf = pdfService.createPersonalPdf(map, plan);
+
+        return download(pdf, "J-Safe-Personal-Plan.pdf");
+    }
+
+    // 7. 지도 이미지 검증 및 읽기
+    private BufferedImage readMapImage(MultipartFile mapFile)
+            throws IOException {
+
+        if (mapFile.isEmpty()
+                || mapFile.getSize() > 1024 * 1024) {
+            return null;
+        }
+
+        try (
+            InputStream stream = mapFile.getInputStream();
+            ImageInputStream input =
+                ImageIO.createImageInputStream(stream)
+        ) {
             if (input == null) {
-                return ResponseEntity.badRequest().build();
+                return null;
             }
 
             var readers = ImageIO.getImageReaders(input);
 
             if (!readers.hasNext()) {
-                return ResponseEntity.badRequest().build();
+                return null;
             }
 
             ImageReader reader = readers.next();
 
             try {
-
                 reader.setInput(input);
 
-                // PNG 및 테스트 이미지 해상도 검증
                 if (!reader.getFormatName().equalsIgnoreCase("JPEG")
                         || reader.getWidth(0) != 1440
                         || reader.getHeight(0) != 760) {
-
-                    return ResponseEntity.badRequest().build();
+                    return null;
                 }
 
-                map = reader.read(0);
+                return reader.read(0);
 
             } finally {
                 reader.dispose();
             }
         }
+    }
 
-        byte[] pdf = pdfService.createPersonalDemoPdf(map);
+    // 8. PDF 다운로드 공통 처리
+    private ResponseEntity<byte[]> download(
+            byte[] pdf, String filename) {
 
         return ResponseEntity.ok()
             .header(
                 HttpHeaders.CONTENT_DISPOSITION,
-                "attachment; filename=\"J-Safe-Personal-Plan.pdf\""
+                "attachment; filename=\"" + filename + "\""
             )
+            .cacheControl(CacheControl.noStore())
             .contentType(MediaType.APPLICATION_PDF)
             .body(pdf);
     }

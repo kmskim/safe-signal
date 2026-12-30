@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>J-Safe 지도 테스트</title>
+    <title>J-Safe 개인 맞춤 PDF</title>
 
     <link rel="stylesheet"
           href="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css">
@@ -13,244 +12,420 @@
         body {
             margin: 30px;
             background: #f4f5f7;
-            font-family: sans-serif;
             color: #203B57;
+            font-family: sans-serif;
         }
-
-        #map {
-            width: 720px;
-            max-width: 100%;
-            height: 380px;
+        .panel {
+            max-width: 720px;
+            padding: 24px;
+            background: white;
             border: 1px solid #dce1e6;
-            border-radius: 12px;
-            overflow: hidden;
+            border-radius: 16px;
         }
-
+        label {
+            display: block;
+            margin: 14px 0 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        select, input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce1e6;
+            border-radius: 8px;
+            background: white;
+        }
+        .coordinates {
+            display: flex;
+            gap: 12px;
+        }
+        .coordinates > div {
+            flex: 1;
+            min-width: 0;
+        }
         button {
-            margin-top: 18px;
-            padding: 12px 20px;
-            background: #203B57;
-            color: white;
+            margin-top: 12px;
+            padding: 12px 18px;
             border: none;
             border-radius: 8px;
+            background: #203B57;
+            color: white;
             cursor: pointer;
         }
-
+        button.secondary {
+            background: #edf1f5;
+            color: #203B57;
+        }
         button:disabled {
-            opacity: 0.5;
+            opacity: .5;
             cursor: default;
+        }
+        .map-wrap {
+            margin-top: 20px;
+            overflow-x: auto;
+            border-radius: 10px;
+        }
+        #map {
+            width: 720px;
+            height: 380px;
+            background: #edf1f5;
+        }
+        #status {
+            font-size: 13px;
+            color: #657483;
+            line-height: 1.6;
         }
     </style>
 </head>
 
 <body>
 
-    <h2>J-Safe · 지도 테스트</h2>
+<div class="panel">
+    <h2>나의 대피 계획서</h2>
 
-    <p>
-        🔵 출발 위치
-        &nbsp;&nbsp;
-        🔴 예시 목적지
-    </p>
+    <form id="plan-form">
+        <label for="shelter">즐겨찾기 대피소</label>
+        <select id="shelter" required>
+            <option value="">불러오는 중...</option>
+        </select>
 
-    <div id="map"></div>
+        <div class="coordinates">
+            <div>
+                <label for="start-lat">출발지 위도</label>
+                <input id="start-lat" type="number"
+                       step="any" min="-90" max="90" required>
+            </div>
+            <div>
+                <label for="start-lng">출발지 경도</label>
+                <input id="start-lng" type="number"
+                       step="any" min="-180" max="180" required>
+            </div>
+        </div>
 
-	<button id="save-map" disabled>
-	    개인 맞춤 PDF 저장
-	</button>
+        <button type="button" class="secondary" id="current-location">
+            현재 위치 사용
+        </button>
 
-    <script type="module">
+        <button type="button" class="secondary" id="demo-location">
+            도쿄역 테스트 좌표 입력
+        </button>
 
-        import * as maplibregl from
-            'https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs';
+        <button type="submit" id="preview" disabled>
+            지도 생성
+        </button>
+    </form>
 
-        // 출발지와 목적지 (경도, 위도)
-        const start = [139.767125, 35.681236];
-        const target = [139.759500, 35.684500];
+    <p id="status" role="status"></p>
+    <p>🔵 출발 위치　🔴 선택한 대피소</p>
 
-        // 지도 범위 설정
-        const bounds = new maplibregl.LngLatBounds(start, start)
-            .extend(target);
+    <div class="map-wrap">
+        <div id="map"></div>
+    </div>
 
-        // Bright 지도 생성
-        const map = new maplibregl.Map({
+    <button type="button" id="save-map" disabled>
+        개인 맞춤 PDF 저장 ↓
+    </button>
+</div>
 
-            container: 'map',
+<script type="module">
+    import * as maplibregl from
+        'https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs';
 
-            style: 'https://tiles.openfreemap.org/styles/bright',
+    const form = document.querySelector('#plan-form');
+    const shelterSelect = document.querySelector('#shelter');
+    const latInput = document.querySelector('#start-lat');
+    const lngInput = document.querySelector('#start-lng');
+    const previewButton = document.querySelector('#preview');
+    const saveButton = document.querySelector('#save-map');
+    const status = document.querySelector('#status');
 
-            bounds: bounds,
+    let map = null;
+    let prepared = null;
+    let revision = 0;
 
-            fitBoundsOptions: {
-                padding: 65,
-                maxZoom: 17
-            },
+    // 기존 지도 무효화
+    function invalidate() {
+        revision++;
+        prepared = null;
+        saveButton.disabled = true;
 
-            interactive: false,
+        if (map) {
+            map.remove();
+            map = null;
+        }
+    }
 
-            pixelRatio: 2,
+    form.addEventListener('input', invalidate);
 
-            canvasContextAttributes: {
-                preserveDrawingBuffer: true
+    // 즐겨찾기 대피소 불러오기
+    async function loadFavorites() {
+        try {
+            const response = await fetch('/api/me/favorites');
+
+            if (response.status === 401) {
+                throw new Error('로그인 후 이용해 주세요.');
             }
 
+            if (!response.ok) {
+                throw new Error('대피소 조회 실패: ' + response.status);
+            }
+
+            const favorites = await response.json();
+
+            shelterSelect.replaceChildren(
+                new Option('대피소를 선택하세요', '')
+            );
+
+            for (const shelter of favorites) {
+                shelterSelect.add(
+                    new Option(shelter.name, shelter.id)
+                );
+            }
+
+            previewButton.disabled = favorites.length === 0;
+
+            status.textContent = favorites.length
+                ? '대피소와 출발 위치를 선택하세요.'
+                : '즐겨찾기한 대피소가 없습니다.';
+
+        } catch (error) {
+            status.textContent = error.message;
+        }
+    }
+
+    // 테스트용 도쿄역 좌표
+    document.querySelector('#demo-location')
+        .addEventListener('click', () => {
+            invalidate();
+            latInput.value = 35.681236;
+            lngInput.value = 139.767125;
+            status.textContent = '도쿄역 테스트 좌표를 입력했습니다.';
         });
 
-        // 지도 로딩 완료
-        map.on('load', () => {
+    // 사용자가 허용한 경우에만 현재 위치 조회
+    document.querySelector('#current-location')
+        .addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                status.textContent = '위치 조회를 지원하지 않습니다.';
+                return;
+            }
 
-            // 두 위치의 좌표 등록
-            map.addSource('locations', {
+            navigator.geolocation.getCurrentPosition(
+                position => {
+                    invalidate();
+                    latInput.value = position.coords.latitude;
+                    lngInput.value = position.coords.longitude;
+                    status.textContent = '현재 위치를 가져왔습니다.';
+                },
+                () => {
+                    status.textContent = '위치를 가져오지 못했습니다.';
+                },
+                { timeout: 10000, maximumAge: 0 }
+            );
+        });
 
-                type: 'geojson',
+    // 실제 개인 맞춤 데이터 조회 및 지도 생성
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        invalidate();
 
-                data: {
-                    type: 'FeatureCollection',
+        const version = revision;
 
-                    features: [
-                        {
-                            type: 'Feature',
-                            properties: {
-                                color: '#236ECD',
-                                radius: 8
-                            },
-                            geometry: {
-                                type: 'Point',
-                                coordinates: start
-                            }
-                        },
-                        {
-                            type: 'Feature',
-                            properties: {
-                                color: '#B42A34',
-                                radius: 12
-                            },
-                            geometry: {
-                                type: 'Point',
-                                coordinates: target
-                            }
-                        }
-                    ]
+        const params = new URLSearchParams({
+            shelterId: shelterSelect.value,
+            startLat: latInput.value,
+            startLng: lngInput.value
+        });
+
+        status.textContent = '지도 생성 중...';
+
+        try {
+            const response = await fetch('/api/pdf/personal-plan', {
+                method: 'POST',
+                body: params
+            });
+
+            if (!response.ok) {
+                throw new Error('계획서 조회 실패: ' + response.status);
+            }
+
+            const plan = await response.json();
+
+            if (version !== revision) return;
+
+            const start = [plan.startLng, plan.startLat];
+            const target = [plan.targetLng, plan.targetLat];
+
+            const currentMap = new maplibregl.Map({
+                container: 'map',
+                style: 'https://tiles.openfreemap.org/styles/bright',
+                bounds: new maplibregl.LngLatBounds(start, start)
+                    .extend(target),
+                fitBoundsOptions: {
+                    padding: 65,
+                    maxZoom: 17
+                },
+                interactive: false,
+                pixelRatio: 2,
+                canvasContextAttributes: {
+                    preserveDrawingBuffer: true
                 }
             });
 
-            // 지도에 출발지와 목적지 표시
-            map.addLayer({
+            map = currentMap;
+            let failed = false;
 
-                id: 'location-markers',
-
-                type: 'circle',
-
-                source: 'locations',
-
-                paint: {
-                    'circle-radius': ['get', 'radius'],
-                    'circle-color': ['get', 'color'],
-                    'circle-stroke-width': 3,
-                    'circle-stroke-color': '#FFFFFF'
-                }
-
+            currentMap.on('error', () => {
+                if (version !== revision) return;
+                failed = true;
+                saveButton.disabled = true;
+                status.textContent = '지도 로딩 실패. 다시 생성해 주세요.';
             });
 
-            // 지도 렌더링 완료 후 저장 활성화
-            map.once('idle', () => {
+            currentMap.on('load', () => {
+                if (version !== revision) return;
 
-                document.querySelector('#save-map').disabled = false;
+                currentMap.addSource('locations', {
+                    type: 'geojson',
+                    data: {
+                        type: 'FeatureCollection',
+                        features: [
+                            {
+                                type: 'Feature',
+                                properties: {
+                                    color: '#236ECD',
+                                    radius: 8
+                                },
+                                geometry: {
+                                    type: 'Point',
+                                    coordinates: start
+                                }
+                            },
+                            {
+                                type: 'Feature',
+                                properties: {
+                                    color: '#B42A34',
+                                    radius: 12
+                                },
+                                geometry: {
+                                    type: 'Point',
+                                    coordinates: target
+                                }
+                            }
+                        ]
+                    }
+                });
 
+                currentMap.addLayer({
+                    id: 'location-markers',
+                    type: 'circle',
+                    source: 'locations',
+                    paint: {
+                        'circle-radius': ['get', 'radius'],
+                        'circle-color': ['get', 'color'],
+                        'circle-stroke-width': 3,
+                        'circle-stroke-color': '#FFFFFF'
+                    }
+                });
+
+                currentMap.once('idle', () => {
+                    if (version !== revision || failed) return;
+
+                    prepared = { params, plan };
+                    saveButton.disabled = false;
+                    status.textContent = '지도 생성 완료!';
+                });
             });
 
-        });
+        } catch (error) {
+            if (version === revision) {
+                status.textContent = error.message;
+            }
+        }
+    });
 
-        // PNG 이미지 저장
-        document.querySelector('#save-map')
-            .addEventListener('click', () => {
+    // 지도 이미지와 실제 정보를 PDF 서버로 전송
+    saveButton.addEventListener('click', async () => {
+        if (!prepared || !map) return;
 
-                const original = map.getCanvas();
+        const selected = prepared;
+        saveButton.disabled = true;
+        status.textContent = 'PDF 생성 중...';
 
-                const canvas = document.createElement('canvas');
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1440;
+            canvas.height = 760;
 
-                canvas.width = original.width;
-                canvas.height = original.height;
+            const ctx = canvas.getContext('2d');
 
-                const ctx = canvas.getContext('2d');
+            ctx.drawImage(map.getCanvas(), 0, 0, 1440, 760);
 
-                ctx.drawImage(original, 0, 0);
+            // 지도 출처
+            ctx.fillStyle = 'rgba(255,255,255,0.95)';
+            ctx.fillRect(0, 712, 1440, 48);
 
-                // 지도 출처 표시
-                const scale = original.width / map.getContainer().clientWidth;
-                const footerHeight = 24 * scale;
+            ctx.fillStyle = '#333333';
+            ctx.font = '20px sans-serif';
+            ctx.fillText(
+                'OpenFreeMap | © OpenMapTiles | © OpenStreetMap contributors',
+                16, 736
+            );
+            ctx.fillText(
+                'openstreetmap.org/copyright',
+                16, 756
+            );
 
-                ctx.fillStyle = 'rgba(255,255,255,0.95)';
+            const image = await new Promise(resolve =>
+                canvas.toBlob(resolve, 'image/jpeg', 0.85)
+            );
 
-                ctx.fillRect(
-                    0,
-                    canvas.height - footerHeight,
-                    canvas.width,
-                    footerHeight
-                );
+            if (!image || image.size > 900000) {
+                throw new Error('지도 이미지 용량을 확인해 주세요.');
+            }
 
-                ctx.fillStyle = '#333333';
-                ctx.font = `${10 * scale}px sans-serif`;
+            const formData = new FormData();
 
-                ctx.fillText(
-                    'OpenFreeMap | © OpenMapTiles | © OpenStreetMap contributors',
-                    8 * scale,
-                    canvas.height - 12 * scale
-                );
+            for (const [key, value] of selected.params) {
+                formData.append(key, value);
+            }
 
-                ctx.fillText(
-                    'openstreetmap.org/copyright',
-                    8 * scale,
-                    canvas.height - 2 * scale
-                );
+            formData.append('map', image, 'map.jpg');
 
-				canvas.toBlob(async (imageBlob) => {
-
-				    if (!imageBlob) {
-				        alert('지도 이미지 생성에 실패했습니다.');
-				        return;
-				    }
-
-				    const formData = new FormData();
-				    formData.append('map', imageBlob, 'map.jpg');
-
-				    try {
-
-				        const response = await fetch(
-				            '/api/pdf/personal-preview-bright',
-				            {
-				                method: 'POST',
-				                body: formData
-				            }
-				        );
-
-				        if (!response.ok) {
-				            throw new Error('PDF 생성 실패: ' + response.status);
-				        }
-
-				        const pdf = await response.blob();
-				        const url = URL.createObjectURL(pdf);
-
-				        const link = document.createElement('a');
-
-				        link.href = url;
-				        link.download = 'J-Safe-Personal-Plan.pdf';
-				        link.click();
-
-				        setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-				    } catch (error) {
-
-				        console.error(error);
-				        alert('PDF 생성에 실패했습니다.');
-
-				    }
-
-				}, 'image/jpeg', 0.94);
-
+            const response = await fetch('/api/pdf/personal', {
+                method: 'POST',
+                body: formData
             });
 
-    </script>
+            if (!response.ok) {
+                throw new Error('PDF 생성 실패: ' + response.status);
+            }
+
+            const pdf = await response.blob();
+            const url = URL.createObjectURL(pdf);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'J-Safe-Personal-Plan.pdf';
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            status.textContent = 'PDF 다운로드 완료!';
+
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            saveButton.disabled = prepared !== selected;
+        }
+    });
+
+    loadFavorites();
+</script>
 
 </body>
 </html>
