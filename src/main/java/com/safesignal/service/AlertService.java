@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 
 import com.safesignal.domain.AlertResponse;
 import com.safesignal.mapper.AlertMapper;
+import com.safesignal.util.AlertLocalizer;
+
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -14,9 +16,10 @@ public class AlertService {
     private final AlertMapper alertMapper;
 
     public List<AlertResponse> getAlerts(Long memberNum, Long afterId, int limit) {
-        return alertMapper.selectAlerts(memberNum, afterId, Math.min(limit, 50));
+        List<AlertResponse> list = alertMapper.selectAlerts(memberNum, afterId, Math.min(limit, 50));
+        list.forEach(AlertLocalizer::apply);
+        return list;
     }
-
     public int unreadCount(Long memberNum) {
         return alertMapper.countUnread(memberNum);
     }

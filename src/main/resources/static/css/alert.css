@@ -8,3 +8,24 @@
 #alert-list li.sev2 { border-left-color: #f0a020; }
 #alert-list li.sev3 { border-left-color: #d33; }
 #alert-list li.unread { background: #fff8e5; }
+
+
+/* 재난 알림창 (확인 누를 때까지 유지) */
+#alert-modal-overlay { display: none; position: fixed; inset: 0; z-index: 10000;
+  background: rgba(0,0,0,.55); justify-content: center; align-items: flex-start; padding-top: 8vh; }
+#alert-modal-overlay.open { display: flex; }
+.alert-dialog { width: min(92vw, 440px); background: #fff; color: #222; border-radius: 10px;
+  border-top: 10px solid #4a90d9; padding: 20px 22px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.alert-dialog.sev2 { border-top-color: #f0a020; }
+.alert-dialog.sev3 { border-top-color: #d33; }
+.alert-dialog .ad-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  font-size: 14px; color: #666; }
+.alert-dialog .ad-sev { font-weight: bold; padding: 2px 8px; border-radius: 4px; color: #fff; background: #4a90d9; }
+.alert-dialog.sev2 .ad-sev { background: #f0a020; }
+.alert-dialog.sev3 .ad-sev { background: #d33; }
+.alert-dialog .ad-title { font-size: 20px; font-weight: bold; margin-bottom: 6px; }
+.alert-dialog .ad-detail { font-size: 14px; color: #555; }
+.alert-dialog .ad-more { font-size: 13px; color: #d33; margin-top: 12px; min-height: 1em; }
+.alert-dialog .ad-confirm { display: block; width: 100%; margin-top: 16px; padding: 12px;
+  font-size: 16px; font-weight: bold; border: 0; border-radius: 6px; background: #333; color: #fff; cursor: pointer; }
+.alert-dialog .ad-confirm:disabled { opacity: .6; cursor: default; }

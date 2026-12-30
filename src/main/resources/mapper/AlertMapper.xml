@@ -18,13 +18,22 @@
     ON CONFLICT (member_id, disaster_id) DO NOTHING
   </insert>
 
-  <!-- afterId가 있으면 그보다 새로운 알림만 (폴링용), 없으면 최근 알림 목록 -->
-  <select id="selectAlerts" resultType="com.safesignal.domain.AlertResponse"> 
+  <select id="selectAlerts" resultType="com.safesignal.domain.AlertResponse">
     SELECT a.alert_id, a.disaster_id, a.read_yn, a.created_at,
            d.title, d.epicenter_name, d.magnitude, d.severity,
-           d.tsunami_info, d.occurred_at
+           d.tsunami_info, d.occurred_at, d.disaster_type,
+           m.lang AS lang,
+           CASE m.lang WHEN 'ko' THEN r.name_ko
+                       WHEN 'zh' THEN r.name_zh
+                       WHEN 'ja' THEN r.name_ja
+                       ELSE r.name_en END AS region_name,
+           dr.raw_level AS local_scale
     FROM alert a
     JOIN disaster d ON d.disaster_id = a.disaster_id
+    JOIN member m ON m.member_num = a.member_id
+    LEFT JOIN region r ON r.region_code::text = m.region_code
+    LEFT JOIN disaster_region dr
+           ON dr.disaster_id = d.disaster_id AND dr.region_code = r.region_code
     WHERE a.member_id = #{memberNum}
     <if test="afterId != null">
       AND a.alert_id &gt; #{afterId}

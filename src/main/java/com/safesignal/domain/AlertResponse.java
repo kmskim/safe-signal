@@ -17,4 +17,9 @@ public class AlertResponse {
     private Integer severity;
     private String tsunamiInfo;
     private LocalDateTime occurredAt;
+    private String disasterType;
+    private String lang;
+    private String regionName;
+    private String localScale;
+    private String detail;
 }
