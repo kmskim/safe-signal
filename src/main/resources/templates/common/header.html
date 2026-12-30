@@ -58,6 +58,104 @@
   </div>
 </header>
 
+<!-- ===== 상단바: 내리면 숨기고 올리면 보이기 (모든 페이지 공통) ===== -->
+<style>
+  /* 상단바 숨김: transform 대신 translate 를 써서 팀 css 의 위치 설정과 겹치지 않게 */
+  #header.js-hdr-hide{ translate: 0 calc(-100% - 40px); }
+
+  /* 상단바 뒤 배경띠 (상단바가 보일 때만, 위쪽 빈틈으로 내용이 비치지 않게) */
+  .js-hdr-veil{
+    position:fixed; left:0; right:0; top:0; height:0;
+    pointer-events:none; opacity:0; transition:opacity .25s ease;
+    background:linear-gradient(var(--veil, #f4f5f7) 72%, transparent);
+  }
+  .js-hdr-veil.on{ opacity:1; }
+
+  @media (prefers-reduced-motion: reduce){
+    .js-hdr-veil{ transition:none; }
+  }
+</style>
+
+<script>
+  (() => {
+    const hd = document.getElementById('header');
+    if (!hd) return;
+
+    const start = () => {
+      // 상단바가 고정형(fixed/sticky)인 페이지에서만 작동
+      const cs = getComputedStyle(hd);
+      if (cs.position !== 'fixed' && cs.position !== 'sticky') return;
+
+      // 원래 있던 애니메이션 설정은 그대로 두고, 위아래 움직임만 이어 붙이기
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce) {
+        const old = cs.transition && cs.transition !== 'all 0s ease 0s' ? cs.transition + ', ' : '';
+        hd.style.transition = old + 'translate .3s ease';
+      }
+
+      // 배경띠 만들기 (상단바 바로 아래 층)
+      const veil = document.createElement('div');
+      veil.className = 'js-hdr-veil';
+      veil.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(veil);
+      const z = parseInt(cs.zIndex, 10);
+      veil.style.zIndex = isNaN(z) ? '99' : String(z - 1);
+
+      // 배경띠는 서브 페이지 / 로그인 후 지도 화면에서만 (홈 기차 화면은 어두운 장면이라 제외)
+      const useVeil = () => document.body.classList.contains('sub') || document.body.classList.contains('logged');
+
+      // 휴대폰 메뉴가 열려 있으면 숨기지 않음
+      const menuOpen = () => {
+        const m = document.getElementById('menu-toggle');
+        return m && m.getAttribute('aria-expanded') === 'true';
+      };
+
+      let lastY = window.scrollY;
+      let hidden = false;
+      let ticking = false;
+
+      const setHidden = h => {
+        if (h === hidden) return;
+        hidden = h;
+        hd.classList.toggle('js-hdr-hide', h);
+      };
+
+      const update = () => {
+        ticking = false;
+        const y = Math.max(0, window.scrollY);
+        const dy = y - lastY;
+
+        if (y < 80 || menuOpen() || hd.contains(document.activeElement)) {
+          setHidden(false);                  // 맨 위 근처, 메뉴 열림, 상단바 사용 중 → 보이기
+        } else if (dy > 6) {
+          setHidden(true);                   // 아래로 → 숨기기
+        } else if (dy < -6) {
+          setHidden(false);                  // 위로 → 보이기
+        }
+        if (Math.abs(dy) > 6) lastY = y;     // 조금씩 흔들리는 건 무시
+
+        // 배경띠: 상단바가 보이고, 조금이라도 내려왔을 때만
+        const show = useVeil() && !hidden && y > 10;
+        if (show) {
+          veil.style.height = Math.ceil(hd.getBoundingClientRect().bottom + 14) + 'px';
+          veil.style.setProperty('--veil', getComputedStyle(document.body).backgroundColor);
+        }
+        veil.classList.toggle('on', show);
+      };
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      }, { passive: true });
+      window.addEventListener('resize', update);
+      hd.addEventListener('focusin', () => setHidden(false));   // 키보드로 상단바에 오면 바로 보이기
+      update();
+    };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+  })();
+</script>
+
 <th:block th:if="${active == 'home'}">
 <style>
   /* ===== 언어 선택 (홈에서만 / 이름표는 js-lang 으로 시작: 다른 css와 겹치지 않게) ===== */

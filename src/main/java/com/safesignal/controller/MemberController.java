@@ -30,6 +30,13 @@ public class MemberController {
         this.memberService = memberService;
     }
 
+    // 관리자인지 확인 (role 이 ADMIN 이면 관리자) - AdminController 에서도 같이 사용
+    public static boolean isAdmin(MemberDTO member) {
+        return member != null
+            && member.getRole() != null
+            && "ADMIN".equalsIgnoreCase(member.getRole().trim());
+    }
+
     // 회원가입 (팝업에서 fetch로 호출)
     // latitude, longitude: 재난 알림 체크 후 위치를 허용했을 때만 옴 (없으면 기본 위치 시부야역)
     @PostMapping("/join")
@@ -43,7 +50,7 @@ public class MemberController {
         return Map.of("ok", true);
     }
 
-    // 로그인
+    // 로그인 (관리자면 admin: true 를 같이 보내서 화면이 /admin 으로 이동)
     @PostMapping("/login")
     public Map<String, Object> login(@RequestParam(name = "memberId", required = false) String memberId,
                                      @RequestParam(name = "password", required = false) String password,
@@ -53,7 +60,13 @@ public class MemberController {
             return Map.of("ok", false, "message", "아이디 또는 비밀번호가 맞지 않아요.");
         }
         session.setAttribute(LOGIN_MEMBER, member);   // 세션에 로그인 정보 저장
-        return Map.of("ok", true, "nickname", member.getNickname());
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("ok", true);
+        result.put("nickname", member.getNickname());
+        result.put("role", member.getRole() != null ? member.getRole().trim() : "USER");
+        result.put("admin", isAdmin(member));
+        return result;
     }
 
     // 로그아웃
@@ -72,6 +85,8 @@ public class MemberController {
         if (member != null) {
             result.put("memberId", member.getMemberId());
             result.put("nickname", member.getNickname());
+            result.put("role", member.getRole() != null ? member.getRole().trim() : "USER");
+            result.put("admin", isAdmin(member));
         }
         return result;
     }
@@ -211,7 +226,7 @@ public class MemberController {
         result.put("myLocation", memberService.getMyLocation(login.getMemberNum()));   // 갱신된 위치 {lat, lng}
         return result;
     }
-    
+
     // 마이페이지: 회원탈퇴 (비밀번호 확인 후 삭제 → 세션 끝내기)
     @PostMapping("/withdraw")
     public Map<String, Object> withdraw(@RequestParam(name = "password", required = false) String password,

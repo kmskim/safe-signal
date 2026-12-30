@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J-Safe 관리자</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* ===== 관리자 페이지 (이름표는 ad- 로 시작: 다른 css와 겹치지 않게) ===== */
+  *{box-sizing:border-box}
+  body{margin:0; background:#f4f5f7; font-family:'Noto Sans KR',system-ui,sans-serif; color:#1f2a37}
+  button, select, textarea, input{font-family:inherit}
+  @keyframes ad-pulse{50%{box-shadow:0 0 0 10px rgba(198,47,69,0)}}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important}}
+
+  /* 상단 바 */
+  .ad-top{background:#1f2a37; color:#fff; padding:0 32px}
+  .ad-top-in{max-width:1320px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:24px; min-height:68px}
+  .ad-brand{display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:900; font-size:22px}
+  .ad-brand b{color:#c98d5a}
+  .ad-badge{margin-left:6px; padding:3px 10px; border-radius:999px; background:#c98d5a; color:#1f2a37; font-size:12px; font-weight:800; letter-spacing:.06em}
+  .ad-nav{display:flex; flex-wrap:wrap; gap:4px; flex:1 1 auto}
+  .ad-nav a{padding:9px 14px; border-radius:10px; color:#cbd2db; text-decoration:none; font-weight:700; font-size:14px}
+  .ad-nav a.on, .ad-nav a:hover{background:rgba(255,255,255,.12); color:#fff}
+  .ad-me{display:flex; align-items:center; gap:12px; font-size:14px}
+  .ad-me .ad-av{display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:#c98d5a; font-weight:800}
+  .ad-me .ad-logout{padding:8px 14px; background:transparent; cursor:pointer; border-radius:999px; border:1px solid rgba(255,255,255,.3); color:#fff; text-decoration:none; font-weight:700; font-size:13px}
+
+  .ad-main{max-width:1320px; margin:0 auto; padding:32px 32px 64px; display:flex; flex-direction:column; gap:24px}
+
+  /* 제목 */
+  .ad-head{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px}
+  .ad-eyebrow{font-size:13px; font-weight:800; letter-spacing:.12em; color:#9a5f2a}
+  .ad-head h1{margin:6px 0 4px; font-size:36px; font-weight:900; letter-spacing:-.02em}
+  .ad-head h1 span{color:#c98d5a}
+  .ad-head p{margin:0; color:#5b6573; font-size:15px}
+  .ad-state{display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:999px; font-weight:800; font-size:14px}
+  .ad-state i{width:10px; height:10px; border-radius:50%}
+  .ad-state.idle{background:#ecf8f2; color:#1d8a5a} .ad-state.idle i{background:#1d8a5a}
+  .ad-state.live{background:#fdecef; color:#c62f45} .ad-state.live i{background:#c62f45; animation:ad-pulse 1.4s infinite; box-shadow:0 0 0 0 rgba(198,47,69,.5)}
+
+  /* 숫자 카드 */
+  .ad-cards{display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:20px}
+  .ad-card{position:relative; overflow:hidden; background:#fff; border-radius:24px; padding:26px 28px; box-shadow:0 2px 12px rgba(31,42,55,.06); min-height:170px}
+  .ad-card.red{border-top:5px solid #c62f45}
+  .ad-card .ad-art{position:absolute; right:-6px; bottom:-6px; width:220px; height:160px}
+  .ad-card-in{position:relative; max-width:60%}
+  .ad-card-t{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; color:#5b6573}
+  .ad-ic{display:grid; place-items:center; width:30px; height:30px; border-radius:10px; background:#1f2a37}
+  .ad-card.red .ad-ic{background:#c62f45}
+  .ad-ic svg{width:17px; height:17px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .ad-num{margin-top:12px; font-size:40px; font-weight:900; letter-spacing:-.02em}
+  .ad-card.red .ad-num{color:#c62f45}
+  .ad-num small{font-size:17px; color:#5b6573; margin-left:4px; font-weight:800}
+  .ad-tags{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; font-size:13px; font-weight:700}
+  .ad-tags span{padding:5px 12px; border-radius:999px; background:#f4f5f7; color:#3c4654}
+  .ad-tags .g{background:#ecf8f2; color:#1d8a5a}
+  .ad-tags .n{background:#eef1f5; color:#1f2a37}
+  .ad-tags .o{background:#fbf3ea; color:#8a5a2b}
+
+  /* 재난 시연 */
+  .ad-drill{background:#fff; border-radius:24px; overflow:hidden; box-shadow:0 2px 12px rgba(31,42,55,.06)}
+  .ad-drill-top{position:relative; padding:28px 32px 24px; background:#1f2a37; color:#fff; overflow:hidden}
+  .ad-drill-top svg{position:absolute; right:0; bottom:0; width:42%; height:100%; opacity:.9}
+  .ad-drill-top > div{position:relative; max-width:56%}
+  .ad-drill-top .ad-eyebrow{color:#e2b48a}
+  .ad-drill-top h2{margin:6px 0; font-size:26px; font-weight:900}
+  .ad-drill-top p{margin:0; font-size:14px; color:#cbd2db; line-height:1.6}
+  .ad-drill-top p b{color:#fff}
+  .ad-body{padding:28px 32px 32px; display:flex; flex-direction:column; gap:26px}
+  .ad-step{display:flex; align-items:center; gap:10px; margin-bottom:12px; font-size:17px; font-weight:800}
+  .ad-step em{display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:#1f2a37; color:#fff; font-size:13px; font-style:normal}
+
+  .ad-types{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; max-width:440px}
+  .ad-type{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:96px; border-radius:16px; cursor:pointer; font-size:16px; font-weight:800; background:#f8f9fb; color:#1f2a37; border:2px solid #e3e6ea}
+  .ad-type svg{width:30px; height:30px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .ad-type[aria-pressed="true"]{background:#1f2a37; color:#fff; border-color:#1f2a37; box-shadow:0 6px 16px rgba(31,42,55,.22)}
+
+  .ad-grid2{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:24px}
+  .ad-select{width:100%; height:50px; padding:0 14px; border-radius:14px; border:1px solid #d6dae0; background:#f8f9fb; font-size:15px; font-weight:700; color:#1f2a37}
+  .ad-hint{margin:8px 0 0; font-size:13px; color:#5b6573}
+  .ad-levels{display:flex; flex-wrap:wrap; gap:8px}
+  .ad-level{min-height:44px; padding:0 16px; border-radius:999px; cursor:pointer; font-size:14px; font-weight:800; background:#fff; color:#1f2a37; border:1px solid #d6dae0}
+  .ad-level[aria-pressed="true"]{background:#c62f45; color:#fff; border-color:#c62f45}
+
+  .ad-row{display:flex; flex-wrap:wrap; gap:24px; align-items:stretch}
+  .ad-row > .ad-left{flex:1 1 300px; min-width:0}
+  .ad-msg{width:100%; padding:14px; border-radius:14px; border:1px solid #d6dae0; background:#f8f9fb; font-size:15px; line-height:1.6; color:#1f2a37; resize:vertical}
+  .ad-chk{display:flex; align-items:center; gap:10px; margin-top:10px; font-size:14px; font-weight:700; cursor:pointer}
+  .ad-chk input{width:20px; height:20px; accent-color:#1f2a37}
+  .ad-prev{flex:0 1 320px; min-width:260px; background:#eef1f5; border-radius:20px; padding:18px; display:flex; flex-direction:column; gap:10px}
+  .ad-prev-t{font-size:13px; font-weight:800; color:#5b6573}
+  .ad-noti{background:#fff; border-radius:16px; padding:16px; box-shadow:0 6px 18px rgba(31,42,55,.1); border-left:5px solid #c62f45}
+  .ad-noti-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .ad-noti-top span:first-child{font-size:12px; font-weight:800; color:#c62f45}
+  .ad-noti-top span:last-child{padding:2px 8px; border-radius:999px; background:#fbf3ea; color:#8a5a2b; font-size:11px; font-weight:800}
+  .ad-noti h3{margin:6px 0 0; font-size:19px; font-weight:900}
+  .ad-noti p{margin:6px 0 0; font-size:13.5px; color:#3c4654; line-height:1.55; white-space:pre-wrap; word-break:break-word}
+  .ad-noti small{display:block; margin-top:10px; font-size:12px; color:#5b6573}
+  .ad-prev > p{margin:auto 0 0; font-size:12.5px; color:#5b6573; line-height:1.5}
+
+  .ad-actions{display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding-top:20px; border-top:1px solid #e6e9ee}
+  .ad-fire{display:inline-flex; align-items:center; gap:10px; min-height:54px; padding:0 26px; border:0; border-radius:999px; background:#c62f45; color:#fff; font-size:16px; font-weight:900; cursor:pointer; box-shadow:0 8px 20px rgba(198,47,69,.28)}
+  .ad-fire svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+  .ad-fire:disabled{opacity:.45; cursor:not-allowed; box-shadow:none}
+  .ad-stop{min-height:54px; padding:0 22px; border-radius:999px; border:1px solid #d6dae0; background:#fff; color:#1f2a37; font-size:15px; font-weight:800; cursor:pointer}
+  .ad-stop:disabled{opacity:.45; cursor:not-allowed}
+  .ad-note{font-size:13px; color:#5b6573}
+  .ad-live{display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:#fdecef; color:#c62f45; font-size:13.5px; font-weight:800}
+  .ad-live i{width:9px; height:9px; border-radius:50%; background:#c62f45; animation:ad-pulse 1.4s infinite}
+  [hidden]{display:none !important}
+
+  @media (max-width:700px){
+    .ad-top, .ad-main{padding-left:16px; padding-right:16px}
+    .ad-card-in{max-width:100%} .ad-card .ad-art{opacity:.25}
+    .ad-drill-top > div{max-width:100%} .ad-drill-top svg{opacity:.25}
+    .ad-body{padding:22px 18px 24px}
+  }
+</style>
+</head>
+<body>
+
+<!-- 상단 바 -->
+<header class="ad-top">
+  <div class="ad-top-in">
+    <a href="/admin" th:href="@{/admin}" class="ad-brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 21 6v6c0 5-4 8.5-9 10C7 20.5 3 17 3 12V6l9-4Z"/><path d="m8 12 3 3 5-6"/></svg>
+      J-Safe<b>.</b><span class="ad-badge">ADMIN</span>
+    </a>
+    <nav class="ad-nav" aria-label="관리자 메뉴">
+      <a href="#dash" class="on">대시보드</a>
+      <a href="#drill">재난 시연</a>
+    </nav>
+    <div class="ad-me">
+      <span style="display:inline-flex; align-items:center; gap:8px"><span class="ad-av">관</span><span id="ad-name" th:text="${adminName ?: '관리자'}">관리자</span>님</span>
+      <button type="button" class="ad-logout" id="ad-logout">로그아웃</button>
+    </div>
+  </div>
+</header>
+
+<main class="ad-main">
+
+  <!-- 제목 -->
+  <section id="dash" class="ad-head">
+    <div>
+      <div class="ad-eyebrow">ADMIN · DASHBOARD</div>
+      <h1>관리자 페이지<span>.</span></h1>
+      <p>회원 수와 보낸 알림을 확인하고, 발표용 재난 상황을 직접 만들어 볼 수 있어요.</p>
+    </div>
+    <span class="ad-state idle" id="ad-state-idle"><i></i>평상시 · 진행 중인 시연 없음</span>
+    <span class="ad-state live" id="ad-state-live" hidden><i></i>시연 진행 중 · <span id="ad-state-title"></span></span>
+  </section>
+
+  <!-- 숫자 카드 2개 -->
+  <section class="ad-cards" aria-label="현황">
+    <!-- 전체 회원 -->
+    <div class="ad-card">
+      <svg class="ad-art" viewBox="0 0 220 160" aria-hidden="true">
+        <circle cx="150" cy="96" r="70" fill="#f1f4f8"/>
+        <circle cx="112" cy="78" r="16" fill="#e2b48a"/><path d="M82 140c2-24 14-36 30-36s28 12 30 36z" fill="#c98d5a"/>
+        <circle cx="182" cy="78" r="16" fill="#9aa3af"/><path d="M152 140c2-24 14-36 30-36s28 12 30 36z" fill="#5b6573"/>
+        <circle cx="147" cy="64" r="20" fill="#f3d2b0"/><path d="M110 150c3-30 18-44 37-44s34 14 37 44z" fill="#1f2a37"/>
+        <path d="m139 120 6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="ad-card-in">
+        <div class="ad-card-t">
+          <span class="ad-ic"><svg viewBox="0 0 24 24"><circle cx="9.5" cy="7" r="3"/><path d="M2.5 21v-3a7 7 0 0 1 14 0v3M18 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v3"/></svg></span>
+          전체 회원
+        </div>
+        <div class="ad-num"><span id="ad-member-total" th:text="${memberTotal ?: 0}">0</span><small>명</small></div>
+        <div class="ad-tags">
+          <span>오늘 가입 <b id="ad-member-today" th:text="${memberToday ?: 0}">0</b>명</span>
+          <span class="g">재난 알림 받기 <b id="ad-member-alert" th:text="${memberAlert ?: 0}">0</b>명</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 보낸 알림 -->
+    <div class="ad-card red">
+      <svg class="ad-art" viewBox="0 0 220 160" aria-hidden="true">
+        <circle cx="150" cy="96" r="70" fill="#fdf0f2"/>
+        <g fill="none" stroke="#f3c2cb" stroke-width="4" stroke-linecap="round"><path d="M92 70a60 60 0 0 0 0 52"/><path d="M78 58a78 78 0 0 0 0 76"/><path d="M204 70a60 60 0 0 1 0 52"/></g>
+        <rect x="112" y="40" width="72" height="116" rx="14" fill="#1f2a37"/>
+        <rect x="119" y="52" width="58" height="92" rx="8" fill="#fff"/>
+        <rect x="124" y="60" width="48" height="30" rx="6" fill="#fdecef"/><rect x="124" y="60" width="4" height="30" fill="#c62f45"/>
+        <path d="M133 70h30M133 79h20" stroke="#c62f45" stroke-width="4" stroke-linecap="round"/>
+        <path d="M127 102h42M127 112h32M127 122h38" stroke="#d6dae0" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="180" cy="46" r="15" fill="#c62f45"/><path d="M180 39v8M180 52v.5" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <div class="ad-card-in">
+        <div class="ad-card-t">
+          <span class="ad-ic"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></span>
+          보낸 알림 (오늘)
+        </div>
+        <div class="ad-num"><span id="ad-alert-total" th:text="${alertToday ?: 0}">0</span><small>건</small></div>
+        <div class="ad-tags">
+          <span class="n">실제 <b id="ad-alert-real" th:text="${alertReal ?: 0}">0</b>건</span>
+          <span class="o">시연 <b id="ad-alert-drill" th:text="${alertDrill ?: 0}">0</b>건</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 재난 시연 만들기 -->
+  <section id="drill" class="ad-drill">
+    <div class="ad-drill-top">
+      <svg viewBox="0 0 640 140" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <path d="M0 110 L60 110 L80 70 L100 130 L120 40 L140 120 L160 90 L180 110 L640 110" fill="none" stroke="#c98d5a" stroke-width="3" stroke-linejoin="round"/>
+        <g fill="#2e3c4e"><rect x="300" y="60" width="34" height="80"/><rect x="340" y="30" width="26" height="110"/><rect x="372" y="75" width="40" height="65"/><rect x="420" y="45" width="22" height="95"/><path d="M455 140 L470 20 L485 140Z"/><rect x="495" y="70" width="38" height="70"/><rect x="540" y="55" width="28" height="85"/><rect x="574" y="85" width="50" height="55"/></g>
+        <g fill="#c98d5a" opacity=".7"><rect x="306" y="70" width="6" height="6"/><rect x="320" y="70" width="6" height="6"/><rect x="346" y="40" width="5" height="5"/><rect x="380" y="85" width="6" height="6"/><rect x="500" y="80" width="6" height="6"/><rect x="514" y="80" width="6" height="6"/><rect x="546" y="65" width="5" height="5"/></g>
+      </svg>
+      <div>
+        <div class="ad-eyebrow">DISASTER DRILL</div>
+        <h2>재난 시연 만들기</h2>
+        <p>발표나 테스트를 위해 가짜 재난을 발생시켜요. 회원 화면에는 <b>“시연 데이터”</b>로 표시돼요.</p>
+      </div>
+    </div>
+
+    <div class="ad-body">
+      <!-- 1 재난 종류 -->
+      <div>
+        <div class="ad-step"><em>1</em>재난 종류</div>
+        <div class="ad-types" id="ad-types"><!-- js가 채움 --></div>
+      </div>
+
+      <!-- 2 지역 + 3 강도 -->
+      <div class="ad-grid2">
+        <div>
+          <div class="ad-step"><em>2</em><label for="ad-region">발생 지역</label></div>
+          <select id="ad-region" class="ad-select">
+            <option value="13">도쿄도</option>
+            <option value="14">가나가와현</option>
+            <option value="12">지바현</option>
+            <option value="11">사이타마현</option>
+            <option value="27">오사카부</option>
+            <option value="01">홋카이도</option>
+          </select>
+          <p class="ad-hint">나중에 region 테이블의 47개 도도부현으로 바꿔요</p>
+        </div>
+        <div>
+          <div class="ad-step"><em>3</em><span id="ad-level-title">흔들림 세기 (진도)</span></div>
+          <div class="ad-levels" id="ad-levels"><!-- js가 채움 --></div>
+        </div>
+      </div>
+
+      <!-- 4 문구 + 미리보기 -->
+      <div class="ad-row">
+        <div class="ad-left">
+          <div class="ad-step"><em>4</em><label for="ad-msg">알림 문구</label></div>
+          <textarea id="ad-msg" class="ad-msg" rows="5" maxlength="300">흔들림이 멈추면 머리를 보호하고 가까운 대피소로 이동하세요. 엘리베이터는 사용하지 마세요.</textarea>
+          <label class="ad-chk"><input type="checkbox" id="ad-send-all" checked>회원 전체에게 알림 보내기 (재난 알림 받기 = Y)</label>
+          <label class="ad-chk"><input type="checkbox" id="ad-checking">친구들의 안전 상태를 “확인 중”으로 바꾸기</label>
+        </div>
+        <div class="ad-prev">
+          <div class="ad-prev-t">회원 화면 미리보기</div>
+          <div class="ad-noti">
+            <div class="ad-noti-top"><span>긴급 재난 알림</span><span>시연 데이터</span></div>
+            <h3 id="ad-prev-title">도쿄도 · 지진 진도 6약</h3>
+            <p id="ad-prev-msg"></p>
+            <small>J-Safe · 방금</small>
+          </div>
+          <p>실제 재난 정보가 아니라는 표시가 항상 같이 나가요.</p>
+        </div>
+      </div>
+
+      <!-- 버튼 -->
+      <div class="ad-actions">
+        <button type="button" class="ad-fire" id="ad-fire">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3v.5"/></svg>
+          시연 재난 발생시키기
+        </button>
+        <button type="button" class="ad-stop" id="ad-stop" disabled>시연 종료하기</button>
+        <span class="ad-live" id="ad-live" hidden><i></i>진행 중 · <span id="ad-live-title"></span></span>
+        <span class="ad-note" id="ad-note">종료하면 시연 알림이 내려가고 친구 상태도 원래대로 돌아가요.</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ===== 관리자 페이지 =====
+  // 지금은 화면 동작만 있어요. (서버 저장은 재난·알림 담당 팀원과 정한 뒤 연결)
+  (() => {
+    const TYPES = [
+      { id: 'quake',   label: '지진',   d: 'M2 12h4l2-6 4 12 3-9 2 3h5' },
+      { id: 'tsunami', label: '쓰나미', d: 'M2 16c3 0 3-2 6-2s3 2 6 2 3-2 6-2M2 20c3 0 3-2 6-2s3 2 6 2 3-2 6-2M6 11c0-4 3-7 7-7 2 0 3 1 3 2-3 0-5 2-5 5' },
+    ];
+    const QUAKE_LV = ['진도 4', '진도 5약', '진도 5강', '진도 6약', '진도 6강', '진도 7'];
+    const TSUNAMI_LV = ['주의보', '경보', '대경보'];   // 쓰나미 주의보 / 쓰나미 경보 / 대쓰나미 경보
+
+    const $ = id => document.getElementById(id);
+    const startDrill = Number($('ad-alert-drill').textContent) || 0;   // 서버에서 받은 오늘 시연 알림 수
+    const state = { type: 'quake', level: 3, active: false, drillSent: startDrill };
+    const typesBox = $('ad-types'), levelsBox = $('ad-levels'), region = $('ad-region'), msg = $('ad-msg');
+
+    const levels = () => state.type === 'quake' ? QUAKE_LV : TSUNAMI_LV;
+    const typeLabel = () => TYPES.find(t => t.id === state.type).label;
+    const regionName = () => region.options[region.selectedIndex].text;
+    const title = () => regionName() + ' · ' + typeLabel() + ' ' + levels()[state.level];
+
+    // 재난 종류 버튼 그리기
+    const drawTypes = () => {
+      typesBox.innerHTML = TYPES.map(t =>
+        `<button type="button" class="ad-type" data-type="${t.id}" aria-pressed="${t.id === state.type}">
+           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${t.d}"/></svg>${t.label}
+         </button>`).join('');
+    };
+
+    // 진도 / 경보 단계 버튼 그리기
+    const drawLevels = () => {
+      $('ad-level-title').textContent = state.type === 'quake' ? '흔들림 세기 (진도)' : '쓰나미 경보 단계';
+      levelsBox.innerHTML = levels().map((l, i) =>
+        `<button type="button" class="ad-level" data-level="${i}" aria-pressed="${i === state.level}">${l}</button>`).join('');
+    };
+
+    // 미리보기 맞추기
+    const drawPreview = () => {
+      $('ad-prev-title').textContent = title();
+      $('ad-prev-msg').textContent = msg.value.trim() || '(알림 문구를 입력해 주세요)';
+    };
+
+    // 진행 상태 맞추기
+    const drawState = () => {
+      $('ad-state-idle').hidden = state.active;
+      $('ad-state-live').hidden = !state.active;
+      $('ad-live').hidden = !state.active;
+      $('ad-note').hidden = state.active;
+      $('ad-fire').disabled = state.active;
+      $('ad-stop').disabled = !state.active;
+      $('ad-alert-drill').textContent = state.drillSent;
+      const real = Number($('ad-alert-real').textContent) || 0;
+      $('ad-alert-total').textContent = real + state.drillSent;
+    };
+
+    typesBox.addEventListener('click', e => {
+      const b = e.target.closest('[data-type]');
+      if (!b || state.active) return;
+      state.type = b.dataset.type;
+      state.level = state.type === 'quake' ? 3 : 1;
+      drawTypes(); drawLevels(); drawPreview();
+    });
+
+    levelsBox.addEventListener('click', e => {
+      const b = e.target.closest('[data-level]');
+      if (!b || state.active) return;
+      state.level = Number(b.dataset.level);
+      drawLevels(); drawPreview();
+    });
+
+    region.addEventListener('change', drawPreview);
+    msg.addEventListener('input', drawPreview);
+
+    // 시연 시작
+    $('ad-fire').addEventListener('click', () => {
+      if (!msg.value.trim()) { alert('알림 문구를 입력해 주세요.'); msg.focus(); return; }
+      if (!confirm(`[시연] ${title()}\n\n이 시연 재난을 발생시킬까요?`)) return;
+      state.active = true;
+      state.drillSent += 1;
+      $('ad-state-title').textContent = title();
+      $('ad-live-title').textContent = title();
+      drawState();
+    });
+
+    // 시연 종료
+    $('ad-stop').addEventListener('click', () => {
+      if (!confirm('진행 중인 시연을 종료할까요?')) return;
+      state.active = false;
+      drawState();
+    });
+
+    // 로그아웃 → 홈으로
+    $('ad-logout').addEventListener('click', async () => {
+      if (!confirm('로그아웃할까요?')) return;
+      try { await fetch('/member/logout', { method: 'POST' }); } catch (e) {}
+      try { localStorage.removeItem('jsafe-user'); sessionStorage.removeItem('jsafe-admin'); } catch (e) {}
+      location.replace('/');
+    });
+
+    drawTypes(); drawLevels(); drawPreview(); drawState();
+  })();
+</script>
+</body>
+</html>

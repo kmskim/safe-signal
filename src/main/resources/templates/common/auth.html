@@ -82,6 +82,10 @@
     html body #toast.toast.on{
       opacity:1 !important; visibility:visible; transform:translate(-50%,0) !important;
     }
+    /* 경고 알림 (관리자 페이지 접근 막힘 등): ✓ 대신 빨간 ! */
+    html body #toast.toast.is-warn::before{
+      content:"!"; background:#c62f45; font-size:16px; font-weight:900;
+    }
     @media (max-width:600px){
       html body #toast.toast{ top:76px !important; font-size:15px !important; padding:14px 20px !important; }
     }
@@ -244,6 +248,80 @@
         seq++;
         setTimeout(() => { clearLocation(); showConsent(false); locating(false); setMsg(DEFAULT_MSG); }, 0);
       });
+    })();
+
+    // 4) 관리자 로그인 → 관리자 페이지(/admin)로 이동
+    //    로그인 처리는 common.js(팀 공용)가 하므로 그 파일은 건드리지 않고,
+    //    로그인 응답만 옆에서 확인해서 admin: true 이면 /admin 으로 보냄
+    (() => {
+      if (window.__jsafeAdminHook) return;   // 여러 번 넣어지지 않게
+      window.__jsafeAdminHook = true;
+
+      const goAdmin = () => { location.replace('/admin'); };
+
+      // (1) 로그인 응답 확인
+      const origFetch = window.fetch.bind(window);
+      window.fetch = async (...args) => {
+        const res = await origFetch(...args);
+        try {
+          const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
+          if (url.includes('/member/login') && res.ok) {
+            res.clone().json().then(data => {
+              if (data && data.ok && data.admin) {
+                try { sessionStorage.setItem('jsafe-admin', 'Y'); } catch (e) {}
+                goAdmin();
+              }
+            }).catch(() => {});
+          }
+        } catch (e) {}
+        return res;
+      };
+
+      // (2) 관리자가 로그인한 채로 홈(/)에 오면 관리자 페이지로
+      if (location.pathname === '/' || location.pathname === '/home') {
+        origFetch('/member/me', { cache: 'no-store' })
+          .then(r => r.json())
+          .then(d => { if (d && d.loggedIn && d.admin) goAdmin(); })
+          .catch(() => {});
+      }
+    })();
+
+    // 5) 관리자 페이지에 들어가려다 막혔을 때 → 로그인·로그아웃 때와 같은 위쪽 알림(토스트)으로 안내
+    //    AdminController 가 /?denied=login (로그인 안 함) 또는 /?denied=role (일반 회원) 으로 돌려보냄
+    //    일반 회원은 로그인 상태 그대로 홈에 머무름
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const denied = params.get('denied');
+      if (!denied) return;
+
+      // 주소창을 다시 깔끔하게 (새로고침해도 알림이 또 뜨지 않게)
+      params.delete('denied');
+      const rest = params.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+
+      const text = denied === 'login'
+        ? '관리자 전용 페이지예요. 오른쪽 위 [로그인]에서 관리자 계정으로 로그인해 주세요.'
+        : '관리자 전용 페이지예요. 접근 권한이 없어서 홈으로 이동했어요.';
+
+      // 경고 알림 띄우기 (4초 뒤 사라짐)
+      const showWarn = () => {
+        const t = document.getElementById('toast');
+        if (!t) { alert(text); return; }        // 알림 칸이 없는 화면이면 기본 알림창으로
+        if (t.parentElement !== document.body) document.body.appendChild(t);
+        t.textContent = text;
+        t.classList.add('toast', 'is-warn', 'on');
+        t.setAttribute('role', 'alert');
+        clearTimeout(window.__jsafeWarnTimer);
+        window.__jsafeWarnTimer = setTimeout(() => {
+          t.classList.remove('on');
+          setTimeout(() => t.classList.remove('is-warn'), 300);   // 다음 알림은 다시 ✓ 모양으로
+        }, 4000);
+      };
+
+      // 화면이 다 그려진 뒤에 띄우기
+      const run = () => setTimeout(showWarn, 400);
+      if (document.readyState === 'complete') run();
+      else window.addEventListener('load', run);
     })();
   </script>
 </dialog>
