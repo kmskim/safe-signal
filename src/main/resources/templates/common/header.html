@@ -40,5 +40,6 @@
   <a href="/" th:href="${active == 'home'} ? '#home' : @{/}" class="brand" aria-label="J-Safe 홈"><svg><use href="#shield"/></svg>J-Safe<span>.</span></a>
   <nav id="nav" aria-label="주 메뉴"><a href="/" th:href="${active == 'home'} ? '#home' : @{/}" th:classappend="${active == 'home'} ? 'active' : ''">홈</a><a href="/shelter" th:href="@{/shelter}" th:classappend="${active == 'shelter'} ? 'active' : ''">지도 · 대피소</a><a href="/friend" th:href="@{/friend}" th:classappend="${active == 'friend'} ? 'active' : ''">친구 안전관리</a><a href="/travel" th:href="@{/travel}" th:classappend="${active == 'travel'} ? 'active' : ''">여행지 관리</a><a href="/guide" th:href="@{/guide}" th:classappend="${active == 'guide'} ? 'active' : ''">재난 가이드</a><a href="/member/mypage" th:href="@{/member/mypage}" class="nav-my" th:classappend="${active == 'member'} ? 'active' : ''">마이페이지</a></nav>
   <div class="header-right"><div class="auth" id="auth-area"><button class="auth-login" data-auth="login">로그인</button><button class="auth-join" data-auth="join">회원가입</button></div><button th:if="${active != 'home'}" id="mode-toggle" class="mode" aria-pressed="false"><i></i><span>긴급 모드 시연</span></button><button id="menu-toggle" class="menu" aria-expanded="false" aria-label="메뉴 열기"><svg><use href="#menu"/></svg></button></div>
-</header>
+  <div th:replace="~{fragments/alert-widget :: alertWidget}"></div>
+  </header>
 </th:block>
