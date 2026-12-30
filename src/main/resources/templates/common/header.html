@@ -39,6 +39,127 @@
 <header class="header" id="header">
   <a href="/" th:href="${active == 'home'} ? '#home' : @{/}" class="brand" aria-label="J-Safe 홈"><svg><use href="#shield"/></svg>J-Safe<span>.</span></a>
   <nav id="nav" aria-label="주 메뉴"><a href="/" th:href="${active == 'home'} ? '#home' : @{/}" th:classappend="${active == 'home'} ? 'active' : ''">홈</a><a href="/shelter" th:href="@{/shelter}" th:classappend="${active == 'shelter'} ? 'active' : ''">지도 · 대피소</a><a href="/friend" th:href="@{/friend}" th:classappend="${active == 'friend'} ? 'active' : ''">친구 안전관리</a><a href="/travel" th:href="@{/travel}" th:classappend="${active == 'travel'} ? 'active' : ''">여행지 관리</a><a href="/guide" th:href="@{/guide}" th:classappend="${active == 'guide'} ? 'active' : ''">재난 가이드</a><a href="/member/mypage" th:href="@{/member/mypage}" class="nav-my" th:classappend="${active == 'member'} ? 'active' : ''">마이페이지</a></nav>
-  <div class="header-right"><div class="auth" id="auth-area"><button class="auth-login" data-auth="login">로그인</button><button class="auth-join" data-auth="join">회원가입</button></div><button th:if="${active != 'home'}" id="mode-toggle" class="mode" aria-pressed="false"><i></i><span>긴급 모드 시연</span></button><button id="menu-toggle" class="menu" aria-expanded="false" aria-label="메뉴 열기"><svg><use href="#menu"/></svg></button></div>
+  <div class="header-right">
+    <!-- 언어 선택 (홈에서만, 로그인 버튼 왼쪽) -->
+    <div class="js-lang" id="js-lang" th:if="${active == 'home'}">
+      <button type="button" class="js-lang-btn" id="js-lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="언어 선택">
+        <svg aria-hidden="true"><use href="#globe"/></svg><span id="js-lang-now">한국어</span><i aria-hidden="true">▾</i>
+      </button>
+      <ul class="js-lang-menu" id="js-lang-menu" role="menu" hidden>
+        <li role="none"><button type="button" role="menuitemradio" data-lang="ko" aria-checked="false">한국어</button></li>
+        <li role="none"><button type="button" role="menuitemradio" data-lang="ja" aria-checked="false">日本語</button></li>
+        <li role="none"><button type="button" role="menuitemradio" data-lang="en" aria-checked="false">English</button></li>
+        <li role="none"><button type="button" role="menuitemradio" data-lang="zh" aria-checked="false">中文</button></li>
+      </ul>
+    </div>
+    <div class="auth" id="auth-area"><button class="auth-login" data-auth="login">로그인</button><button class="auth-join" data-auth="join">회원가입</button></div><button th:if="${active != 'home'}" id="mode-toggle" class="mode" aria-pressed="false"><i></i><span>긴급 모드 시연</span></button><button id="menu-toggle" class="menu" aria-expanded="false" aria-label="메뉴 열기"><svg><use href="#menu"/></svg></button>
+  </div>
 </header>
+
+<th:block th:if="${active == 'home'}">
+<style>
+  /* ===== 언어 선택 (홈에서만 / 이름표는 js-lang 으로 시작: 다른 css와 겹치지 않게) ===== */
+  .header-right{display:flex; align-items:center; gap:10px}
+  .js-lang{position:relative; flex:none}
+  .js-lang .js-lang-btn{
+    display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 14px;
+    border:1px solid #d6dae0; border-radius:999px; background:#fff; color:#1f2a37;
+    font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 2px 8px rgba(31,42,55,.08)}
+  .js-lang .js-lang-btn:hover{background:#f4f5f7}
+  .js-lang .js-lang-btn svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .js-lang .js-lang-btn i{font-style:normal; font-size:11px; color:#7a8594}
+  .js-lang .js-lang-menu{
+    position:absolute; right:0; top:calc(100% + 8px); z-index:9000; min-width:150px; margin:0; padding:6px; list-style:none;
+    background:#fff; border:1px solid #e3e6ea; border-radius:14px; box-shadow:0 14px 34px rgba(31,42,55,.18)}
+  .js-lang .js-lang-menu[hidden]{display:none}
+  .js-lang .js-lang-menu button{
+    display:flex; align-items:center; justify-content:space-between; width:100%; min-height:40px; padding:0 12px;
+    border:0; border-radius:10px; background:transparent; color:#1f2a37; font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; text-align:left}
+  .js-lang .js-lang-menu button:hover{background:#f4f5f7}
+  .js-lang .js-lang-menu button[aria-checked="true"]{background:#1f2a37; color:#fff}
+  .js-lang .js-lang-menu button[aria-checked="true"]::after{content:"✓"; font-weight:900}
+  @media (max-width:600px){ .js-lang .js-lang-btn{padding:0 10px} .js-lang #js-lang-now{display:none} }
+</style>
+
+<script>
+  // ===== 언어 선택 (홈에서만) =====
+  // - 고른 언어를 브라우저에 기억 (jsafe-lang)
+  // - 회원가입 창의 '사용 언어' 기본값으로 넣어 줌
+  // - 로그인한 회원이면 회원 정보의 언어를 먼저 보여 주고, 바꾸면 DB에도 저장
+  (() => {
+    const NAMES = { ko: '한국어', ja: '日本語', en: 'English', zh: '中文' };
+    const KEY = 'jsafe-lang';
+    const btn  = document.getElementById('js-lang-btn');
+    const menu = document.getElementById('js-lang-menu');
+    const now  = document.getElementById('js-lang-now');
+    if (!btn || !menu) return;
+
+    let member = null;   // 로그인한 회원 정보 (/member/info)
+
+    const getLang = () => { try { const v = localStorage.getItem(KEY); return NAMES[v] ? v : 'ko'; } catch (e) { return 'ko'; } };
+    const saveLang = v => { try { localStorage.setItem(KEY, v); } catch (e) {} };
+
+    // 화면 표시 맞추기
+    const show = lang => {
+      now.textContent = NAMES[lang] || '한국어';
+      document.documentElement.setAttribute('data-lang', lang);
+      menu.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === lang)));
+      const joinLang = document.querySelector('#f-join select[name="lang"]');   // 회원가입 '사용 언어'
+      if (joinLang) joinLang.value = lang;
+    };
+
+    const openMenu = on => {
+      menu.hidden = !on;
+      btn.setAttribute('aria-expanded', String(on));
+    };
+
+    btn.addEventListener('click', e => { e.stopPropagation(); openMenu(menu.hidden); });
+    document.addEventListener('click', e => { if (!e.target.closest('#js-lang')) openMenu(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { openMenu(false); btn.focus(); } });
+
+    // 언어 고르기
+    menu.addEventListener('click', async e => {
+      const b = e.target.closest('[data-lang]');
+      if (!b) return;
+      const lang = b.dataset.lang;
+      openMenu(false);
+      saveLang(lang);
+      show(lang);
+
+      // 로그인한 회원이면 DB(member.lang)에도 저장 (내 정보 수정과 같은 주소 사용)
+      if (member && member.lang !== lang) {
+        try {
+          const fd = new FormData();
+          fd.append('nickname', member.nickname || '');
+          fd.append('email', member.email || '');
+          fd.append('lang', lang);
+          fd.append('regionCode', member.regionCode || '');
+          const res = await fetch('/member/update', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (data.ok) member.lang = lang;
+        } catch (err) {}
+      }
+    });
+
+    // 로그인한 회원의 언어 불러오기 (로그인·로그아웃할 때도 다시)
+    const loadMember = async () => {
+      try {
+        const res = await fetch('/member/info', { cache: 'no-store' });
+        const data = await res.json();
+        if (data.loggedIn) {
+          member = data;
+          if (NAMES[data.lang]) { saveLang(data.lang); show(data.lang); return; }
+        } else {
+          member = null;
+        }
+      } catch (e) { member = null; }
+      show(getLang());
+    };
+
+    show(getLang());
+    document.addEventListener('DOMContentLoaded', () => { show(getLang()); loadMember(); });
+    document.addEventListener('auth', loadMember);
+  })();
+</script>
+</th:block>
 </th:block>
