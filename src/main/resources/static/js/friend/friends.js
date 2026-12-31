@@ -76,6 +76,7 @@ let myCode = '';       // 내 친구코드
 let demo = false;      // 체험 계정인지
 let tabF = 'all';
 let loadSeq = 0;       // 여러 번 불러올 때 마지막 결과만 쓰기
+let qrKey = null;      // 지금 그려 둔 QR (같은 코드면 다시 그리지 않음 → 깜빡임 방지)
 
 const ST = {danger:'위험해요', wait:'확인 중', ok:'안전해요'}, ORD = {danger:0, wait:1, ok:2};
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -173,6 +174,12 @@ function drawMySafety(status, time){
 // ===== 내 QR·코드 =====
 function drawMyCode(){
   $('#my-code').textContent = myCode || '--------';
+
+  // 같은 코드면 QR을 다시 그리지 않음 (자동으로 다시 불러올 때 깜빡이지 않게)
+  const key = (demo ? 'demo:' : '') + myCode;
+  if (key === qrKey) return;
+  qrKey = key;
+
   const box = $('#myqr');
   box.innerHTML = '';
   if (!myCode) return;
@@ -362,6 +369,65 @@ $('#add-form').onsubmit = e => {
 
 // 내 위치 공유 (서버 연결은 위치 표시 단계에서)
 $('#share').onchange = e => toast(e.target.checked ? '내 위치 공유를 켰어요 (시연)' : '내 위치 공유를 껐어요 (시연)');
+
+// ===== 자동으로 다시 불러오기 =====
+// 재난 알림이 오면 트리거가 DB의 안전 상태를 '확인 중'으로 바꿈 → 화면도 바로 맞추기
+// 친구가 상태를 바꿔도 새로고침 없이 보이게
+(() => {
+  // 다시 불러와도 되는 때인지 (탭이 보이고, 체험 계정이 아니고, 내 상태 저장 중이 아닐 때)
+  const canReload = () => document.visibilityState === 'visible' && !demo && !savingSafety;
+  const reload = () => { if (canReload()) loadFriends(); };
+
+  // (1) 재난 알림 확인 응답을 옆에서 살펴보기 (팀원의 alert-poll.js 는 건드리지 않음)
+  //     - new?afterId=... 응답에 새 알림이 들어 있으면
+  //     - unread-count(안 읽은 알림 수)가 늘어나면
+  //     → 바로 다시 불러오기
+  let lastUnread = null;
+  const hasItems = v => {
+    if (Array.isArray(v)) return v.length > 0;
+    if (v && typeof v === 'object') return Object.values(v).some(x => Array.isArray(x) && x.length > 0);
+    return false;
+  };
+  const toCount = v => {
+    if (typeof v === 'number') return v;
+    if (v && typeof v === 'object') {
+      for (const k of ['count', 'unread', 'unreadCount', 'cnt']) if (typeof v[k] === 'number') return v[k];
+    }
+    const n = Number(v);
+    return isNaN(n) ? null : n;
+  };
+
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async (...args) => {
+    const res = await origFetch(...args);
+    try {
+      const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
+      if (res.ok && /alert/i.test(url) && (/new\?afterId=/i.test(url) || /unread-count/i.test(url))) {
+        res.clone().text().then(txt => {
+          let v; try { v = JSON.parse(txt); } catch (e) { v = txt; }
+          if (/unread-count/i.test(url)) {
+            const c = toCount(v);
+            if (c != null) {
+              if (lastUnread != null && c > lastUnread) reload();   // 안 읽은 알림이 늘어남
+              lastUnread = c;
+            }
+          } else if (hasItems(v)) {
+            setTimeout(reload, 300);                                // 새 알림이 왔음
+          }
+        }).catch(() => {});
+      }
+    } catch (e) {}
+    return res;
+  };
+
+  // (2) 10초마다 다시 불러오기 (탭이 보일 때만)
+  setInterval(reload, 10000);
+
+  // (3) 다른 탭에 갔다가 돌아오면 바로 다시 불러오기
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') reload();
+  });
+})();
 
 // 로그인·로그아웃하면 다시 불러오기 (common.js가 보내는 신호)
 document.addEventListener('auth', loadFriends);
