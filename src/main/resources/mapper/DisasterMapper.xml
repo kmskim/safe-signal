@@ -26,4 +26,25 @@
     ON CONFLICT DO NOTHING
   </insert>
 
+  <!-- 기상청 경보용: 지역코드를 이미 알고 있어서 바로 저장 -->
+  <insert id="insertDisasterRegionByCode">
+    INSERT INTO disaster_region (disaster_id, region_code, raw_level, severity)
+    VALUES (#{disasterId}, #{regionCode}, #{rawLevel}, #{severity})
+    ON CONFLICT DO NOTHING
+  </insert>
+
+  <select id="selectActiveJmaDisasters" resultType="com.safesignal.domain.ActiveWarningRow">
+    SELECT d.disaster_id, d.raw_level, dr.region_code
+    FROM disaster d
+    JOIN disaster_region dr ON dr.disaster_id = d.disaster_id
+    WHERE d.source = 'JMA' AND d.status = 'ACTIVE'
+  </select>
+
+  <update id="updateDisasterEnded">
+    UPDATE disaster
+    SET status = 'CANCELLED', ended_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+    WHERE disaster_id = #{disasterId} AND status = 'ACTIVE'
+  </update>
+
+
 </mapper>

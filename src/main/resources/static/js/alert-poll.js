@@ -1,7 +1,8 @@
 (function () {
   const POLL_MS = 5000;               // 5초마다 새 알림 확인
   const SHOW_UNREAD_ON_LOAD = true;   // 페이지를 열 때 안 읽은 알림도 알림창으로 띄울지
-
+  const FRIEND_PAGE_URL = '/friend';   // ← 친구 페이지 실제 주소로 바꾸기
+  
   const I18N = {
     ko: { confirm: '확인', head: '재난 알림', mag: '규모', more: '다른 알림 {n}건 대기 중', sev: { 1: '정보', 2: '주의', 3: '위험' } },
     zh: { confirm: '确认', head: '灾害通知', mag: '震级', more: '还有 {n} 条待确认', sev: { 1: '信息', 2: '注意', 3: '危险' } },
@@ -275,8 +276,11 @@
   }
 
   // 나중에 채울 자리
+  // 재난 알림창과 비상연락처 창을 전부 확인하면 친구 페이지로 이동
   function onAllDone() {
-    // TODO 3번: 모든 확인이 끝나면 친구 페이지로 이동
+    const target = new URL(FRIEND_PAGE_URL, location.origin);
+    if (location.pathname === target.pathname) return;   // 이미 친구 페이지면 이동 안 함
+    location.href = target.href;
   }
 
   // ---------- 시작과 폴링 ----------

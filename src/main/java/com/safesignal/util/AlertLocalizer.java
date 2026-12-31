@@ -63,6 +63,12 @@ public class AlertLocalizer {
             String[] s = SCALE.get(a.getLocalScale());
             if (s != null) title.append(" · ").append(SCALE_WORD[i]).append(' ').append(s[i]);
         }
+
+        if (!"EARTHQUAKE".equals(a.getDisasterType())
+                && a.getSeverity() != null && a.getSeverity() >= 1 && a.getSeverity() <= 3) {
+            title.append(' ').append(LEVEL[i][a.getSeverity() - 1]);
+        }
+        
         a.setTitle(title.toString());
 
         List<String> parts = new ArrayList<>();
@@ -73,4 +79,21 @@ public class AlertLocalizer {
         }
         a.setDetail(String.join(" · ", parts));
     }
+    
+    
+    private static final String[][] LEVEL = {
+            {"주의보", "경보", "위험·특별경보"},
+            {"注意报", "警报", "危险/特别警报"},
+            {"注意報", "警報", "危険・特別警報"},
+            {"Advisory", "Warning", "Emergency Warning"}
+        };    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 }
