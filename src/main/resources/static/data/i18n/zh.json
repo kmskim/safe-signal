@@ -1,0 +1,51 @@
+{
+  "common": {
+    "brandHome": "J-Safe 首页",
+    "mainMenu": "主菜单",
+    "language": "选择语言",
+    "menu": "打开菜单",
+    "emergencyDemo": "紧急模式演示",
+    "login": "登录",
+    "join": "注册",
+    "logout": "退出登录",
+    "memberSuffix": "",
+    "saveError": "无法保存语言设置，请重试。",
+    "loadError": "无法加载翻译。"
+  },
+  "nav": {
+    "home": "首页",
+    "shelter": "地图与避难所",
+    "friend": "好友安全",
+    "travel": "旅行地管理",
+    "guide": "防灾指南",
+    "mypage": "个人中心"
+  },
+  "home": {
+    "title": "J-Safe — 首页",
+    "journey": "海岸铁路之旅",
+    "status": "面向外国游客的灾害信息服务",
+    "heroTitle": [
+      "旅行中遭遇灾害时，",
+      "及时为您提供信息"
+    ],
+    "heroDescription": [
+      "以您的语言接收地震、台风及暴雨预警，",
+      "并查询附近的避难所。"
+    ],
+    "shelterTitle": [
+      "无论身在何处，",
+      "都能找到通往避难所的路"
+    ],
+    "shelterDescription": "在东京，从当前位置查找附近的避难所。"
+  },
+  "footer": {
+    "tagline": "在日本，也愿您每天平安。",
+    "contacts": "紧急报警 110 · 119 · 外国游客热线 050-3816-2787",
+    "source": "灾害信息来源：日本气象厅 · 国土地理院"
+  },
+  "tools": {
+    "ai": "AI助手",
+    "cards": "沟通卡片",
+    "label": "安全工具"
+  }
+}

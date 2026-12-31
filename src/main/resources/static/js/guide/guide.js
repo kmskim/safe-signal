@@ -19,6 +19,18 @@
 
     let guideData = {};
     let language = 'ko';
+    // 공통 헤더에서 선택한 언어를 기본값으로 사용
+    const siteLanguage = window.JSafeI18n?.getLanguage();
+    if (siteLanguage) languageSelect.value = siteLanguage;
+    document.addEventListener('jsafe:languagechange', event => {
+        const lang = event.detail?.language;
+        if (!['ko','ja','en','zh'].includes(lang)) return;
+        languageSelect.value = lang;
+        if (guideData[lang]) {
+            language = lang;
+            renderGuide();
+        }
+    });
     let selected = 'quake';
 
     function escapeHtml(value) {

@@ -1,0 +1,51 @@
+{
+  "common": {
+    "brandHome": "J-Safe home",
+    "mainMenu": "Main navigation",
+    "language": "Select language",
+    "menu": "Open menu",
+    "emergencyDemo": "Emergency demo",
+    "login": "Sign in",
+    "join": "Sign up",
+    "logout": "Sign out",
+    "memberSuffix": "",
+    "saveError": "Could not save your language preference. Please try again.",
+    "loadError": "Could not load translations."
+  },
+  "nav": {
+    "home": "Home",
+    "shelter": "Map & shelters",
+    "friend": "Friends",
+    "travel": "Trips",
+    "guide": "Safety guide",
+    "mypage": "My page"
+  },
+  "home": {
+    "title": "J-Safe — Home",
+    "journey": "Coastal railway journey",
+    "status": "Disaster alerts for international travelers",
+    "heroTitle": [
+      "When disaster strikes,",
+      "we’ll keep you informed"
+    ],
+    "heroDescription": [
+      "Receive earthquake, typhoon and heavy rain alerts in your language,",
+      "and find nearby shelters."
+    ],
+    "shelterTitle": [
+      "Wherever you are,",
+      "find your way to shelter"
+    ],
+    "shelterDescription": "Find shelters near your location in Tokyo."
+  },
+  "footer": {
+    "tagline": "Stay safe, wherever Japan takes you.",
+    "contacts": "Emergency: 110 · 119 · Visitor hotline: 050-3816-2787",
+    "source": "Disaster information: Japan Meteorological Agency · Geospatial Information Authority of Japan"
+  },
+  "tools": {
+    "ai": "AI help",
+    "cards": "Phrase cards",
+    "label": "Safety tools"
+  }
+}

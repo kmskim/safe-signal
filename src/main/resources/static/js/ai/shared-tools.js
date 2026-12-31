@@ -42,14 +42,14 @@
     root.innerHTML = `
 
         <!-- 우측 하단 고정 버튼 -->
-        <aside class="quick-rail" aria-label="안전 도구">
+        <aside class="quick-rail" aria-label="안전 도구" data-i18n-aria="tools.label">
 
             <button type="button"
                     data-open-tool="ai"
                     aria-haspopup="dialog">
 
                 ${icon('chat')}
-                <span>AI 도우미</span>
+                <span data-i18n="tools.ai">AI 도우미</span>
 
             </button>
 
@@ -58,7 +58,7 @@
                     aria-haspopup="dialog">
 
                 ${icon('globe')}
-                <span>의사소통</span>
+                <span data-i18n="tools.cards">의사소통</span>
 
             </button>
 
@@ -399,7 +399,7 @@
 
     const languageOptions = q('#quick-language-options');
 
-    let aiLanguage = 'ko';
+    let aiLanguage = window.JSafeI18n?.getLanguage() || 'ko';
     let aiLoading = false;
 
 
@@ -676,7 +676,7 @@
     try {
 
         const savedLanguage =
-            localStorage.getItem('jsafe-language');
+            window.JSafeI18n?.getLanguage() || localStorage.getItem('jsafe-language');
 
         if (savedLanguage) {
 
@@ -690,7 +690,7 @@
 
     } catch (error) {
 
-        setAiLanguage('ko');
+        setAiLanguage(window.JSafeI18n?.getLanguage() || 'ko');
 
     }
 
@@ -1171,7 +1171,7 @@
 
 	// 이전에 선택한 의사소통 언어 불러오기
 	try {
-	    const saved = localStorage.getItem('jsafe-card-language');
+	    const saved = window.JSafeI18n?.getLanguage() || localStorage.getItem('jsafe-card-language');
 
 	    if (cardLanguages.includes(saved)) {
 	        cardLanguage = saved;
@@ -1441,6 +1441,17 @@
 	    }
 	});
 
+
+	// 공통 헤더의 언어 변경을 기존 다국어 기능에 반영
+	document.addEventListener('jsafe:languagechange', event => {
+	    const lang = event.detail?.language;
+	    if (!cardLanguages.includes(lang)) return;
+	    setAiLanguage(lang);
+	    cardLanguage = lang;
+	    window.speechSynthesis?.cancel();
+	    setCardStatus();
+	    drawCards();
+	});
 
 	// JSON 파일 불러오기
 	drawCards();

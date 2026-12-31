@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#C2D9EE">
-  <title>J-Safe — 홈</title>
+  <title data-i18n="home.title">J-Safe — 홈</title>
   <meta name="claude:search" content="일본을 여행하는 외국인을 위한 재난 알림 웹사이트의 홈 화면 시안입니다. 기차 창밖 풍경이 스크롤에 따라 바뀌는 인트로 아래로 지금 도쿄의 재난 단계와 오늘의 지진 수치, 내 여행지 위험정보, 최근 주요 알림, 지도·대피소·친구 안전관리·여행지 관리·재난 가이드·마이페이지 바로가기가 이어집니다.">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -19,7 +19,7 @@
 <body th:attr="data-maptiler-key=${maptilerKey}">
 <th:block th:replace="~{common/header :: header('home')}"></th:block>
 <main>
-  <section id="home" class="journey" aria-label="해안 철도 여행">
+  <section id="home" class="journey" aria-label="해안 철도 여행" data-i18n-aria="home.journey">
     <div class="stage">
       <div class="film-world" aria-hidden="true">
         <div class="film-coast"></div>
@@ -36,11 +36,11 @@
       <div class="stage-grid" aria-hidden="true"></div>
       <div class="intro content-width">
         <div class="eyebrow"><i></i> TOKYO DISASTER ALERT <span>01 / 安</span></div>
-        <div class="status"><span></span> <span id="status-text">외국인 여행자를 위한 재난 알리미</span></div>
-        <h1>여행 중 재난이 나면,<br>가장 먼저 알려드려요<span>.</span></h1>
-        <p>지진 · 태풍 · 호우 경보를 내 언어로 받고,<br>가까운 대피소까지 안내받으세요.</p>
+        <div class="status"><span></span> <span id="status-text" data-i18n="home.status">외국인 여행자를 위한 재난 알리미</span></div>
+        <h1 data-i18n-lines="home.heroTitle">여행 중 재난이 나면,<br>가장 먼저 알려드려요<span>.</span></h1>
+        <p data-i18n-lines="home.heroDescription">지진 · 태풍 · 호우 경보를 내 언어로 받고,<br>가까운 대피소까지 안내받으세요.</p>
       </div>
-      <div class="chapter content-width" aria-hidden="true"><div class="eyebrow"><i></i> SHELTER GUIDE <span>02 / 道</span></div><h2>어디에 있든,<br>대피소까지 이어지는 길<span>.</span></h2><p>도쿄 어디서든, 지금 내 위치에서 가장 가까운 곳으로.</p><div class="chapter-line"><i></i><span>J-SAFE · TOKYO</span></div></div>
+      <div class="chapter content-width" aria-hidden="true"><div class="eyebrow"><i></i> SHELTER GUIDE <span>02 / 道</span></div><h2 data-i18n-lines="home.shelterTitle">어디에 있든,<br>대피소까지 이어지는 길<span>.</span></h2><p data-i18n="home.shelterDescription">도쿄 어디서든, 지금 내 위치에서 가장 가까운 곳으로.</p><div class="chapter-line"><i></i><span>J-SAFE · TOKYO</span></div></div>
       <div class="scene-dots" aria-hidden="true"><i><b></b></i><i><b></b></i></div>
       <div class="coordinates"><span id="scene-name">01 · THE WINDOW</span><span>COASTAL JOURNEY / JAPAN</span></div>
     </div>

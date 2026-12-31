@@ -1,0 +1,51 @@
+{
+  "common": {
+    "brandHome": "J-Safe ホーム",
+    "mainMenu": "メインメニュー",
+    "language": "言語を選択",
+    "menu": "メニューを開く",
+    "emergencyDemo": "緊急モード体験",
+    "login": "ログイン",
+    "join": "会員登録",
+    "logout": "ログアウト",
+    "memberSuffix": "さん",
+    "saveError": "言語設定を保存できませんでした。もう一度お試しください。",
+    "loadError": "翻訳を読み込めませんでした。"
+  },
+  "nav": {
+    "home": "ホーム",
+    "shelter": "地図・避難所",
+    "friend": "友達の安否",
+    "travel": "旅行先管理",
+    "guide": "防災ガイド",
+    "mypage": "マイページ"
+  },
+  "home": {
+    "title": "J-Safe — ホーム",
+    "journey": "海岸沿いの鉄道の旅",
+    "status": "外国人旅行者向け災害情報サービス",
+    "heroTitle": [
+      "旅行中に災害が起きたら、",
+      "いち早くお知らせします"
+    ],
+    "heroDescription": [
+      "地震・台風・大雨の警報を自分の言語で受け取り、",
+      "近くの避難所を確認できます。"
+    ],
+    "shelterTitle": [
+      "どこにいても、",
+      "避難所へつながる道"
+    ],
+    "shelterDescription": "東京のどこからでも、現在地に近い避難所へ。"
+  },
+  "footer": {
+    "tagline": "日本でも、安全な一日を。",
+    "contacts": "緊急通報 110・119・外国人向けホットライン 050-3816-2787",
+    "source": "災害情報出典：気象庁・国土地理院"
+  },
+  "tools": {
+    "ai": "AI助手",
+    "cards": "会話カード",
+    "label": "防災ツール"
+  }
+}
