@@ -35,7 +35,7 @@ const toView = s => s === 'HELP' ? 'danger' : s === 'SAFE' ? 'ok' : 'wait';
     /* 작은 지도 그림: 누르면 구글 지도 */
     .fl-list .fl-row.danger .fl-map.fr-map-go{cursor:pointer; position:relative}
     .fl-list .fl-row.danger .fl-map.fr-map-go::after{
-      content:var(--jsafe-map-open-label, "지도 열기"); position:absolute; right:8px; bottom:8px; padding:3px 9px; border-radius:999px;
+      content:"지도 열기"; position:absolute; right:8px; bottom:8px; padding:3px 9px; border-radius:999px;
       background:rgba(31,42,55,.82); color:#fff; font-size:11.5px; font-weight:800}
     .fl-list .fl-row.danger .fl-map.fr-map-go:hover{filter:brightness(.96)}
 
@@ -116,8 +116,7 @@ function row(f, i){
     <div class="fl-map fr-map-go" data-act="loc" data-i="${i}" title="구글 지도에서 보기"><span class="fl-pin"></span></div>
     <div class="fl-act">${routeBtn(i)}${callBtn('119')}${callBtn('110')}</div></li>`;
   if (f.s == 'wait') return `<li class="fl-row wait">${who}
-    <div class="fl-info"><span class="fl-loc muted">${f.unknown ? '아직 안전 상태를 알리지 않았어요' : '아직 응답이 없어요'}</span><small>${f.t ? '마지막 확인 ' + esc(f.t) : '안전 확인 요청 전'}</small></div>
-    <div class="fl-act"><button class="fl-btn" data-act="ask" data-i="${i}">${ic('send')}안전 확인 요청</button></div></li>`;
+    <div class="fl-info"><span class="fl-loc muted">${f.unknown ? '아직 안전 상태를 알리지 않았어요' : '아직 응답이 없어요'}</span><small>${f.t ? '마지막 확인 ' + esc(f.t) : '아직 응답 전이에요'}</small></div></li>`;
   return `<li class="fl-row ok">${who}
     <div class="fl-info"><span class="fl-loc">${ic('check')}${locText(f)}</span><small>${f.t ? esc(f.t) + ' ' : ''}안전 확인</small>${locSub(f)}</div></li>`;
 }
@@ -252,7 +251,7 @@ document.addEventListener('click', async e => {
   }
 
   // 도움 요청은 실수로 누르지 않게 한 번 더 확인
-  if (status === 'HELP' && !confirm(window.JSafeI18n.ui('친구들에게 "도와주세요"를 알릴까요?'))) return;
+  if (status === 'HELP' && !confirm('친구들에게 "도와주세요"를 알릴까요?')) return;
 
   savingSafety = true;
   document.querySelectorAll('[data-safety]').forEach(x => x.disabled = true);
@@ -283,7 +282,7 @@ document.addEventListener('click', async e => {
   const i = +del.dataset.del, f = F[i];
   if (!f) return;
 
-  if (!confirm(window.JSafeI18n.ui(`${f.n}님을 친구 목록에서 삭제할까요?\n${f.n}님의 친구 목록에서도 나가 사라져요.`))) return;
+  if (!confirm(`${f.n}님을 친구 목록에서 삭제할까요?\n${f.n}님의 친구 목록에서도 나가 사라져요.`)) return;
 
   // 체험 계정: 화면에서만 지움
   if (demo) {
@@ -320,7 +319,7 @@ document.addEventListener('click', e => {
   if (!c) return;
   const num = c.dataset.call;
   const name = EMERGENCY[num] || '';
-  if (!confirm(window.JSafeI18n.ui(`${num}(${window.JSafeI18n.ui(name)})에 전화할까요?\n실제로 신고 전화가 연결돼요.`))) return;
+  if (!confirm(`${num}(${name})에 전화할까요?\n실제로 신고 전화가 연결돼요.`)) return;
   if (!isPhone()) {
     toast(`PC에서는 전화를 걸 수 없어요. 휴대폰에서 ${num}을 눌러 주세요`);
     return;
@@ -328,7 +327,7 @@ document.addEventListener('click', e => {
   location.href = 'tel:' + num;
 });
 
-// ===== 클릭 (탭, 친구 버튼, 작은 지도) =====
+// ===== 클릭 (탭, 작은 지도, 길찾기) =====
 document.addEventListener('click', e => {
   const tb = e.target.closest('#fl-tabs [data-tab]');
   if (tb) { tabF = tb.dataset.tab; drawF(); return; }
@@ -341,9 +340,7 @@ document.addEventListener('click', e => {
   if (act === 'loc' || act === 'route') {
     if (!hasLoc(f)) { toast(noLocMsg(f)); return; }
     window.open(act === 'loc' ? mapUrl(f) : dirUrl(f), '_blank', 'noopener');
-    return;
   }
-  if (act === 'ask') toast(`${esc(f.n)}님에게 안전 확인 요청 보내기는 준비 중이에요`);
 });
 
 // 내 친구코드 복사
