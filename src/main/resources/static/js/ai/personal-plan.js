@@ -209,19 +209,69 @@ export function mountPersonalPlan(host, language = 'ko') {
         if (!response.ok) throw new Error(message + ' (' + response.status + ')');
         return response.json();
     };
-    (async () => {
-        try {
-            const favorites = await getJson('/api/me/favorites', {}, t.favoritesError);
-            if (!Array.isArray(favorites)) throw new Error(t.favoritesError);
-            select.replaceChildren(new Option(t.choose, ''));
-            for (const shelter of favorites) {
-                if (shelter && shelter.id != null && shelter.name != null) select.add(new Option(String(shelter.name), String(shelter.id)));
-            }
-            ready = select.options.length > 1; select.disabled = !ready;
-            report(ready ? t.ready : t.noFavorites);
-        } catch (error) { report(error.message === t.login ? t.login : t.favoritesError); }
-        finally { sync(); }
-    })();
+	// 즐겨찾기 대피소 목록 불러오기
+	(async () => {
+	    select.disabled = true;
+	    lat.disabled = true;
+	    lng.disabled = true;
+	    try {
+	        const favorites = await getJson(
+	            '/api/me/favorites',
+	            { signal: AbortSignal.timeout(10000) },
+	            t.favoritesError
+	        );
+
+	        if (!Array.isArray(favorites)) {
+	            throw new Error(t.favoritesError);
+	        }
+	        select.replaceChildren(new Option(t.choose, ''));
+
+	        // 즐겨찾기한 대피소가 없는 경우
+	        if (favorites.length === 0) {
+	            select.replaceChildren(
+	                new Option(t.noFavorites, '')
+	            );
+	            report(t.noFavorites);
+	            return;
+	        }
+
+	        // 즐겨찾기 대피소 목록 출력
+	        for (const shelter of favorites) {
+	            if (shelter && shelter.id != null
+	                    && shelter.name != null) {
+	                select.add(
+	                    new Option(
+	                        String(shelter.name),
+	                        String(shelter.id)
+	                    )
+	                );
+	            }
+	        }
+
+	        ready = select.options.length > 1;
+
+	        if (!ready) {
+	            throw new Error(t.favoritesError);
+	        }
+	        report(t.ready);
+			
+	    } catch (error) {
+	        console.error('대피소 조회 실패:', error);
+	        const message = error.message === t.login
+	            ? t.login
+	            : t.favoritesError;
+	        select.replaceChildren(new Option(message, ''));
+	        report(message);
+			
+	    } finally {
+	        select.disabled = !ready;
+	        lat.disabled = !ready;
+	        lng.disabled = !ready;
+	        sync();
+	    }
+	})();
+	
+	
     locationButton.addEventListener('click', async () => {
         if (locating || saving) return;
         const request = ++locationRequest;

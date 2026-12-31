@@ -725,54 +725,98 @@
 	}
 
 
-	// 개인 맞춤 PDF 생성 안내
-	function showPersonalPdf(question) {
+	// 개인 맞춤 PDF 생성 안내 및 로그인 확인
+	async function showPersonalPdf(question) {
 
 	    appendMessage('mine', question);
 
 	    const language = aiLanguage;
 
 	    const messages = {
-	        ko: '개인 맞춤 대피 계획을 만들어 드릴게요.',
-	        ja: '個人用の避難計画を作成します。',
-	        en: 'Let’s create your personal evacuation plan.',
-	        zh: '为您制定个人避难计划。'
+	        ko: [
+	            '로그인 상태를 확인하고 있습니다.',
+	            '로그인이 필요한 서비스입니다.',
+	            '개인 맞춤 대피 계획을 만들어 드릴게요.',
+	            'PDF 기능을 불러오지 못했습니다. 다시 시도해 주세요.'
+	        ],
+	        ja: [
+	            'ログイン状態を確認しています。',
+	            'ログインが必要なサービスです。',
+	            '個人用の避難計画を作成します。',
+	            'PDF機能を読み込めませんでした。'
+	        ],
+	        en: [
+	            'Checking login status...',
+	            'Please sign in to use this feature.',
+	            'Let’s create your personal evacuation plan.',
+	            'Could not load the PDF feature.'
+	        ],
+	        zh: [
+	            '正在确认登录状态。',
+	            '请登录后使用此功能。',
+	            '为您制定个人避难计划。',
+	            '无法加载PDF功能。'
+	        ]
 	    };
 
-	    const errors = {
-	        ko: 'PDF 기능을 불러오지 못했습니다.',
-	        ja: 'PDF機能を読み込めませんでした。',
-	        en: 'Could not load the PDF feature.',
-	        zh: '无法加载PDF功能。'
-	    };
+	    const labels = messages[language] || messages.ko;
 
 	    const message = appendMessage(
 	        'assistant',
-	        messages[language] || messages.ko
+	        labels[0]
 	    );
 
-	    const host = document.createElement('div');
+	    try {
 
-	    message.appendChild(host);
-
-	    import('/js/ai/personal-plan.js')
-
-	        .then(module => {
-
-	            module.mountPersonalPlan(host, language);
-
-	            log.scrollTop = log.scrollHeight;
-
-	        })
-
-	        .catch(error => {
-
-	            console.error('개인 맞춤 PDF 오류:', error);
-
-	            host.textContent = errors[language] || errors.ko;
-
+	        const response = await fetch('/member/me', {
+	            credentials: 'same-origin',
+	            cache: 'no-store',
+	            signal: AbortSignal.timeout(10000)
 	        });
 
+	        // 비회원 접근 제한
+	        if (response.status === 401) {
+	            message.textContent = labels[1];
+	            return;
+	        }
+
+	        if (!response.ok) {
+	            throw new Error('HTTP ' + response.status);
+	        }
+
+	        const member = await response.json();
+
+	        if (member.loggedIn === false) {
+	            message.textContent = labels[1];
+	            return;
+	        }
+
+	        if (member.loggedIn !== true) {
+	            throw new Error('Invalid login response');
+	        }
+
+	        // 로그인한 회원만 PDF 창 생성
+	        const module = await import('/js/ai/personal-plan.js');
+
+	        message.textContent = labels[2];
+
+	        const host = document.createElement('div');
+
+	        message.appendChild(host);
+
+	        module.mountPersonalPlan(host, language);
+
+	    } catch (error) {
+
+	        console.error('개인 맞춤 PDF 오류:', error);
+
+	        message.textContent = labels[3];
+
+	    } finally {
+
+	        log.scrollTop = log.scrollHeight;
+
+	    }
 	}
 	
 	// AI 답변의 기본 마크다운 표시
