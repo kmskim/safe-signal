@@ -139,7 +139,10 @@
         if (!Array.isArray(list) || !list.length) return;
         const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
         sel.innerHTML = '<option value="">선택 안 함</option>' +
-          list.map(r => '<option value="' + esc(r.regionCode) + '">' + esc(r.nameKo) + '</option>').join('');
+          list.map(r => '<option value="' + esc(r.regionCode) + '"' +
+            ['ko','ja','en','zh'].map(l => ' data-ui-region-' + l + '="' +
+                esc(r['name' + l[0].toUpperCase() + l.slice(1)] || r.nameKo || '') + '"').join('') +
+            '>' + esc(r.nameKo || '') + '</option>').join('');
         sel.value = '13';   // 기본값: 도쿄도
       } catch (e) {}
     })();
@@ -306,7 +309,7 @@
       // 경고 알림 띄우기 (4초 뒤 사라짐)
       const showWarn = () => {
         const t = document.getElementById('toast');
-        if (!t) { alert(text); return; }        // 알림 칸이 없는 화면이면 기본 알림창으로
+        if (!t) { alert(window.JSafeI18n?.ui?.(text) ?? text); return; }        // 알림 칸이 없는 화면이면 기본 알림창으로
         if (t.parentElement !== document.body) document.body.appendChild(t);
         t.textContent = text;
         t.classList.add('toast', 'is-warn', 'on');

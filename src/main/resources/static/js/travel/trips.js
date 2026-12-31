@@ -123,7 +123,7 @@ $('#tcards').onclick=async e=>{
   if(dl){
     if(editing!==null){toast('수정 중에는 삭제할 수 없어요');return}   // 수정 중 삭제 막기
     const t=T.find(x=>x.id==dl.dataset.del);if(!t||busy)return;
-    if(!confirm(`'${t.reg}' 여행지를 삭제할까요?`))return;
+    if(!confirm(window.JSafeI18n.ui(`'${t.reg}' 여행지를 삭제할까요?`)))return;
     setBusy(true);
     try{
       await store.remove(t.id);

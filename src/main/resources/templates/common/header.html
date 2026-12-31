@@ -36,7 +36,7 @@
   <symbol id="book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></symbol>
   <symbol id="phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z"/></symbol>
 </svg>
-<script src="/js/common/i18n.js" th:src="@{/js/common/i18n.js}"></script>
+<script src="/js/common/i18n.js?v=2" th:src="@{/js/common/i18n.js(v=2)}"></script>
 <header class="header" id="header">
   <a href="/" th:href="${active == 'home'} ? '#home' : @{/}" class="brand" aria-label="J-Safe 홈" data-i18n-aria="common.brandHome"><svg><use href="#shield"/></svg>J-Safe<span>.</span></a>
   <nav id="nav" aria-label="주 메뉴" data-i18n-aria="common.mainMenu"><a href="/" th:href="${active == 'home'} ? '#home' : @{/}" th:classappend="${active == 'home'} ? 'active' : ''" data-i18n="nav.home">홈</a><a href="/shelter" th:href="@{/shelter}" th:classappend="${active == 'shelter'} ? 'active' : ''" data-i18n="nav.shelter">지도 · 대피소</a><a href="/friend" th:href="@{/friend}" th:classappend="${active == 'friend'} ? 'active' : ''" data-i18n="nav.friend">친구 안전관리</a><a href="/travel" th:href="@{/travel}" th:classappend="${active == 'travel'} ? 'active' : ''" data-i18n="nav.travel">여행지 관리</a><a href="/guide" th:href="@{/guide}" th:classappend="${active == 'guide'} ? 'active' : ''" data-i18n="nav.guide">재난 가이드</a><a href="/member/mypage" th:href="@{/member/mypage}" class="nav-my" th:classappend="${active == 'member'} ? 'active' : ''" data-i18n="nav.mypage">마이페이지</a></nav>

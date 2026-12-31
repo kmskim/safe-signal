@@ -35,7 +35,7 @@ const toView = s => s === 'HELP' ? 'danger' : s === 'SAFE' ? 'ok' : 'wait';
     /* 작은 지도 그림: 누르면 구글 지도 */
     .fl-list .fl-row.danger .fl-map.fr-map-go{cursor:pointer; position:relative}
     .fl-list .fl-row.danger .fl-map.fr-map-go::after{
-      content:"지도 열기"; position:absolute; right:8px; bottom:8px; padding:3px 9px; border-radius:999px;
+      content:var(--jsafe-map-open-label, "지도 열기"); position:absolute; right:8px; bottom:8px; padding:3px 9px; border-radius:999px;
       background:rgba(31,42,55,.82); color:#fff; font-size:11.5px; font-weight:800}
     .fl-list .fl-row.danger .fl-map.fr-map-go:hover{filter:brightness(.96)}
 
@@ -252,7 +252,7 @@ document.addEventListener('click', async e => {
   }
 
   // 도움 요청은 실수로 누르지 않게 한 번 더 확인
-  if (status === 'HELP' && !confirm('친구들에게 "도와주세요"를 알릴까요?')) return;
+  if (status === 'HELP' && !confirm(window.JSafeI18n.ui('친구들에게 "도와주세요"를 알릴까요?'))) return;
 
   savingSafety = true;
   document.querySelectorAll('[data-safety]').forEach(x => x.disabled = true);
@@ -283,7 +283,7 @@ document.addEventListener('click', async e => {
   const i = +del.dataset.del, f = F[i];
   if (!f) return;
 
-  if (!confirm(`${f.n}님을 친구 목록에서 삭제할까요?\n${f.n}님의 친구 목록에서도 나가 사라져요.`)) return;
+  if (!confirm(window.JSafeI18n.ui(`${f.n}님을 친구 목록에서 삭제할까요?\n${f.n}님의 친구 목록에서도 나가 사라져요.`))) return;
 
   // 체험 계정: 화면에서만 지움
   if (demo) {
@@ -320,7 +320,7 @@ document.addEventListener('click', e => {
   if (!c) return;
   const num = c.dataset.call;
   const name = EMERGENCY[num] || '';
-  if (!confirm(`${num}(${name})에 전화할까요?\n실제로 신고 전화가 연결돼요.`)) return;
+  if (!confirm(window.JSafeI18n.ui(`${num}(${window.JSafeI18n.ui(name)})에 전화할까요?\n실제로 신고 전화가 연결돼요.`))) return;
   if (!isPhone()) {
     toast(`PC에서는 전화를 걸 수 없어요. 휴대폰에서 ${num}을 눌러 주세요`);
     return;

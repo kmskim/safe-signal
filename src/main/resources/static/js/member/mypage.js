@@ -78,7 +78,8 @@ async function loadRegions() {
     const list = await res.json();
     if (!Array.isArray(list) || !list.length) return;
     sel.innerHTML = '<option value="">선택 안 함</option>' +
-      list.map(r => `<option value="${esc(r.regionCode)}">${esc(r.nameKo)}</option>`).join('');
+      list.map(r => `<option value="${esc(r.regionCode)}" ${['ko','ja','en','zh'].map(l =>
+        `data-ui-region-${l}="${esc(r['name' + l[0].toUpperCase() + l.slice(1)] || r.nameKo || '')}"`).join(' ')}>${esc(r.nameKo || '')}</option>`).join('');
   } catch (e) {}
 }
 
@@ -104,6 +105,8 @@ async function loadMyInfo() {
   }
   text('p-lang', LANG[data.lang] || data.lang || '언어 미설정');
   text('p-region', data.regionName || '지역 미설정');
+  $('#p-region').dataset.savedRegion = data.regionCode || '';
+  updateProfileLanguage();
 
   // 친구코드: 4자리씩 띄워서 크게 표시 (예: G8DN P57N) + QR
   myFriendCode = data.friendCode || '';
@@ -114,7 +117,7 @@ async function loadMyInfo() {
   value('m-id', data.memberId);
   value('m-name', data.nickname);
   value('m-email', data.email || '');
-  value('m-lang', data.lang || 'ko');
+  value('m-lang', window.JSafeI18n?.getLanguage() || data.lang || 'ko');
   value('m-region', data.regionCode || '');
 
   // 위치정보 / 알림 설정 (DB 값)
@@ -123,6 +126,22 @@ async function loadMyInfo() {
   check('m-alert', data.alertYn === 'Y');
   showMyLocation(data.myLocation, false);   // 저장된 내 위치 + 위치정보 사용 스위치
 }
+
+// Header language is saved separately; update only language labels, not unsaved form fields.
+function updateProfileLanguage() {
+  const lang = window.JSafeI18n?.getLanguage() || 'ko';
+  text('p-lang', LANG[lang] || lang);
+  const code = $('#p-region').dataset.savedRegion;
+  if (!code) return;
+  const option = Array.from($('#m-region').options).find(o => o.value === code);
+  const label = option?.getAttribute('data-ui-region-' + lang);
+  if (label) text('p-region', label);
+}
+document.addEventListener('jsafe:languagechange', e => {
+  value('m-lang', e.detail.language);
+  updateProfileLanguage();
+});
+document.addEventListener('jsafe:i18nready', updateProfileLanguage);
 
 // 지역 목록을 먼저 채운 다음 내 정보를 넣어야 '여행 지역'이 제대로 선택됨
 (async () => { await loadRegions(); await loadMyInfo(); })();
@@ -299,7 +318,9 @@ $('#f-info').onsubmit = async e => {
   const btn = form.querySelector('.form-actions .cta');
   if (btn) btn.disabled = true;
   try {
-    const res = await fetch('/member/update', { method: 'POST', body: new FormData(form) });
+    const profileForm = new FormData(form);
+    const submittedLanguage = profileForm.get('lang');
+    const res = await fetch('/member/update', { method: 'POST', body: profileForm });
     const data = await res.json();
 
     if (data.ok && data.passwordChanged) {
@@ -313,6 +334,9 @@ $('#f-info').onsubmit = async e => {
     }
 
     if (data.ok) {
+      if (submittedLanguage && submittedLanguage !== window.JSafeI18n.getLanguage()) {
+        window.JSafeI18n.setLanguage(submittedLanguage);
+      }
       resetPwFields();                    // 비밀번호 칸과 메시지 비우기
       $('#pw-box').open = false;
       await loadMyInfo();                 // 최신 정보로 다시 채우기
@@ -392,7 +416,7 @@ function turnOnLocation(el) {
 
 // 위치정보 사용 끄기 → 저장된 내 위치를 지우고 기본 위치(시부야역)로
 async function turnOffLocation(el) {
-  if (!confirm('위치정보 사용을 끌까요?\n저장된 내 위치를 지우고 기본 위치(시부야역)로 바꿔요.')) {
+  if (!confirm(window.JSafeI18n.ui('위치정보 사용을 끌까요?\n저장된 내 위치를 지우고 기본 위치(시부야역)로 바꿔요.'))) {
     el.checked = true;          // 취소하면 스위치 원래대로
     return;
   }
@@ -514,7 +538,7 @@ $('#bye').onclick = async () => {
   // 체험 계정은 실제로 탈퇴되지 않음
   if (!isMember) { toast('체험 계정은 탈퇴할 수 없어요'); return; }
 
-  if (!confirm('정말 탈퇴할까요?\n친구 목록, 위치, 여행지, 찜한 대피소, 알림이 모두 지워지고 되돌릴 수 없어요.')) return;
+  if (!confirm(window.JSafeI18n.ui('정말 탈퇴할까요?\n친구 목록, 위치, 여행지, 찜한 대피소, 알림이 모두 지워지고 되돌릴 수 없어요.'))) return;
 
   const btn = $('#bye');
   btn.disabled = true;

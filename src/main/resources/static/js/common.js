@@ -36,9 +36,9 @@ const authOptional =
 
 // 알림: 팝업이 열려 있으면 alert(토스트가 팝업 뒤에 가려지므로), 닫혀 있으면 토스트 (3초)
 const notify = m => {
-  if (dlg.open) { alert(m); return; }
+  if (dlg.open) { alert(window.JSafeI18n?.ui?.(m) ?? m); return; }
   const t = document.getElementById('toast');
-  if (!t) { alert(m); return; }
+  if (!t) { alert(window.JSafeI18n?.ui?.(m) ?? m); return; }
   t.textContent = m; t.classList.add('on');
   clearTimeout(_tt);
   _tt = setTimeout(() => t.classList.remove('on'), 3000);

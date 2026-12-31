@@ -57,12 +57,12 @@
             <svg class="sroute" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="mm-rbg"/><path id="mm-route"/></svg>
             <div class="current-marker" style="--x:50%;--y:52%"><span></span><small>내 위치</small></div>
             <div class="mm-pins" id="mm-pins"></div>
-            <div class="mm-loc"><span class="dotp"></span>현재 위치 · 신주쿠역 서쪽 출구 (예시)</div>
+            <div class="mm-loc"><span class="dotp"></span><span id="mm-loc-text">현재 위치 · 신주쿠역 서쪽 출구 (예시)</span></div>
             <button id="mode-toggle" class="mode mm-mode" aria-pressed="false"><i></i><span>긴급 모드 시연</span></button>
             <button class="mm-refresh" id="mm-refresh"><svg><use href="#locate"/></svg>위치 새로고침</button>
           </div>
           <div class="mm-side"><section class="home-alert-box" data-emg hidden><div class="home-alert-tag">긴급 모드 · 시연</div><h3 data-active-title>지진 알림 예시</h3><p data-active-description>실제 재난 정보가 아닙니다.</p><button class="home-alert-open" data-show-alert>알림 다시 보기 →</button></section>
-            <div class="mm-sh-head"><b>내 주변 대피소</b><small>반경 2km · 가까운 순</small></div>
+            <div class="mm-sh-head"><b>내 주변 대피소</b><small id="mm-sub">반경 2km · 가까운 순</small></div>
             <ul class="mm-list" id="mm-list"></ul>
             <div class="mm-route-card" id="mm-rc"></div>
             <a class="cta" href="/shelter" th:href="@{/shelter}">지도 · 대피소에서 크게 보기 <svg><use href="#arrow"/></svg></a>

@@ -22,8 +22,11 @@
 
   // 서버가 알려준 회원 언어로 버튼, 라벨 언어를 맞춤
   function adoptLang(list) {
+    const selected = window.JSafeI18n?.getLanguage();
     const found = list.find(a => a.lang && I18N[a.lang]);
-    if (found) { curLang = found.lang; T = I18N[curLang]; }
+    if (I18N[selected]) curLang = selected;
+    else if (found) curLang = found.lang;
+    T = I18N[curLang];
   }
 
   let lastId = 0;
@@ -282,6 +285,21 @@
     if (location.pathname === target.pathname) return;   // 이미 친구 페이지면 이동 안 함
     location.href = target.href;
   }
+
+  // Global language changes affect UI labels, but never rewrite real alert text.
+  document.addEventListener('jsafe:languagechange', e => {
+    const lang = e.detail?.language;
+    if (!I18N[lang]) return;
+    curLang = lang; T = I18N[lang];
+    if (showing && mHead) {
+      mSev.textContent = T.sev[showing.severity] || T.sev[1];
+      mHead.textContent = T.head;
+      mBtn.textContent = T.confirm;
+      if (!showing.detail) mDetail.textContent = detailText(showing);
+      updateMore();
+    }
+    if (contactsOpen && contactsData && cBody) renderContacts(contactsData);
+  });
 
   // ---------- 시작과 폴링 ----------
   async function init() {
