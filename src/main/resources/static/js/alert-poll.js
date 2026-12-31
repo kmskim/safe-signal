@@ -1,6 +1,6 @@
 (function () {
   const POLL_MS = 5000;               // 5초마다 새 알림 확인
-  const SHOW_UNREAD_ON_LOAD = true;   // 페이지를 열 때 안 읽은 알림도 알림창으로 띄울지 (false면 새로 오는 것만)
+  const SHOW_UNREAD_ON_LOAD = true;   // 페이지를 열 때 안 읽은 알림도 알림창으로 띄울지
 
   const I18N = {
     ko: { confirm: '확인', head: '재난 알림', mag: '규모', more: '다른 알림 {n}건 대기 중', sev: { 1: '정보', 2: '주의', 3: '위험' } },
@@ -8,13 +8,21 @@
     ja: { confirm: '確認', head: '災害通知', mag: 'マグニチュード', more: '他に {n} 件あります', sev: { 1: '情報', 2: '注意', 3: '危険' } },
     en: { confirm: 'OK', head: 'Disaster Alert', mag: 'Magnitude', more: '{n} more pending', sev: { 1: 'Info', 2: 'Caution', 3: 'Danger' } }
   };
+  const CONTACT_I18N = {
+    ko: { title: '비상연락처', sub: '위급하면 아래 번호로 전화하세요', close: '닫기' },
+    zh: { title: '紧急联系方式', sub: '情况危急时请拨打以下号码', close: '关闭' },
+    ja: { title: '緊急連絡先', sub: '緊急時は下の番号に電話してください', close: '閉じる' },
+    en: { title: 'Emergency Contacts', sub: 'Call these numbers in an emergency', close: 'Close' }
+  };
+
   const htmlLang = (document.documentElement.lang || 'ko').slice(0, 2).toLowerCase();
-  let T = I18N[htmlLang] || I18N.ko;
+  let curLang = I18N[htmlLang] ? htmlLang : 'ko';
+  let T = I18N[curLang];
 
   // 서버가 알려준 회원 언어로 버튼, 라벨 언어를 맞춤
   function adoptLang(list) {
     const found = list.find(a => a.lang && I18N[a.lang]);
-    if (found) T = I18N[found.lang];
+    if (found) { curLang = found.lang; T = I18N[curLang]; }
   }
 
   let lastId = 0;
@@ -44,7 +52,7 @@
   }
 
   function detailText(a) {
-	if (a.detail) return a.detail;      // ← 추가
+    if (a.detail) return a.detail;      // 서버가 회원 언어로 만들어준 상세
     const mag = a.magnitude != null ? ' / ' + T.mag + ' ' + a.magnitude : '';
     return String(a.occurredAt ?? '').replace('T', ' ') + mag;
   }
@@ -76,7 +84,7 @@
     if (li) li.classList.remove('unread');
   }
 
-  // ---------- 알림창 (확인 누를 때까지 유지) ----------
+  // ---------- 재난 알림창 (확인 누를 때까지 유지) ----------
   const queue = [];          // 대기 중인 알림
   const seen = new Set();    // 이미 큐에 넣은 알림 (중복 방지)
   let showing = null;        // 지금 화면에 떠 있는 알림
@@ -102,7 +110,6 @@
     mDetail = document.createElement('div'); mDetail.className = 'ad-detail';
     mMore = document.createElement('div'); mMore.className = 'ad-more';
     mBtn = document.createElement('button'); mBtn.type = 'button'; mBtn.className = 'ad-confirm';
-    mBtn.textContent = T.confirm;
     mBtn.addEventListener('click', confirmCurrent);
 
     // Tab 키로 버튼 밖으로 나가지 못하게 (확인만 누를 수 있음)
@@ -125,6 +132,7 @@
     mHead.textContent = T.head;
     mTitle.textContent = a.title;
     mDetail.textContent = detailText(a);
+    mBtn.textContent = T.confirm;
     updateMore();
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -141,14 +149,15 @@
     if (seen.has(a.alertId)) return;
     seen.add(a.alertId);
     queue.push(a);
-    if (!showing) showNext(); else updateMore();
+    loadContacts();                                   // 비상연락처를 미리 받아둠
+    if (!showing && !contactsOpen) showNext(); else updateMore();
   }
 
   function showNext() {
     if (queue.length === 0) {
       showing = null;
       closeModal();
-      onQueueEmpty();
+      showContacts();                                 // 알림을 다 확인하면 비상연락처
       return;
     }
     showing = queue.shift();
@@ -166,23 +175,115 @@
     } catch (e) {
       console.error('읽음 처리 실패 (다음에 다시 뜰 수 있음)', e);
     }
-    onConfirmed(a);
     showNext();
   }
 
-  // 나중에 채울 자리
-  function onConfirmed(alert) {
-    // TODO 2번: 확인을 누르면 비상연락처 알림창 띄우기
+  // ---------- 비상연락처 창 ----------
+  let contactsData = null;
+  let contactsLoading = null;
+  let contactsOpen = false;
+  let cOverlay, cDialog, cTitle, cSub, cBody, cBtn;
+
+  function loadContacts() {
+    if (contactsData) return Promise.resolve(contactsData);
+    if (!contactsLoading) {
+      contactsLoading = fetch('/data/emergency-contacts.json')
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(j => (contactsData = j))
+        .catch(e => { console.error('비상연락처 불러오기 실패', e); contactsLoading = null; return null; });
+    }
+    return contactsLoading;
   }
-  function onQueueEmpty() {
-    // TODO 3번: 알림을 전부 확인하면 친구 페이지로 이동
+
+  function buildContactsModal() {
+    if (cOverlay) return;
+    cOverlay = document.createElement('div');
+    cOverlay.id = 'contacts-modal-overlay';
+
+    cDialog = document.createElement('div');
+    cDialog.className = 'alert-dialog contacts';
+    cDialog.setAttribute('role', 'dialog');
+    cDialog.setAttribute('aria-modal', 'true');
+
+    cTitle = document.createElement('div'); cTitle.className = 'cd-title';
+    cSub = document.createElement('div'); cSub.className = 'cd-sub';
+    cBody = document.createElement('div');
+    cBtn = document.createElement('button'); cBtn.type = 'button'; cBtn.className = 'ad-confirm';
+    cBtn.addEventListener('click', finishContacts);
+
+    cDialog.append(cTitle, cSub, cBody, cBtn);
+    cOverlay.append(cDialog);
+    document.body.append(cOverlay);
+  }
+
+  function renderContacts(data) {
+    const C = CONTACT_I18N[curLang] || CONTACT_I18N.ko;
+    const pick = o => (o && (o[curLang] ?? o.en)) || '';
+
+    cTitle.textContent = C.title;
+    cSub.textContent = C.sub;
+    cBtn.textContent = C.close;
+    cBody.replaceChildren();
+
+    data.groups.forEach(g => {
+      const h = document.createElement('div');
+      h.className = 'cd-group';
+      h.textContent = pick(g.title);
+      cBody.append(h);
+
+      g.items.forEach(it => {
+        const card = document.createElement('div');
+        card.className = 'cd-card';
+
+        const info = document.createElement('div');
+        const name = document.createElement('div');
+        name.className = 'cd-name';
+        name.textContent = pick(it.name);
+        const note = document.createElement('div');
+        note.className = 'cd-note';
+        note.textContent = pick(it.note);
+        info.append(name, note);
+
+        const call = document.createElement('a');
+        call.className = 'cd-call';
+        call.href = 'tel:' + it.tel;
+        call.textContent = it.number;
+
+        card.append(info, call);
+        cBody.append(card);
+      });
+    });
+  }
+
+  async function showContacts() {
+    contactsOpen = true;                    // 기다리는 동안 새 알림이 끼어들지 않게
+    const data = await loadContacts();
+    if (!data) { finishContacts(); return; }   // 못 불러오면 조용히 다음 단계로
+    buildContactsModal();
+    renderContacts(data);
+    cOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    cBtn.focus();
+  }
+
+  function finishContacts() {
+    if (cOverlay) cOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+    contactsOpen = false;
+    if (queue.length > 0) showNext();       // 그 사이 새 알림이 왔으면 이어서
+    else onAllDone();
+  }
+
+  // 나중에 채울 자리
+  function onAllDone() {
+    // TODO 3번: 모든 확인이 끝나면 친구 페이지로 이동
   }
 
   // ---------- 시작과 폴링 ----------
   async function init() {
     try {
       const alerts = await api('/api/alerts?limit=20');       // 최신순
-	  adoptLang(alerts);                                       // ← 추가
+      adoptLang(alerts);
       if (listEl) alerts.forEach(a => listEl.append(makeItem(a)));
       if (alerts.length > 0) lastId = Math.max(...alerts.map(a => a.alertId));
       await refreshBadge();
@@ -197,8 +298,8 @@
   async function poll() {
     try {
       const fresh = await api(`/api/alerts/new?afterId=${lastId}`);   // 최신순
-	  adoptLang(fresh);                                                 // ← 추가
-	        if (fresh.length === 0) return;
+      if (fresh.length === 0) return;
+      adoptLang(fresh);
       lastId = Math.max(lastId, ...fresh.map(a => a.alertId));
       if (listEl) fresh.slice().reverse().forEach(a => listEl.prepend(makeItem(a)));
       fresh.forEach(enqueue);
