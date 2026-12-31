@@ -1,49 +1,79 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE mapper
-    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!DOCTYPE mapper PUBLIC
+        "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.safesignal.mapper.TripMapper">
 
-    <!-- 내 여행지 목록 (여행 시작일 순) -->
+    <!-- 회원별 여행지 목록 조회 -->
     <select id="findByMember" resultType="TripDto">
-        SELECT spot_id   AS id,
-        spot_name,
+        SELECT
+        t.spot_id AS id,
+        t.region_code,
+        t.spot_name,
+        COALESCE(r.name_ko, t.spot_name) AS region_name,
+        t.latitude AS lat,
+        t.longitude AS lng,
+        t.start_date,
+        t.end_date,
+        t.memo
+        FROM travel_spot t
+        LEFT JOIN region r
+        ON r.region_code = t.region_code
+        WHERE t.member_id = #{memberId}
+        ORDER BY t.start_date NULLS LAST, t.spot_id
+    </select>
+    <!-- 여행지 등록 -->
+    <!-- spotName을 spot_name 컬럼에 저장 -->
+    <insert id="insert"
+            useGeneratedKeys="true"
+            keyProperty="t.id"
+            keyColumn="spot_id">
+        INSERT INTO travel_spot (
+        member_id,
         region_code,
-        latitude  AS lat,
-        longitude AS lng,
+        spot_name,
+        latitude,
+        longitude,
         start_date,
         end_date,
-        memo
-        FROM travel_spot
-        WHERE member_id = #{memberId}
-        ORDER BY start_date NULLS LAST, spot_id
-    </select>
-
-    <!-- 추가: 생성된 spot_id를 t.id로 돌려받음 -->
-    <insert id="insert" useGeneratedKeys="true" keyProperty="t.id" keyColumn="spot_id">
-        INSERT INTO travel_spot (member_id, region_code, spot_name, latitude, longitude, start_date, end_date, memo, created_at)
-        VALUES (#{memberId}, #{t.regionCode}, #{t.spotName},
-        #{t.lat, jdbcType=NUMERIC}, #{t.lng, jdbcType=NUMERIC},
-        #{t.startDate}, #{t.endDate}, #{t.memo, jdbcType=VARCHAR}, CURRENT_TIMESTAMP)
+        memo,
+        created_at
+        )
+        VALUES (
+        #{memberId},
+        #{t.regionCode},
+        #{t.spotName},
+        #{t.lat, jdbcType=NUMERIC},
+        #{t.lng, jdbcType=NUMERIC},
+        #{t.startDate},
+        #{t.endDate},
+        #{t.memo, jdbcType=VARCHAR},
+        CURRENT_TIMESTAMP
+        )
     </insert>
 
-    <!-- 수정: 내 여행지만 (member_id 조건 때문에 남의 것은 0행 → 404) -->
+
+    <!-- 여행지 수정: 로그인한 회원의 여행지만 수정 가능 -->
     <update id="update">
         UPDATE travel_spot
-        SET region_code = #{t.regionCode},
-        spot_name   = #{t.spotName},
-        latitude    = #{t.lat, jdbcType=NUMERIC},
-        longitude   = #{t.lng, jdbcType=NUMERIC},
-        start_date  = #{t.startDate},
-        end_date    = #{t.endDate},
-        memo        = #{t.memo, jdbcType=VARCHAR}
-        WHERE spot_id = #{id} AND member_id = #{memberId}
+        SET
+        region_code = #{t.regionCode},
+        spot_name = #{t.spotName},
+        latitude = #{t.lat, jdbcType=NUMERIC},
+        longitude = #{t.lng, jdbcType=NUMERIC},
+        start_date = #{t.startDate},
+        end_date = #{t.endDate},
+        memo = #{t.memo, jdbcType=VARCHAR}
+        WHERE spot_id = #{id}
+        AND member_id = #{memberId}
     </update>
 
-    <!-- 삭제: 내 여행지만 -->
+
+    <!-- 여행지 삭제: 로그인한 회원의 여행지만 삭제 가능 -->
     <delete id="delete">
         DELETE FROM travel_spot
-        WHERE spot_id = #{id} AND member_id = #{memberId}
+        WHERE spot_id = #{id}
+        AND member_id = #{memberId}
     </delete>
 </mapper>

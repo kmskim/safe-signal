@@ -46,5 +46,66 @@
     WHERE disaster_id = #{disasterId} AND status = 'ACTIVE'
   </update>
 
+  <!-- =====================================================
+     선택한 여행지의 발효 중인 재난 조회
+===================================================== -->
+  <select id="selectActiveByRegion"
+          resultType="com.safesignal.domain.Disaster">
+    SELECT
+    d.disaster_id AS "disasterId",
+    d.disaster_type AS "disasterType",
+    d.title,
+    dr.raw_level AS "rawLevel",
+    dr.severity,
+    d.occurred_at AS "occurredAt",
+    d.reported_at AS "reportedAt"
 
+    FROM disaster_region dr
+
+    INNER JOIN disaster d
+    ON dr.disaster_id = d.disaster_id
+
+    WHERE dr.region_code = #{regionCode}
+    AND d.status = 'ACTIVE'
+    AND d.ended_at IS NULL
+
+    ORDER BY COALESCE(
+    d.reported_at,
+    d.occurred_at
+    ) DESC NULLS LAST
+  </select>
+
+
+  <!-- =====================================================
+       선택한 여행지의 최근 7일 재난정보 조회
+
+       종료된 재난도 최근 재난 이력에 포함한다.
+  ====================================================== -->
+
+  <select id="selectRecentByRegion"
+          resultType="com.safesignal.domain.Disaster">
+    SELECT
+    d.disaster_id AS "disasterId",
+    d.disaster_type AS "disasterType",
+    d.title,
+    dr.raw_level AS "rawLevel",
+    dr.severity,
+    d.occurred_at AS "occurredAt",
+    d.reported_at AS "reportedAt"
+
+    FROM disaster_region dr
+
+    INNER JOIN disaster d
+    ON dr.disaster_id = d.disaster_id
+
+    WHERE dr.region_code = #{regionCode}
+
+    AND COALESCE(d.reported_at, d.occurred_at)
+    >= CURRENT_TIMESTAMP - INTERVAL '7 days'
+
+    ORDER BY COALESCE(
+    d.reported_at,
+    d.occurred_at
+    ) DESC
+  </select>
 </mapper>

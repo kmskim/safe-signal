@@ -34,7 +34,7 @@
         <div class="panel" style="margin-top:18px">
           <div class="p-title"><div><small>ADD</small><b id="f-title">새 여행지 등록</b></div><button class="btn-line" id="f-cancel" hidden>취소</button></div>
           <form class="trip-form" id="tform">
-            <label class="field">지역<select id="f-reg"><option value="신주쿠구">신주쿠구</option><option value="시부야구">시부야구</option><option value="미나토구">미나토구</option><option value="다이토구 (아사쿠사)">다이토구 (아사쿠사)</option></select></label>
+            <label class="field">지역<select id="f-reg"><option value="">불러오는 중…</option></select></label>
             <div class="f-grid"><label class="field">시작일<input type="date" id="f-s" required value="2026-12-21"></label><label class="field">종료일<input type="date" id="f-e" required value="2026-12-23"></label></div>
             <label class="field">메모 (숙소 등)<input id="f-memo" placeholder="예: 시부야 스트림 호텔"></label>
             <button class="cta" id="f-btn">등록하기 <svg><use href="#arrow"/></svg></button>
@@ -44,7 +44,11 @@
       <div class="tr-right">
         <div class="panel risk">
           <div class="risk-head"><div><small id="tr-date"></small><b id="tr-name"></b></div><span class="lvl-badge" id="tr-lvl"></span></div>
-          <ul class="risk-list" id="risk-list"></ul><p class="catalog-note">재난 분류는 API 확정 후 변경될 수 있어요. 표시된 위험도는 시연 데이터이며, 미연동 항목은 정보 없음으로 표시됩니다.</p>
+          <ul class="risk-list" id="risk-list"></ul>
+          <p class="catalog-note">
+            등록된 지역별 재난정보를 기준으로 표시합니다.
+            조회 기록이 없다는 것이 안전을 보장하지는 않습니다.
+          </p>
         </div>
         <div class="panel d-news"><div class="d-head"><div><small>ALERTS</small><b>이 지역 최근 재난정보</b></div></div><ol class="timeline" id="timeline"></ol></div>
       </div>

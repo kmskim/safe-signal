@@ -24,4 +24,9 @@
         SELECT COUNT(*) FROM region WHERE region_code = #{regionCode}
     </select>
 
+    <!-- 한국어 이름이 있는 지역만 -->
+    <select id="findNameKo" resultType="string">
+        SELECT name_ko FROM region WHERE region_code = #{regionCode}
+    </select>
+
 </mapper>
