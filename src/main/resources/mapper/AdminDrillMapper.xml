@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.safesignal.mapper.AdminDrillMapper">
+
+  <select id="selectRegions" resultType="com.safesignal.domain.RegionOption">
+    SELECT region_code, name_ko FROM region ORDER BY region_code
+  </select>
+
+  <select id="selectRegionName" resultType="string">
+    SELECT name_ko FROM region WHERE region_code = #{regionCode}
+  </select>
+
+  <!-- 진행 중인 시연 (없으면 null) -->
+  <select id="selectActiveDrill" resultType="com.safesignal.domain.DrillStatus">
+    SELECT d.disaster_id, d.title,
+           (SELECT COUNT(*) FROM alert a WHERE a.disaster_id = d.disaster_id)::int AS sent
+    FROM disaster d
+    WHERE d.source = 'ADMIN' AND d.status = 'ACTIVE'
+    ORDER BY d.disaster_id DESC
+    LIMIT 1
+  </select>
+
+  <insert id="insertDrillDisaster" parameterType="com.safesignal.domain.Disaster"
+          useGeneratedKeys="true" keyProperty="disasterId" keyColumn="disaster_id">
+    INSERT INTO disaster
+      (source, ext_event_id, disaster_type, title, raw_level, severity, status,
+       occurred_at, reported_at, message, raw_json)
+    VALUES
+      ('ADMIN', #{extEventId}, #{disasterType}, #{title}, #{rawLevel}, #{severity}, 'ACTIVE',
+       #{occurredAt}, #{reportedAt}, #{message}, '{"src":"admin-drill"}'::jsonb)
+  </insert>
+
+  <insert id="insertDrillRegion">
+    INSERT INTO disaster_region (disaster_id, region_code, raw_level, severity)
+    VALUES (#{disasterId}, #{regionCode}, #{rawLevel}, #{severity})
+  </insert>
+
+  <!-- sendAll=true: 알림 수신 Y인 전체 회원 / false: 선택한 지역에 사는 회원만 -->
+  <insert id="insertDrillAlerts">
+    INSERT INTO alert (member_id, disaster_id)
+    SELECT m.member_num, #{disasterId}
+    FROM member m
+    WHERE m.alert_yn = 'Y'
+    <if test="!sendAll">
+      AND m.region_code = #{regionCode}
+    </if>
+    ON CONFLICT (member_id, disaster_id) DO NOTHING
+  </insert>
+
+  <update id="endDrill">
+    UPDATE disaster
+    SET status = 'CANCELLED', ended_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+    WHERE disaster_id = #{disasterId} AND source = 'ADMIN' AND status = 'ACTIVE'
+  </update>
+
+  <!-- 종료하면 아직 안 읽은 시연 알림은 읽음 처리해서 알림창이 다시 안 뜨게 함 -->
+  <update id="markDrillAlertsRead">
+    UPDATE alert SET read_yn = 'Y' WHERE disaster_id = #{disasterId} AND read_yn = 'N'
+  </update>
+
+</mapper>

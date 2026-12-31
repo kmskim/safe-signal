@@ -15,7 +15,8 @@
     ja: { title: '緊急連絡先', sub: '緊急時は下の番号に電話してください', close: '閉じる' },
     en: { title: 'Emergency Contacts', sub: 'Call these numbers in an emergency', close: 'Close' }
   };
-
+  const DRILL_LABEL = { ko: '시연 데이터', zh: '演练数据', ja: '訓練データ', en: 'Drill' };
+  function drillTag() { return DRILL_LABEL[curLang] || DRILL_LABEL.ko; }
   const htmlLang = (document.documentElement.lang || 'ko').slice(0, 2).toLowerCase();
   let curLang = I18N[htmlLang] ? htmlLang : 'ko';
   let T = I18N[curLang];
@@ -68,7 +69,8 @@
     li.className = 'sev' + a.severity + (a.readYn === 'N' ? ' unread' : '');
 
     const head = document.createElement('strong');
-    head.textContent = '[' + (T.sev[a.severity] || T.sev[1]) + '] ' + a.title;
+	head.textContent = (a.source === 'ADMIN' ? '[' + drillTag() + '] ' : '')
+	+ '[' + (T.sev[a.severity] || T.sev[1]) + '] ' + a.title;
     const detail = document.createElement('div');
     detail.textContent = detailText(a);
 
@@ -133,8 +135,7 @@
     buildModal();
     dialog.className = 'alert-dialog sev' + a.severity;
     mSev.textContent = T.sev[a.severity] || T.sev[1];
-    mHead.textContent = T.head;
-    mTitle.textContent = a.title;
+    mHead.textContent = T.head + (a.source === 'ADMIN' ? ' · ' + drillTag() : '');    mTitle.textContent = a.title;
     mDetail.textContent = detailText(a);
     mBtn.textContent = T.confirm;
     updateMore();
@@ -293,8 +294,8 @@
     curLang = lang; T = I18N[lang];
     if (showing && mHead) {
       mSev.textContent = T.sev[showing.severity] || T.sev[1];
-      mHead.textContent = T.head;
-      mBtn.textContent = T.confirm;
+      mHead.textContent = T.head + (a.source === 'ADMIN' ? ' · ' + drillTag() : '');
+       mBtn.textContent = T.confirm;
       if (!showing.detail) mDetail.textContent = detailText(showing);
       updateMore();
     }

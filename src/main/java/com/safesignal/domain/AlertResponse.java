@@ -22,4 +22,6 @@ public class AlertResponse {
     private String regionName;
     private String localScale;
     private String detail;
+    private String message;
+    private String source;
 }

@@ -7,7 +7,9 @@ import java.util.Map;
 import com.safesignal.domain.AlertResponse;
 
 public class AlertLocalizer {
-
+    // 클래스 맨 위 필드들 사이에 추가
+    private static final String[] HEAT = {"열사병", "中暑", "熱中症", "Heat stroke"};
+	
     // 배열 순서는 항상 ko, zh, ja, en
     private static final Map<String, String[]> TYPE = Map.of(
         "EARTHQUAKE",  new String[]{"지진", "地震", "地震", "Earthquake"},
@@ -52,6 +54,7 @@ public class AlertLocalizer {
         int i = idx(a.getLang());
 
         String[] t = TYPE.get(a.getDisasterType());
+        if ("HEAT".equals(a.getDisasterType())) t = HEAT;
         String typeName = (t != null ? t : TYPE.get("ETC"))[i];
 
         StringBuilder title = new StringBuilder();
@@ -78,6 +81,10 @@ public class AlertLocalizer {
             parts.add(EPI_WORD[i] + ": " + a.getEpicenterName());   // 진원지는 일본어 원문 그대로
         }
         a.setDetail(String.join(" · ", parts));
+        // 관리자 시연 알림은 관리자가 쓴 문구를 그대로 보여줌
+        if ("ADMIN".equals(a.getSource()) && a.getMessage() != null && !a.getMessage().isBlank()) {
+            a.setDetail(a.getMessage());
+        }
     }
     
     

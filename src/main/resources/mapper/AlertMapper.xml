@@ -21,7 +21,7 @@
   <select id="selectAlerts" resultType="com.safesignal.domain.AlertResponse">
     SELECT a.alert_id, a.disaster_id, a.read_yn, a.created_at,
            d.title, d.epicenter_name, d.magnitude, d.severity,
-           d.tsunami_info, d.occurred_at, d.disaster_type,
+           d.tsunami_info, d.occurred_at, d.disaster_type, d.message, d.source,
            m.lang AS lang,
            CASE m.lang WHEN 'ko' THEN r.name_ko
                        WHEN 'zh' THEN r.name_zh
@@ -31,9 +31,14 @@
     FROM alert a
     JOIN disaster d ON d.disaster_id = a.disaster_id
     JOIN member m ON m.member_num = a.member_id
-    LEFT JOIN region r ON r.region_code::text = m.region_code
     LEFT JOIN disaster_region dr
-           ON dr.disaster_id = d.disaster_id AND dr.region_code = r.region_code
+           ON dr.disaster_id = d.disaster_id
+          AND dr.region_code = COALESCE(
+                (SELECT x.region_code FROM disaster_region x
+                  WHERE x.disaster_id = d.disaster_id AND x.region_code::text = m.region_code),
+                (SELECT y.region_code FROM disaster_region y
+                  WHERE y.disaster_id = d.disaster_id ORDER BY y.region_code LIMIT 1))
+    LEFT JOIN region r ON r.region_code = dr.region_code
     WHERE a.member_id = #{memberNum}
     <if test="afterId != null">
       AND a.alert_id &gt; #{afterId}

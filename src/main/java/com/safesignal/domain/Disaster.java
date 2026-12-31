@@ -22,4 +22,5 @@ public class Disaster {
     private LocalDateTime occurredAt;
     private LocalDateTime reportedAt;
     private String rawJson;
+    private String message;
 }

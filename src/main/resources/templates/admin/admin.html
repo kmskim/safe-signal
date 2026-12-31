@@ -276,29 +276,46 @@
     </div>
   </section>
 </main>
-
 <script>
   // ===== 관리자 페이지 =====
-  // 지금은 화면 동작만 있어요. (서버 저장은 재난·알림 담당 팀원과 정한 뒤 연결)
   (() => {
     const TYPES = [
-      { id: 'quake',   label: '지진',   d: 'M2 12h4l2-6 4 12 3-9 2 3h5' },
-      { id: 'tsunami', label: '쓰나미', d: 'M2 16c3 0 3-2 6-2s3 2 6 2 3-2 6-2M2 20c3 0 3-2 6-2s3 2 6 2 3-2 6-2M6 11c0-4 3-7 7-7 2 0 3 1 3 2-3 0-5 2-5 5' },
+      { id: 'quake', label: '지진', d: 'M2 12h4l2-6 4 12 3-9 2 3h5', def: 3, levelTitle: '흔들림 세기 (진도)',
+        levels: ['진도 4', '진도 5약', '진도 5강', '진도 6약', '진도 6강', '진도 7'],
+        msg: '흔들림이 멈추면 머리를 보호하고 가까운 대피소로 이동하세요. 엘리베이터는 사용하지 마세요.' },
+      { id: 'rain', label: '호우', d: 'M7 16a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5 3.5 3.5 0 0 1 17 16M8 19l-1 2M12 19l-1 2M16 19l-1 2', def: 1, levelTitle: '호우 경보 단계',
+        levels: ['주의보', '경보', '위험·특별경보'],
+        msg: '많은 비가 예상됩니다. 하천과 저지대에 가까이 가지 말고, 대피 정보를 확인하세요.' },
+      { id: 'snow', label: '폭설', d: 'M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7', def: 1, levelTitle: '폭설 경보 단계',
+        levels: ['주의보', '경보', '위험·특별경보'],
+        msg: '많은 눈이 예상됩니다. 불필요한 외출을 삼가고 교통 정보를 확인하세요.' },
+      { id: 'heat', label: '열사병', d: 'M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z', def: 1, levelTitle: '열사병 경보 단계',
+        levels: ['주의', '경계', '특별경계'],
+        msg: '매우 더운 날씨가 예상됩니다. 수분을 자주 마시고 실내에서 휴식하세요.' }
     ];
-    const QUAKE_LV = ['진도 4', '진도 5약', '진도 5강', '진도 6약', '진도 6강', '진도 7'];
-    const TSUNAMI_LV = ['주의보', '경보', '대경보'];   // 쓰나미 주의보 / 쓰나미 경보 / 대쓰나미 경보
 
     const $ = id => document.getElementById(id);
-    const startDrill = Number($('ad-alert-drill').textContent) || 0;   // 서버에서 받은 오늘 시연 알림 수
+    const startDrill = Number($('ad-alert-drill').textContent) || 0;   // 서버가 계산한 오늘 시연 알림 수
     const state = { type: 'quake', level: 3, active: false, drillSent: startDrill };
     const typesBox = $('ad-types'), levelsBox = $('ad-levels'), region = $('ad-region'), msg = $('ad-msg');
+    let msgEdited = false;
 
-    const levels = () => state.type === 'quake' ? QUAKE_LV : TSUNAMI_LV;
-    const typeLabel = () => TYPES.find(t => t.id === state.type).label;
-    const regionName = () => region.options[region.selectedIndex].text;
-    const title = () => regionName() + ' · ' + typeLabel() + ' ' + levels()[state.level];
+    const cur = () => TYPES.find(t => t.id === state.type);
+    const regionName = () => region.options[region.selectedIndex] ? region.options[region.selectedIndex].text : '';
+    const title = () => regionName() + ' · ' + cur().label + ' ' + cur().levels[state.level];
 
-    // 재난 종류 버튼 그리기
+    // 서버 호출 (에러 문구는 상태 코드로 정함)
+    async function call(url, options) {
+      const res = await fetch(url, options);
+      if (res.status === 401) throw new Error('로그인이 필요합니다.');
+      if (res.status === 403) throw new Error('관리자 권한이 필요합니다.');
+      if (res.status === 409) throw new Error('이미 진행 중인 시연이 있어요. 먼저 종료해 주세요.');
+      if (res.status === 400) throw new Error('입력값을 확인해 주세요.');
+      if (!res.ok) throw new Error('서버 오류 (' + res.status + ')');
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
+
     const drawTypes = () => {
       typesBox.innerHTML = TYPES.map(t =>
         `<button type="button" class="ad-type" data-type="${t.id}" aria-pressed="${t.id === state.type}">
@@ -306,20 +323,17 @@
          </button>`).join('');
     };
 
-    // 진도 / 경보 단계 버튼 그리기
     const drawLevels = () => {
-      $('ad-level-title').textContent = state.type === 'quake' ? '흔들림 세기 (진도)' : '쓰나미 경보 단계';
-      levelsBox.innerHTML = levels().map((l, i) =>
+      $('ad-level-title').textContent = cur().levelTitle;
+      levelsBox.innerHTML = cur().levels.map((l, i) =>
         `<button type="button" class="ad-level" data-level="${i}" aria-pressed="${i === state.level}">${l}</button>`).join('');
     };
 
-    // 미리보기 맞추기
     const drawPreview = () => {
       $('ad-prev-title').textContent = title();
       $('ad-prev-msg').textContent = msg.value.trim() || '(알림 문구를 입력해 주세요)';
     };
 
-    // 진행 상태 맞추기
     const drawState = () => {
       $('ad-state-idle').hidden = state.active;
       $('ad-state-live').hidden = !state.active;
@@ -336,7 +350,8 @@
       const b = e.target.closest('[data-type]');
       if (!b || state.active) return;
       state.type = b.dataset.type;
-      state.level = state.type === 'quake' ? 3 : 1;
+      state.level = cur().def;
+      if (!msgEdited) msg.value = cur().msg;       // 문구를 직접 안 고쳤으면 종류에 맞는 기본 문구로
       drawTypes(); drawLevels(); drawPreview();
     });
 
@@ -348,23 +363,45 @@
     });
 
     region.addEventListener('change', drawPreview);
-    msg.addEventListener('input', drawPreview);
+    msg.addEventListener('input', () => { msgEdited = true; drawPreview(); });
 
     // 시연 시작
-    $('ad-fire').addEventListener('click', () => {
+    $('ad-fire').addEventListener('click', async () => {
       if (!msg.value.trim()) { alert('알림 문구를 입력해 주세요.'); msg.focus(); return; }
-      if (!confirm(`[시연] ${title()}\n\n이 시연 재난을 발생시킬까요?`)) return;
-      state.active = true;
-      state.drillSent += 1;
-      $('ad-state-title').textContent = title();
-      $('ad-live-title').textContent = title();
+      const sendAll = $('ad-send-all').checked;
+      const who = sendAll ? '재난 알림을 받는 회원 전체' : regionName() + ' 거주 회원만';
+      if (!confirm(`[시연] ${title()}\n\n대상: ${who}\n\n이 시연 재난을 발생시킬까요?`)) return;
+
+      $('ad-fire').disabled = true;
+      try {
+        const r = await call('/api/admin/drill', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: state.type, regionCode: region.value, level: state.level,
+            message: msg.value.trim(), sendAll: sendAll
+          })
+        });
+        state.active = true;
+        state.drillSent += r.sent;
+        $('ad-state-title').textContent = r.title;
+        $('ad-live-title').textContent = r.title;
+      } catch (e) {
+        alert(e.message);
+      }
       drawState();
     });
 
     // 시연 종료
-    $('ad-stop').addEventListener('click', () => {
+    $('ad-stop').addEventListener('click', async () => {
       if (!confirm('진행 중인 시연을 종료할까요?')) return;
-      state.active = false;
+      $('ad-stop').disabled = true;
+      try {
+        await call('/api/admin/drill/end', { method: 'POST' });
+        state.active = false;
+      } catch (e) {
+        alert(e.message);
+      }
       drawState();
     });
 
@@ -376,7 +413,39 @@
       location.replace('/');
     });
 
+    // 지역 목록을 DB(47곳)로 채움
+    async function loadRegions() {
+      try {
+        const list = await call('/api/admin/regions');
+        if (!list || list.length === 0) return;
+        region.replaceChildren(...list.map(r => new Option(r.nameKo, r.regionCode)));
+        region.value = '13';                                   // 기본 도쿄도
+        document.querySelector('.ad-hint').textContent = '';
+        drawPreview();
+      } catch (e) { console.error('지역 목록 실패', e); }
+    }
+
+    // 새로고침해도 진행 중인 시연 상태를 유지
+    async function loadStatus() {
+      try {
+        const s = await call('/api/admin/drill');
+        if (s && s.active) {
+          state.active = true;
+          $('ad-state-title').textContent = s.title;
+          $('ad-live-title').textContent = s.title;
+          drawState();
+        }
+      } catch (e) { console.error('시연 상태 실패', e); }
+    }
+
+    // 안전상태 변경은 아직 연결 전
+    $('ad-checking').disabled = true;
+    $('ad-checking').parentElement.title = '준비 중';
+
+    msg.value = cur().msg;
     drawTypes(); drawLevels(); drawPreview(); drawState();
+    loadRegions();
+    loadStatus();
   })();
 </script>
 </body>
